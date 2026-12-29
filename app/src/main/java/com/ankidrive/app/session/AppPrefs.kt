@@ -75,6 +75,38 @@ class AppPrefs(context: Context) {
         get() = prefs.getString(KEY_LAST_DECK_NAME, "") ?: ""
         set(value) = prefs.edit().putString(KEY_LAST_DECK_NAME, value).apply()
 
+    /** The present value of each setting, for the settings file. */
+    fun settings() = AppSettings(
+        ttsSpeed = ttsSpeed,
+        bracketVoice = bracketVoice,
+        normalVoiceName = normalVoiceName,
+        bracketVoiceName = bracketVoiceName,
+        bracketPitch = bracketPitch,
+        lexiconMode = lexiconMode,
+        pronunciations = pronunciations,
+        skipImages = skipImages,
+        skipEquations = skipEquations,
+        keepScreenOn = keepScreenOn,
+        repeatPressMs = repeatPressMs,
+        logLevel = logLevel
+    )
+
+    /** Replaces all settings in one step. Session data does not change. */
+    fun replaceSettings(new: AppSettings) = prefs.edit()
+        .putFloat(KEY_TTS_SPEED, new.ttsSpeed)
+        .putBoolean(KEY_BRACKET_VOICE, new.bracketVoice)
+        .putString(KEY_NORMAL_VOICE, new.normalVoiceName)
+        .putString(KEY_BRACKET_VOICE_NAME, new.bracketVoiceName)
+        .putFloat(KEY_BRACKET_PITCH, new.bracketPitch)
+        .putString(KEY_LEXICON_MODE, new.lexiconMode)
+        .putString(KEY_PRONUNCIATIONS, new.pronunciations)
+        .putBoolean(KEY_SKIP_MEDIA, new.skipImages)
+        .putBoolean(KEY_SKIP_EQUATIONS, new.skipEquations)
+        .putBoolean(KEY_KEEP_SCREEN_ON, new.keepScreenOn)
+        .putInt(KEY_REPEAT_PRESS_MS, new.repeatPressMs)
+        .putString(KEY_LOG_LEVEL, new.logLevel)
+        .apply()
+
     companion object {
         const val DEFAULT_BRACKET_PITCH = 0.9f
         const val MIN_BRACKET_PITCH = 0.7f

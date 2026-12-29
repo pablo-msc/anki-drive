@@ -2,13 +2,16 @@ package com.ankidrive.app.ui
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.content.ActivityNotFoundException
 import android.content.ComponentName
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.text.InputType
 import android.widget.EditText
 import android.widget.FrameLayout
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import android.support.v4.media.MediaBrowserCompat
@@ -30,6 +33,15 @@ import com.ankidrive.app.databinding.ActivitySettingsBinding
 import com.ankidrive.app.service.AnkiDriveService
 import com.ankidrive.app.session.AppPrefs
 import com.ankidrive.app.session.SessionStateStore
+import com.ankidrive.app.session.SettingsFile
+import com.ankidrive.app.session.SettingsFile.ReadResult
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.time.LocalDate
 import java.util.Locale
 
 /** Speech, review and diagnostics settings, kept off the main screen so the card has room. */
@@ -67,6 +79,19 @@ class SettingsActivity : AppCompatActivity() {
     /** Voice names in spinner order; index 0 of each spinner is the "automatic" option (""). */
     private var voiceNames: List<String> = emptyList()
 
+    /** False until the speech engine has given its list, and if it gives none. */
+    private val voicesKnown: Boolean get() = voiceNames.isNotEmpty()
+
+    private val saveFilePicker =
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
+            uri?.let { saveSettingsTo(it) }
+        }
+
+    private val importFilePicker =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            uri?.let { readSettingsFrom(it) }
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivitySettingsBinding.inflate(layoutInflater)
@@ -84,6 +109,7 @@ class SettingsActivity : AppCompatActivity() {
         setupSpeechControls()
         setupPronunciationControls()
         setupReviewControls()
+        setupSettingsFile()
         setupErrorLog()
     }
 
@@ -330,7 +356,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun setupPronunciationControls() {
         val lexicon = BundledLexicon.get(this)
         binding.tvLexiconLabel.text = getString(R.string.lexicon_label, lexicon.size)
-        val modes = listOf(BundledLexicon.Mode.OFF, BundledLexicon.Mode.PHONETIC, BundledLexicon.Mode.RESPELLED)
+        val modes = LEXICON_MODES
         val labels = listOf("Off", "Phonetic (exact, if your voice supports it)", "Respelled (approximate)")
         binding.spinnerLexiconMode.adapter =
             ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
@@ -466,6 +492,179 @@ class SettingsActivity : AppCompatActivity() {
         }
     }
 
+    // ---- Save and import -------------------------------------------------------------------
+
+    private fun setupSettingsFile() {
+        binding.btnSaveSettings.setOnClickListener {
+            openPicker { saveFilePicker.launch("anki-drive-settings-${LocalDate.now()}.json") }
+        }
+        // All types: some file apps do not know that a .json file is JSON and would not let the
+        // user choose it. The content is checked instead.
+        binding.btnImportSettings.setOnClickListener { openPicker { importFilePicker.launch(arrayOf("*/*")) } }
+    }
+
+    private fun openPicker(open: () -> Unit) {
+        try {
+            open()
+        } catch (e: ActivityNotFoundException) {
+            AnkiDriveApp.saveError(this, "SettingsFilePicker", e)
+            showMessage("No file app", "This phone has no app that can choose a file.")
+        }
+    }
+
+    private fun saveSettingsTo(uri: Uri) {
+        val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
+        val bytes = SettingsFile.write(prefs.settings(), version, LocalDate.now().toString()).toByteArray()
+        withFile("SaveSettings", {
+            // "wt" also removes the old content if the user chose an existing file.
+            (contentResolver.openOutputStream(uri, "wt") ?: throw IOException("No output")).use { it.write(bytes) }
+            // Read it again: the user may uninstall the app and rely on this file.
+            try {
+                contentResolver.openInputStream(uri)?.use { SettingsFile.readBytes(it) }.contentEquals(bytes)
+            } catch (_: Exception) {
+                false
+            }
+        }) { checked ->
+            when {
+                checked == null -> showMessage(
+                    "Settings not saved",
+                    "The file could not be written. Do not use this file. Try again, or choose a different folder."
+                )
+                checked -> showMessage("Settings saved", "The app read the file again and it is correct.")
+                else -> showMessage(
+                    "Settings saved, but not checked",
+                    "The app could not read the file again. Before you uninstall the app, use Import settings to make sure that the file is correct."
+                )
+            }
+        }
+    }
+
+    private fun readSettingsFrom(uri: Uri) {
+        withFile("ImportSettings", {
+            val bytes = try {
+                (contentResolver.openInputStream(uri) ?: throw IOException("No input")).use { SettingsFile.readBytes(it) }
+            } catch (_: SettingsFile.TooLarge) {
+                null
+            }
+            if (bytes == null) ReadResult.NotSettings else SettingsFile.read(bytes, prefs.settings())
+        }) { result ->
+            when (result) {
+                null -> showNotImported("The file could not be read.")
+                is ReadResult.Ok -> confirmImport(result)
+                is ReadResult.Damaged -> showNotImported(
+                    if (result.setting == null) "The file is damaged or not complete."
+                    else "The file is damaged, or it is from a different version of the app. The value of \"${result.setting}\" is not correct."
+                )
+                ReadResult.NotSettings -> showNotImported("This is not an Anki Drive settings file.")
+                is ReadResult.NewerFormat -> showNotImported(
+                    "The file is from a newer version of the app (${result.appVersion}). Update the app, then import the file again."
+                )
+            }
+        }
+    }
+
+    /** Runs [work] away from the screen's thread, because a file can be in the cloud. [done] gets null after an error. */
+    private fun <T : Any> withFile(what: String, work: () -> T, done: (T?) -> Unit) {
+        setFileButtonsEnabled(false)
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                try {
+                    work()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    AnkiDriveApp.saveError(applicationContext, what, e)
+                    null
+                }
+            }
+            setFileButtonsEnabled(true)
+            renderErrorLog()
+            done(result)
+        }
+    }
+
+    private fun setFileButtonsEnabled(enabled: Boolean) {
+        binding.btnSaveSettings.isEnabled = enabled
+        binding.btnImportSettings.isEnabled = enabled
+    }
+
+    private fun confirmImport(file: ReadResult.Ok) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Import these settings?")
+            .setMessage(
+                "Saved on ${file.savedOn} by version ${file.appVersion}. " +
+                    "They replace all present settings, and your present pronunciation list."
+            )
+            .setPositiveButton("Import") { _, _ -> applyImport(file) }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private fun applyImport(file: ReadResult.Ok) {
+        val notes = mutableListOf<String>()
+        var settings = file.settings
+        val chosen = listOf(settings.normalVoiceName, settings.bracketVoiceName).filter { it.isNotBlank() }.distinct()
+        if (voicesKnown) {
+            val absent = chosen.filterNot { it in voiceNames }
+            if (absent.isNotEmpty()) {
+                settings = settings.copy(
+                    normalVoiceName = settings.normalVoiceName.takeUnless { it in absent }.orEmpty(),
+                    bracketVoiceName = settings.bracketVoiceName.takeUnless { it in absent }.orEmpty()
+                )
+                notes += "Not on this phone: voice ${absent.joinToString(", ")}. The app uses the default voice. " +
+                    "To use the voice, install it in the phone's text-to-speech settings, then import the file again."
+            }
+        } else if (chosen.isNotEmpty()) {
+            notes += "The app could not get the list of voices from the phone. Make sure that the voices are correct."
+        }
+        if (file.missing.isNotEmpty()) notes += "Not in the file, so not changed: ${file.missing.joinToString(", ")}."
+        if (file.unknown.isNotEmpty()) {
+            notes += "Not imported, because this version of the app does not have them: ${file.unknown.joinToString(", ")}."
+        }
+
+        prefs.replaceSettings(settings)
+        showSettings()
+        showMessage("Settings imported", notes.joinToString("\n\n").ifEmpty { "All settings are imported." })
+    }
+
+    /**
+     * Shows the stored settings on the screen after an import. Do not use recreate() for this:
+     * Android then puts the old text and switches back, and their listeners store the old values.
+     */
+    private fun showSettings() {
+        // Read first: each control stores its own value when it changes.
+        val s = prefs.settings()
+        binding.sliderSpeed.value = (Math.round(s.ttsSpeed * 20f) / 20f).coerceIn(0.7f, 1.5f)
+        binding.tvSpeedValue.text = String.format(Locale.US, "%.2fx", s.ttsSpeed)
+        binding.switchBracketVoice.isChecked = s.bracketVoice
+        showBracketPitch(roundPitch(s.bracketPitch))
+        if (voicesKnown) {
+            binding.spinnerNormalVoice.setSelection(indexForVoice(s.normalVoiceName), false)
+            binding.spinnerBracketVoice.setSelection(indexForVoice(s.bracketVoiceName), false)
+        }
+        binding.spinnerLexiconMode.setSelection(LEXICON_MODES.indexOf(BundledLexicon.Mode.fromPref(s.lexiconMode)), false)
+        binding.etPronunciations.setText(s.pronunciations)
+        binding.switchSkipMedia.isChecked = s.skipImages
+        binding.switchSkipEquations.isChecked = s.skipEquations
+        binding.switchKeepScreenOn.isChecked = s.keepScreenOn
+        binding.spinnerRepeatPress.setSelection(
+            AppPrefs.REPEAT_PRESS_CHOICES_MS.indexOf(s.repeatPressMs).coerceAtLeast(0), false
+        )
+        binding.spinnerLogLevel.setSelection(LogLevel.entries.indexOf(LogLevel.fromPref(s.logLevel)), false)
+        pushSettingsToStore()
+    }
+
+    private fun showNotImported(reason: String) =
+        showMessage("Settings not imported", "$reason Your present settings did not change.")
+
+    private fun showMessage(title: String, text: String) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(title)
+            .setMessage(text)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+    }
+
     // ---- Error log -------------------------------------------------------------------------
 
     private fun setupErrorLog() {
@@ -534,6 +733,9 @@ class SettingsActivity : AppCompatActivity() {
         /** The rest is only in "Copy log": a very long text makes the screen slow. */
         const val MAX_SHOWN_EVENTS = 200
         const val COLLAPSED_LOG_LINES = 12
+
+        /** In the order of the list on the screen. */
+        val LEXICON_MODES = listOf(BundledLexicon.Mode.OFF, BundledLexicon.Mode.PHONETIC, BundledLexicon.Mode.RESPELLED)
     }
 }
 
