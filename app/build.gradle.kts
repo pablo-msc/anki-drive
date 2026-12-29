@@ -2,6 +2,10 @@ plugins {
     id("com.android.application")
 }
 
+// Release signing is optional: without these properties the release APK is unsigned.
+// Never put them in this repository. See "Release builds" in README.md.
+val releaseKeystore = providers.gradleProperty("ankiDriveKeystore").orNull
+
 android {
     namespace = "com.ankidrive.app"
     compileSdk = 37
@@ -10,12 +14,25 @@ android {
         applicationId = "com.ankidrive.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "1.0.9"
+        versionCode = 10
+        versionName = "1.0.10"
+    }
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = providers.gradleProperty("ankiDriveKeystorePassword").get()
+                keyAlias = providers.gradleProperty("ankiDriveKeyAlias").get()
+                keyPassword = providers.gradleProperty("ankiDriveKeystorePassword").get()
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.findByName("release")
+            // Keep this off: the app was only tested without code shrinking.
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
