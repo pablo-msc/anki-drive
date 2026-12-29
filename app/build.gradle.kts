@@ -29,6 +29,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     buildFeatures {
         viewBinding = true
     }
@@ -45,4 +49,6 @@ dependencies {
     implementation("io.github.erweixin:ratex-android:0.1.16")
 
     testImplementation("junit:junit:4.13.2")
+    // Runs the session service without a phone.
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

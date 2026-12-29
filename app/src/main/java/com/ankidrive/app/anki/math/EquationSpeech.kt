@@ -23,7 +23,7 @@ internal class EquationSpeech(private val hasUserFix: (String) -> Boolean = { fa
     }
 
     private fun row(all: List<Node>): String {
-        val items = all.filter { it !is Node.Space && !(it is Node.Row && it.items.isEmpty()) }.flatMap(::unwrap)
+        val items = joinWords(all).filter { it !is Node.Space && !(it is Node.Row && it.items.isEmpty()) }.flatMap(::unwrap)
         val out = StringBuilder()
         var i = 0
         var afterFactor = false
@@ -51,13 +51,6 @@ internal class EquationSpeech(private val hasUserFix: (String) -> Boolean = { fa
                 out.append("/L ")
                 i += 2
                 afterTen = false; afterFactor = true
-                continue
-            }
-            val word = wordAt(items, i)
-            if (word != null) {
-                out.append(' ').append(word.first).append(' ')
-                i = word.second
-                afterFactor = true; afterNumber = false; afterUnit = false; afterTen = false
                 continue
             }
             val known = knownTermAt(items, i)
@@ -136,11 +129,28 @@ internal class EquationSpeech(private val hasUserFix: (String) -> Boolean = { fa
         return best
     }
 
-    /** "Dose" in plain letters is a word, not D times o times s times e. */
-    private fun wordAt(items: List<Node>, start: Int): Pair<String, Int>? {
-        val letters = items.drop(start).takeWhile { it is Node.Letter }.joinToString("") { plain(it) ?: " " }
-        val word = WORD.matchAt(letters, 0)?.value?.takeIf { w -> w.any { it in "aeiou" } } ?: return null
-        return word to start + word.length
+    /** "Dose" and "[glucose]" in plain letters are words, not D times o times s times e. */
+    private fun joinWords(items: List<Node>): List<Node> {
+        val out = mutableListOf<Node>()
+        var i = 0
+        while (i < items.size) {
+            val letters = items.drop(i).takeWhile { it is Node.Letter }.map { plain(it) ?: " " }
+            // In "Dose_{max}" the last letter holds the subscript.
+            val last = items.getOrNull(i + letters.size) as? Node.Script
+            val lastLetter = (last?.base as? Node.Letter)?.let(::plain) ?: ""
+            val run = letters.joinToString("") + lastLetter
+            val startsRun = i == 0 || items[i - 1] !is Node.Letter
+            val word = WORD.matchAt(run, 0)?.value?.takeIf { w ->
+                w.any { it in "aeiou" } && (w[0].isUpperCase() || startsRun && (w.length >= 5 || w in SHORT_WORDS))
+            } ?: SHORT_NAMES.matchAt(run, 0)?.value
+            if (word == null) {
+                out += items[i++]
+            } else {
+                out += if (word.length > letters.size) Node.Script(Node.Text(word), last!!.sub, last.sup) else Node.Text(word)
+                i += word.length
+            }
+        }
+        return out
     }
 
     private fun known(term: String): String? = when {
@@ -202,7 +212,8 @@ internal class EquationSpeech(private val hasUserFix: (String) -> Boolean = { fa
     private fun single(node: Node): String = when (node) {
         is Node.Letter -> GUARD + if (node.shown == "a") "A" else node.spoken
         is Node.Number -> node.text
-        is Node.Text -> node.text
+        // \text{-} is the hyphen in "end-diastolic".
+        is Node.Text -> if (node.text.trim() == "-") "" else node.text
         is Node.Chem -> chemical(node)
         is Node.Accent -> words(node.body) + " " + node.spoken
         is Node.Row -> words(node)
@@ -347,7 +358,13 @@ internal class EquationSpeech(private val hasUserFix: (String) -> Boolean = { fa
         const val GUARD = "\u2060"
 
         private const val MAX_TERM = 12
-        private val WORD = Regex("""[A-Z][a-z]{3,}(?![A-Za-z])""")
+        private val WORD = Regex("""(?:[A-Z][a-z]{3,}|[a-z]{3,})(?![A-Za-z])""")
+        /** Lower-case words that are too short to be sure of from their length. */
+        private val SHORT_WORDS = setOf(
+            "age", "end", "area", "body", "dose", "drug", "flow", "free", "load", "mass", "peak", "rate", "time", "urea"
+        )
+        /** Short forms at the start of a name, said as one syllable: "Osm_{calc}", "UmbBF", "MetHb". */
+        private val SHORT_NAMES = Regex("""(?:Osm|Umb|Met)(?![a-z])""")
         private val SPACES = Regex("""\s+""")
         private val SPACE_BEFORE_COMMA = Regex("""\s+([,.])""")
         private val COMMAS = Regex(""",(?:\s*,)+""")

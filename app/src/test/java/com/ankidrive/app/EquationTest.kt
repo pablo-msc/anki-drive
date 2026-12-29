@@ -145,4 +145,23 @@ class EquationTest {
         assertEquals(listOf("\\ce{CO2 + H2O }", "\\ce{<=> H2CO3}"), EquationLines.split("\\ce{CO2 + H2O <=> H2CO3}", 2))
         assertEquals(listOf("x ", "= -5"), EquationLines.split("x = -5", 3))
     }
+
+    // The equations below are from the ANZCA primary deck.
+
+    @Test
+    fun `words in equations are read, not spelled`() {
+        assertEquals("Osm calc equals 2 times sodium plus glucose plus urea", speak("""Osm_{calc} = 2[Na^{+}] + [glucose] + [urea]"""))
+        assertEquals("D equals solubility over the square root of molecular weight", speak("""D= \frac{solubility}{\sqrt{molecular \  weight}}"""))
+        assertEquals("A T O T equals albumin plus phosphate", speak("""A_{TOT} = [albumin] + [PO_{4}^{3-}]"""))
+        assertEquals("v end diastolic", speak("""v_{end\text{-}diastolic}"""))
+        assertEquals("A A gradient equals alveolar P O 2 minus P A O 2", speak("""A\text{-}a\ gradient = P_{A}O_{2} - P_{a}O_{2}"""))
+    }
+
+    @Test
+    fun `volume of distribution written with over is a fraction`() {
+        val card = """\(V_d = { Q \over C_p}\)"""
+        assertTrue(MedicalTextCleaner.canReadMath(card))
+        assertEquals("V D equals Q over C P", speak("""V_d = { Q \over C_p}"""))
+        assertEquals("Vd = Q / Cp", show("""V_d = { Q \over C_p}"""))
+    }
 }

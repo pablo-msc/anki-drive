@@ -88,6 +88,9 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
      *  double-press can't grade the same card twice or race two loads against each other. */
     private var cardOpJob: Job? = null
 
+    /** Pause was pressed, or audio focus was lost, during [cardOpJob]: its card must load paused. */
+    private var pauseRequestedDuringCardOp = false
+
     /** Timestamp of the last accepted transport control, for debouncing duplicate head-unit events. */
     private var lastTransportAtMs: Long = 0L
 
@@ -120,7 +123,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         // session must come back paused rather than pretending to still be playing.
         SessionStateStore.update {
             if (it.isActive && !it.isPaused) {
-                it.copy(isPaused = true, statusMessage = "Paused — tap Play or Next to resume.")
+                it.copy(isPaused = true, statusMessage = PAUSED_MESSAGE)
             } else it
         }
 
@@ -164,7 +167,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         } catch (_: Throwable) {
         }
         SessionStateStore.update {
-            if (it.isActive) it.copy(isPaused = true, statusMessage = "Paused — tap Play or Next to resume.") else it
+            if (it.isActive) it.copy(isPaused = true, statusMessage = PAUSED_MESSAGE) else it
         }
         super.onDestroy()
     }
@@ -359,6 +362,11 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
     private fun isCardOpInFlight(): Boolean = cardOpJob?.isActive == true
 
+    private fun launchCardOp(block: suspend CoroutineScope.() -> Unit) {
+        pauseRequestedDuringCardOp = false
+        cardOpJob = serviceScope.launch(block = block)
+    }
+
     private fun trace(msg: String) {
         Log.i(LOG_TAG, msg)
     }
@@ -427,6 +435,10 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
         override fun onPlay() {
             if (!acceptTransport("play")) return
+            if (isCardOpInFlight() && SessionStateStore.state.value.isPaused) {
+                resumeSession()
+                return
+            }
             handlePlayOrPauseToggle()
         }
 
@@ -575,7 +587,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         keepAlive.start()
         promoteForeground("Starting $deckName...", "Loading card")
         cardOpJob?.cancel()
-        cardOpJob = serviceScope.launch { loadNextCardInternal(deckId) }
+        launchCardOp { loadNextCardInternal(deckId) }
     }
 
     /**
@@ -649,6 +661,13 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
     private fun resumeSession() {
         val st = SessionStateStore.state.value
+        if (isCardOpInFlight()) {
+            // The card on screen is already done: take back the pause, and the next card is read.
+            pauseRequestedDuringCardOp = false
+            SessionStateStore.update { it.copy(isPaused = false, statusMessage = "Loading next card...") }
+            publishStateAndNotify()
+            return
+        }
         val card = st.currentCard
         if (card == null) {
             if (st.deckId != -1L) {
@@ -677,6 +696,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
     private fun pauseSession() {
         trace("pauseSession")
+        if (isCardOpInFlight()) pauseRequestedDuringCardOp = true
         tts.stop()
         keepAlive.stop()
         abandonAudioFocus()
@@ -685,10 +705,15 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             if (!it.isActive) it
             else it.copy(
                 isPaused = true,
-                statusMessage = "Paused — tap Play or Next to resume."
+                statusMessage = PAUSED_MESSAGE
             )
         }
 
+        publishPaused()
+        refreshBrowseTree()
+    }
+
+    private fun publishPaused() {
         publishPlaybackState(isPlaying = false)
         updateMetadataFromState()
         val st = SessionStateStore.state.value
@@ -696,7 +721,11 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             promoteForeground("Paused: ${st.deckName}", "Tap Play to resume")
             stopForegroundSafely(remove = false)
         }
-        refreshBrowseTree()
+    }
+
+    /** Speaks a result or an error of a card operation, but not if the user paused meanwhile. */
+    private fun speakCardOpMessage(message: String) {
+        if (!pauseRequestedDuringCardOp) tts.speak(message, prefs.ttsSpeed)
     }
 
     private fun handleFlipToAnswer() {
@@ -747,7 +776,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         val elapsed = (SystemClock.elapsedRealtime() - cardShownAtMs).coerceIn(1000L, 60_000L)
         tts.stop()
 
-        cardOpJob = serviceScope.launch {
+        launchCardOp {
             trace("grade ease=$safeEase note=${card.noteId} ord=${card.cardOrd}")
             val result = ankiCall("answerCard") {
                 repository.saveGrade(card.deckId, card.noteId, card.cardOrd, safeEase, elapsed)
@@ -756,15 +785,15 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 // Not known if the grade was saved. If the card comes back, fetchNextCard buries it.
                 skippedKeys.add(card.noteId to card.cardOrd)
                 failToPaused("AnkiDroid stopped responding while saving the grade. Tap Play to continue.")
-                return@launch
+                return@launchCardOp
             }
             trace("answer result=$result")
             if (result == AnswerResult.FAILED) {
                 SessionStateStore.update {
                     it.copy(lastError = "Failed to save grade to AnkiDroid, and could not bury the card.")
                 }
-                tts.speak("Could not save grade to AnkiDroid.", prefs.ttsSpeed)
-                return@launch
+                speakCardOpMessage("Could not save grade to AnkiDroid.")
+                return@launchCardOp
             }
 
             SessionStateStore.update {
@@ -794,7 +823,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 statusMessage = "Skipped — set aside until tomorrow (Unbury in AnkiDroid to see it today)."
             )
         }
-        cardOpJob = serviceScope.launch { loadNextCardInternal(card.deckId) }
+        launchCardOp { loadNextCardInternal(card.deckId) }
     }
 
     private fun handleBury() {
@@ -803,19 +832,19 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         val card = st.currentCard ?: return
         tts.stop()
 
-        cardOpJob = serviceScope.launch {
+        launchCardOp {
             trace("bury note=${card.noteId} ord=${card.cardOrd}")
             val ok = ankiCall("buryCard") {
                 repository.buryCard(card.noteId, card.cardOrd)
             }
             if (ok == null) {
                 failToPaused("AnkiDroid stopped responding while burying the card. Tap Play to continue.")
-                return@launch
+                return@launchCardOp
             }
             if (!ok) {
                 SessionStateStore.update { it.copy(lastError = "Failed to bury card in AnkiDroid.") }
-                tts.speak("Could not bury card.", prefs.ttsSpeed)
-                return@launch
+                speakCardOpMessage("Could not bury card.")
+                return@launchCardOp
             }
             SessionStateStore.update {
                 it.copy(
@@ -901,24 +930,34 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                     val counted = ankiCall("countRemaining", COUNT_TIMEOUT_MS) { repository.countRemaining(deckId) }
                         ?.takeIf { it >= 0 }
                     // Skip/bury may have been pressed while paused, in which case focus and the
-                    // keep-alive were released; re-acquire before we start talking.
-                    requestAudioFocus()
-                    keepAlive.start()
+                    // keep-alive were released; re-acquire before we start talking. But a pause
+                    // during the load, or a refusal (e.g. a call), leaves the new card paused.
+                    val pausedByUser = pauseRequestedDuringCardOp
+                    val stayPaused = pausedByUser || !requestAudioFocus()
+                    if (stayPaused) keepAlive.stop() else keepAlive.start()
                     cardShownAtMs = SystemClock.elapsedRealtime()
                     SessionStateStore.update {
                         it.copy(
                             isActive = true,
-                            isPaused = false,
+                            isPaused = stayPaused,
                             currentCard = card,
                             remainingCount = it.remainingWithCard(counted),
                             side = CardSide.QUESTION,
                             skippedCount = skippedKeys.size,
                             lastError = null,
-                            statusMessage = "Question — Next/Play: Show Answer | Prev: Replay"
+                            statusMessage = when {
+                                pausedByUser -> PAUSED_MESSAGE
+                                stayPaused -> "Paused — another app is using audio. Tap Play or Next to resume."
+                                else -> "Question — Next/Play: Show Answer | Prev: Replay"
+                            }
                         )
                     }
-                    publishStateAndNotify()
-                    speakCard(card.questionSpeech)
+                    if (stayPaused) {
+                        publishPaused()
+                    } else {
+                        publishStateAndNotify()
+                        speakCard(card.questionSpeech)
+                    }
                 }
 
                 is FetchResult.DeckComplete -> {
@@ -942,7 +981,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                     }
                     publishPlaybackState(isPlaying = false)
                     updateMetadataFromState()
-                    tts.speak(msg, prefs.ttsSpeed)
+                    speakCardOpMessage(msg)
                     abandonAudioFocus()
                     stopForegroundSafely(remove = false)
                     refreshBrowseTree()
@@ -980,7 +1019,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         }
         publishPlaybackState(isPlaying = false)
         updateMetadataFromState()
-        tts.speak(message, prefs.ttsSpeed)
+        speakCardOpMessage(message)
         abandonAudioFocus()
         stopForegroundSafely(remove = false)
     }
@@ -1346,6 +1385,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         const val ACTION_BURY = "com.ankidrive.app.ACTION_BURY"
         const val ACTION_STOP_SESSION = "com.ankidrive.app.ACTION_STOP_SESSION"
         const val ACTION_CLOSE = "com.ankidrive.app.ACTION_CLOSE"
+        private const val PAUSED_MESSAGE = "Paused — tap Play or Next to resume."
         private const val CLOSED_MESSAGE =
             "Anki Drive closed. Pick a deck (here or in Android Auto) to start again."
 

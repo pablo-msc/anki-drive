@@ -53,4 +53,41 @@ class CapsWordSpeechTest {
         assertEquals("Drug of choice is not ketamine (NMDA antagonist)", MedicalTextCleaner.cleanForSpeech(html))
         assertEquals(html, MedicalTextCleaner.cleanForDisplay(html))
     }
+
+    // The cards below are from the ANZCA primary deck.
+
+    @Test
+    fun `common words on real cards are read as words`() {
+        assertEquals("State the ideal gas law.", speech("State the IDEAL gas LAW."))
+        assertEquals("What is the alpha-stat hypothesis?", speech("What is the ALPHA-STAT hypothesis?"))
+        assertEquals("What is cold diuresis?", speech("What is COLD diuresis?"))
+        assertEquals("Define the cori cycle.", speech("Define the CORI CYCLE."))
+        assertEquals("What kind of bond does aspirin", speech("What KIND of bond does aspirin"))
+    }
+
+    @Test
+    fun `words that are also abbreviations are read as words only where the text shows it`() {
+        assertEquals("Which carbapenem has no antipseudomonal activity?", speech("Which carbapenem has NO antipseudomonal activity?"))
+        assertEquals("What does the all-or-none law state", speech("What does the ALL-OR-NONE law state"))
+        assertEquals(
+            "What terminates the action of suxamethonium at the neuromuscular junction?",
+            speech("What terminates the action of suxamethonium AT THE NEUROMUSCULAR JUNCTION?")
+        )
+        for (abbreviation in listOf(
+            "releases NO and prostacyclin", "Releases endothelial NO AND PROSTACYCLIN", "NO activates soluble",
+            "blocking NO-mediated", "with NO donors", "children with ALL", "ALL is a leukaemia", "NET inhibitors", "AT III"
+        )) {
+            val short = Regex("NO|ALL|NET|AT").find(abbreviation)!!.value
+            assertEquals(abbreviation, true, Regex("\\b$short\\b").containsMatchIn(n(abbreviation)))
+        }
+    }
+
+    @Test
+    fun `abbreviations from the deck are still spelled out`() {
+        val abbreviations = "GTN SNP CCB AS HOCM MAC MAP MET BIS CAR HIT PI MOP DOP TASK TREK SNARE SERCA COMT MAOI TIVA PONV " +
+            "ROTEM EXTEM SIMV CPAP DDAVP EMLA GIRK NAPQI TRALI TACO HELLP CRPS VAMP TOFR ACTH ANZCA GTN'S"
+        assertEquals(abbreviations, n(abbreviations))
+    }
+
+    private fun speech(html: String) = MedicalTextCleaner.cleanForSpeech(html)
 }

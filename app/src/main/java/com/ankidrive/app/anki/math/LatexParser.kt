@@ -50,6 +50,15 @@ internal class LatexParser(private val src: String) {
             val c = src[pos]
             when {
                 c == '}' -> break
+                // "{a \over b}" is the old way to write \frac{a}{b}: all that is before it is the top.
+                isCommandHere("over") -> {
+                    pos += "\\over".length
+                    if (items.isEmpty()) fail("\\over without a top")
+                    val bottom = parseRow(atEnd)
+                    if (bottom.items.isEmpty()) fail("\\over without a bottom")
+                    depth--
+                    return Node.Row(listOf(Node.Frac(Node.Row(pairBrackets(items)), bottom)))
+                }
                 c == '^' || c == '_' || c == '\'' -> items += script(if (items.isEmpty()) Node.Row(emptyList()) else items.removeAt(items.lastIndex))
                 else -> parseItem()?.let { items += it }
             }
