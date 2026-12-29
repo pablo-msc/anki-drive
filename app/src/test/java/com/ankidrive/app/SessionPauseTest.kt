@@ -52,8 +52,18 @@ class SessionPauseTest {
 
         override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor? =
             when (uri.pathSegments[0]) {
-                "decks" -> MatrixCursor(arrayOf("deck_id", "deck_name", "deck_counts")).apply {
-                    addRow(arrayOf<Any>(DECK, "Deck", "[0,${queue.size},0]"))
+                // As in AnkiDroid: only the columns asked for, and no value for an unknown name.
+                "decks" -> (projection ?: arrayOf("deck_name", "deck_id", "deck_count")).let { columns ->
+                    MatrixCursor(columns).apply {
+                        addRow(columns.map { name ->
+                            when (name) {
+                                "deck_id" -> DECK
+                                "deck_name" -> "Deck"
+                                "deck_count" -> "[1,${queue.size},20]"
+                                else -> null
+                            }
+                        })
+                    }
                 }
                 "schedule" -> {
                     gate?.await(5, TimeUnit.SECONDS)
@@ -128,6 +138,15 @@ class SessionPauseTest {
         loadNextCard()
         assertFalse(state.isPaused)
         assertEquals(SECOND_QUESTION, tts().lastSpokenText)
+    }
+
+    @Test
+    fun remainingIsLearningPlusReviewPlusNew() {
+        assertEquals(1 + 3 + 20, state.remainingCount)
+        gradeAndHoldNextCard()
+        loadNextCard()
+        assertEquals(1 + 2 + 20, state.remainingCount)
+        assertEquals("Reviewed: 1 | Remaining: 23\nSkipped: 0", state.phoneStats)
     }
 
     @Test

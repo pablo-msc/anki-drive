@@ -15,7 +15,8 @@ object AnkiContract {
     object Deck {
         const val DECK_ID = "deck_id"
         const val DECK_NAME = "deck_name"
-        const val DECK_COUNTS = "deck_counts"
+        /** Singular in AnkiDroid, although the value holds three counts. */
+        const val DECK_COUNTS = "deck_count"
     }
 
     object ReviewInfo {

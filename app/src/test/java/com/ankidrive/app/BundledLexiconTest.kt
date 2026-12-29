@@ -101,6 +101,17 @@ class BundledLexiconTest {
     }
 
     @Test
+    fun `Lundberg ends with a hard g in every mode`() {
+        fun say(mode: BundledLexicon.Mode, fixes: String = "") = MedicalTextCleaner.cleanForSpeech(
+            "Lundberg A waves and Lundberg's azygos paper", PronunciationDictionary.parse(fixes), bundled, mode
+        )
+        assertEquals("lund-berg A waves and lund-bergz azygos paper", say(BundledLexicon.Mode.OFF))
+        assertTrue(say(BundledLexicon.Mode.RESPELLED).startsWith("lund-berg A waves and lund-bergz "))
+        assertTrue(say(BundledLexicon.Mode.PHONETIC).startsWith(PhoneticMarkup.mark("Lundberg", "ˈlʌnd.bɜːɡ")))
+        assertTrue(say(BundledLexicon.Mode.OFF, "Lundberg = lund burg").startsWith("lund burg A waves"))
+    }
+
+    @Test
     fun `user fixes beat the new bundled terms`() {
         assertEquals(
             "Anatomy of the ay zye gus vein",

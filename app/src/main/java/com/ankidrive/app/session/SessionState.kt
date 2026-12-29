@@ -44,9 +44,10 @@ data class DriveSessionState(
 
     /**
      * The count to show with a card on screen: [counted] from AnkiDroid, or the last known count if
-     * AnkiDroid gave none. The card on screen is always one of the remaining cards.
+     * AnkiDroid gave none. The card on screen is always one of the remaining cards, so a last known
+     * count of 0 is wrong: then the count is not known.
      */
-    fun remainingWithCard(counted: Int?): Int? = (counted ?: remainingCount)?.coerceAtLeast(1)
+    fun remainingWithCard(counted: Int?): Int? = counted?.coerceAtLeast(1) ?: remainingCount?.takeIf { it > 0 }
 }
 
 object SessionStateStore {

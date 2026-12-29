@@ -10,6 +10,9 @@ import android.content.Context
  *  - [Mode.PHONETIC]: the exact IPA is sent to the voice as an SSML phoneme tag. Only works if
  *    the TTS engine supports it (Settings has a check).
  *  - [Mode.RESPELLED]: an approximate English respelling ("sug-am-uh-deks") replaces the word.
+ *
+ * In [Mode.OFF], only the entries with source "always" are used (respelled): words that the user
+ * asked to correct, whatever the setting is.
  */
 class BundledLexicon private constructor(private val entries: Map<String, Entry>) {
 
@@ -21,7 +24,7 @@ class BundledLexicon private constructor(private val entries: Map<String, Entry>
         }
     }
 
-    data class Entry(val term: String, val ipa: String, val respelling: String)
+    data class Entry(val term: String, val ipa: String, val respelling: String, val always: Boolean = false)
 
     val size: Int get() = entries.size
 
@@ -37,13 +40,12 @@ class BundledLexicon private constructor(private val entries: Map<String, Entry>
     /** Replaces known terms with their spoken form, held in [placeholders]. */
     fun apply(text: String, mode: Mode, placeholders: SpeechPlaceholders): String {
         val r = regex ?: return text
-        if (mode == Mode.OFF) return text
         return r.replace(text) { m ->
             val entry = entries[m.value.lowercase()] ?: return@replace m.value
             when (mode) {
                 Mode.PHONETIC -> placeholders.hold(PhoneticMarkup.mark(m.value, entry.ipa))
                 Mode.RESPELLED -> placeholders.hold(entry.respelling)
-                Mode.OFF -> m.value
+                Mode.OFF -> if (entry.always) placeholders.hold(entry.respelling) else m.value
             }
         }
     }
@@ -78,7 +80,7 @@ class BundledLexicon private constructor(private val entries: Map<String, Entry>
                 val ipa = parts[1].trim()
                 val respelling = parts[2].trim()
                 if (term.isEmpty() || ipa.isEmpty()) continue
-                map[term.lowercase()] = Entry(term, ipa, respelling.ifEmpty { term })
+                map[term.lowercase()] = Entry(term, ipa, respelling.ifEmpty { term }, parts.getOrNull(3)?.trim() == "always")
             }
             return BundledLexicon(map)
         }
