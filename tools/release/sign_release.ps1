@@ -27,7 +27,7 @@ function Invoke-ApkSigner {
 
 $Apk = (Resolve-Path $Apk).Path
 $Key = (Resolve-Path $Key).Path
-$out = $Apk -replace '(-unsigned)?\.apk$', '-signed.apk'
+$out = if ($Apk -like '*-unsigned.apk') { $Apk -replace '-unsigned\.apk$', '.apk' } else { $Apk -replace '\.apk$', '-signed.apk' }
 if (Test-Path $out) { throw "$out exists already. Move or delete it first." }
 
 $signers = @('--ks', $Key)
