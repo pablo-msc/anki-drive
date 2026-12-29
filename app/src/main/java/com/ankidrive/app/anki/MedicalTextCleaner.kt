@@ -13,6 +13,10 @@ object MedicalTextCleaner {
      */
     private val NUMBER_RANGE_REGEX = Regex("""(\d)\s*[-‐‑‒–—−]\s*(?=\d)""")
 
+    private val CHARGE_BEFORE_NUMBER_REGEX = Regex("""⁻(?=\s+\d)""")
+    /** Private-use character that SpeechPlaceholders and PhoneticMarkup do not use. */
+    private const val HELD_CHARGE = "\uF8FF"
+
     private val WHITESPACE_REGEX = Regex("""\s+""")
     private val SPACE_BEFORE_PUNCT_REGEX = Regex("""\s+([.,;:])""")
     private val PUNCT_NEEDS_SPACE_REGEX = Regex("""([.,;:])(?=[^\s\d])""")
@@ -32,9 +36,12 @@ object MedicalTextCleaner {
     private val NUMERIC_ENTITY_DEC = Regex("""&#(\d+);""")
     private val NUMERIC_ENTITY_HEX = Regex("""&#x([0-9a-fA-F]+);""")
 
-    private val SUB_SUP_UNICODE = mapOf(
+    private val SUB_UNICODE = mapOf(
         '₀' to "0", '₁' to "1", '₂' to "2", '₃' to "3", '₄' to "4",
-        '₅' to "5", '₆' to "6", '₇' to "7", '₈' to "8", '₉' to "9",
+        '₅' to "5", '₆' to "6", '₇' to "7", '₈' to "8", '₉' to "9"
+    )
+
+    private val SUP_UNICODE = mapOf(
         '⁰' to "0", '¹' to "1", '²' to "2", '³' to "3", '⁴' to "4",
         '⁵' to "5", '⁶' to "6", '⁷' to "7", '⁸' to "8", '⁹' to "9",
         '⁺' to "+", '⁻' to "-"
@@ -83,10 +90,20 @@ object MedicalTextCleaner {
     ): String {
         var text = stripNonContent(rawHtml)
         text = BLOCK_BREAK_REGEX.replace(text, ". ")
+        text = PowerNotation.convertTags(text) { decodeEntities(it, forSpeech = false) }
         text = SUB_SUP_TAG_REGEX.replace(text, "")
         text = ANY_TAG_REGEX.replace(text, " ")
         text = decodeEntities(text, forSpeech = true)
-        text = replaceUnicodeSubSup(text)
+        text = PowerNotation.convertCarets(replaceUnicodeSub(text))
+        // Powers must become words while the superscripts are still there: without them, 10⁹ is
+        // the number 109 and 10⁻⁵ looks like the range "10 to 5".
+        text = PowerNotation.speak(text) { plain ->
+            pronunciations.apply(plain, SpeechPlaceholders()).none { it.isLetterOrDigit() }
+        }
+        // The superscripts that are left are charges and similar ("Ca²⁺" → "Ca2+").
+        // A charge before a number ("HCO₃⁻ 24") stays until the ranges are done, or it reads as "3 to 24".
+        text = CHARGE_BEFORE_NUMBER_REGEX.replace(text, HELD_CHARGE)
+        text = replaceUnicodeSup(text)
         // The user's own fixes come first so they override every built-in rule, and are held
         // back as placeholders so later rules can't change them.
         val held = SpeechPlaceholders()
@@ -95,6 +112,7 @@ object MedicalTextCleaner {
         text = lexicon.apply(text, lexiconMode, held)
         // Must run before SPEECH_SYMBOLS, which turns dashes into pauses.
         text = NUMBER_RANGE_REGEX.replace(text, "$1 to ")
+        text = text.replace(HELD_CHARGE, "-")
         // Units, ions, gas tensions, abbreviations. Before SPEECH_SYMBOLS so "µg" is still one unit.
         text = MedicalSpeechExpander.expand(text)
 
@@ -122,10 +140,12 @@ object MedicalTextCleaner {
     fun cleanForDisplay(rawHtml: String): String {
         var text = stripNonContent(rawHtml)
         text = BLOCK_BREAK_REGEX.replace(text, "\n")
+        text = PowerNotation.convertTags(text) { decodeEntities(it, forSpeech = false) }
         text = SUB_SUP_TAG_REGEX.replace(text, "")
         text = ANY_TAG_REGEX.replace(text, "")
         text = decodeEntities(text, forSpeech = false)
-        text = replaceUnicodeSubSup(text)
+        // Superscripts stay: 10⁹ without them is a different number.
+        text = PowerNotation.convertCarets(replaceUnicodeSub(text))
 
         return text.lines()
             .map { it.replace(DISPLAY_SPACES_REGEX, " ").trim() }
@@ -179,10 +199,14 @@ object MedicalTextCleaner {
         }
     }
 
-    private fun replaceUnicodeSubSup(input: String): String {
+    private fun replaceUnicodeSub(input: String): String = replaceChars(input, SUB_UNICODE)
+
+    private fun replaceUnicodeSup(input: String): String = replaceChars(input, SUP_UNICODE)
+
+    private fun replaceChars(input: String, replacements: Map<Char, String>): String {
         val sb = StringBuilder(input.length)
         for (ch in input) {
-            val rep = SUB_SUP_UNICODE[ch]
+            val rep = replacements[ch]
             if (rep != null) sb.append(rep) else sb.append(ch)
         }
         return sb.toString()

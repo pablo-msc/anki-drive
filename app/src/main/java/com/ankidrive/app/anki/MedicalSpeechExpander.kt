@@ -55,9 +55,9 @@ object MedicalSpeechExpander {
 
     // ---- Units -------------------------------------------------------------------------------
 
-    private data class Unit(val singular: String, val plural: String = singular + "s")
+    internal data class Unit(val singular: String, val plural: String = singular + "s")
 
-    private val UNITS = linkedMapOf(
+    internal val UNITS = linkedMapOf(
         "mcg" to Unit("microgram"), "µg" to Unit("microgram"), "μg" to Unit("microgram"),
         "ng" to Unit("nanogram"), "mg" to Unit("milligram"), "kg" to Unit("kilogram"), "g" to Unit("gram"),
         "mL" to Unit("millilitre"), "ml" to Unit("millilitre"), "µL" to Unit("microlitre"),

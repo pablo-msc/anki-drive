@@ -12,7 +12,7 @@ class MedicalTextCleanerTest {
     fun `strips subscripts and superscripts cleanly for speech`() {
         val raw = "PaCO<sub>2</sub> 40 mmHg, Ca<sup>2+</sup>, HCO<sub>3</sub><sup>-</sup>, dyn·s·cm<sup>-5</sup>"
         val speech = MedicalTextCleaner.cleanForSpeech(raw)
-        assertEquals("P A C O 2 40 millimetres of mercury, calcium, bicarbonate, dyn·s·cm-5", speech)
+        assertEquals("P A C O 2 40 millimetres of mercury, calcium, bicarbonate, dyne seconds per centimetre to the power of 5", speech)
     }
 
     @Test
@@ -79,8 +79,8 @@ class MedicalTextCleanerTest {
 
     @Test
     fun `leaves dashes that are not between two numbers alone`() {
-        // Units with negative exponents and words keep their old handling; ions are named.
-        assertEquals("dyn·s·cm-5", MedicalTextCleaner.cleanForSpeech("dyn·s·cm<sup>-5</sup>"))
+        // A negative power is not a range; ions are named.
+        assertEquals("dyne seconds per centimetre to the power of 5", MedicalTextCleaner.cleanForSpeech("dyn·s·cm<sup>-5</sup>"))
         assertEquals("bicarbonate, chloride", MedicalTextCleaner.cleanForSpeech("HCO<sub>3</sub><sup>-</sup>, Cl<sup>-</sup>"))
         assertEquals("Type 2, insulin resistance", MedicalTextCleaner.cleanForSpeech("Type 2 — insulin resistance"))
         // Display text is never rewritten.
