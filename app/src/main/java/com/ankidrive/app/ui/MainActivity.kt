@@ -397,6 +397,8 @@ class MainActivity : AppCompatActivity() {
         if (!state.isActive || state.currentCard == null) {
             return super.onKeyDown(keyCode, event)
         }
+        // A key that is held down is one press.
+        if (event != null && event.repeatCount > 0) return true
         when (keyCode) {
             KeyEvent.KEYCODE_SPACE, KeyEvent.KEYCODE_ENTER -> {
                 if (state.side == CardSide.QUESTION) {
