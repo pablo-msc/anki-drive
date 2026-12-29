@@ -14,7 +14,9 @@
     <string name="skip_session">Skip</string>
     <string name="bury">Bury</string>
     <string name="pause_stop">Pause</string>
-    <string name="skip_media_label">Skip images &amp; MathJax (buries them until tomorrow)</string>
+    <string name="close_session">Close</string>
+    <string name="skip_media_label">Skip image cards (buries them until tomorrow)</string>
+    <string name="skip_equations_label">Skip equation cards (buries them until tomorrow)</string>
     <string name="bracket_voice_label">Read (brackets) in a different voice</string>
     <string name="normal_voice_label">Normal voice</string>
     <string name="bracket_voice_picker_label">Bracket voice</string>
@@ -25,8 +27,18 @@
     <string name="settings_title">Settings</string>
     <string name="settings_speech_header">Speech</string>
     <string name="settings_review_header">Review</string>
+    <string name="settings_pronunciation_header">Pronunciation</string>
+    <string name="pronunciation_help">Units (mg, mcg/kg/min, mmHg), ions (Na+, HCO3−), gas tensions (PaO2, EtCO2) and abbreviations (IV, bd, e.g.) are expanded automatically. Fix any other word one per line as word = how to say it. Applies from the next card.</string>
+    <string name="pronunciation_hint">suxamethonium = sux a meth oh nee um\nPaO2 = P little a O 2</string>
+    <string name="lexicon_label">Built-in medical pronunciations (%1$d terms)</string>
+    <string name="lexicon_help">Drug names, eponyms and anatomy in Australian English, from Wiktionary plus hand-written entries. Tap Check: if the last word sounds like \"banana\", choose Phonetic (exact). If it says \"apple\", use Respelled (approximate) or Off.</string>
+    <string name="phonetic_check">Check phonetic support</string>
+    <string name="test_speech_hint">Type text to hear it</string>
+    <string name="speak_test">Speak</string>
     <string name="settings_error_log_header">Error log</string>
-    <string name="error_log_empty">No errors recorded.</string>
+    <string name="log_level_label">Log level</string>
+    <string name="log_level_help">Each level also records the levels above it in the list. Off: nothing. Errors: errors, crashes and hangs. Warnings: also slow AnkiDroid calls and speech faults. Info: also start, pause, grade, skip and bury. Debug: also each button press, AnkiDroid call and speech start or stop. The event lines hold card numbers, not card text. The oldest lines are removed when the log is full.</string>
+    <string name="error_log_empty">Nothing recorded.</string>
     <string name="copy_error_log">Copy log</string>
     <string name="clear_error_log">Clear log</string>
 </resources>

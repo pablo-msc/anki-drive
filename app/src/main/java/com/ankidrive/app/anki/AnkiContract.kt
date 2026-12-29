@@ -8,13 +8,15 @@ object AnkiContract {
     const val PERMISSION = "com.ichi2.anki.permission.READ_WRITE_DATABASE"
 
     val DECK_ALL_URI: Uri = Uri.parse("content://$AUTHORITY/decks")
+    val DECK_SELECTED_URI: Uri = Uri.parse("content://$AUTHORITY/selected_deck")
     val REVIEW_INFO_URI: Uri = Uri.parse("content://$AUTHORITY/schedule")
     val NOTES_URI: Uri = Uri.parse("content://$AUTHORITY/notes")
 
     object Deck {
         const val DECK_ID = "deck_id"
         const val DECK_NAME = "deck_name"
-        const val DECK_COUNTS = "deck_counts"
+        /** Singular in AnkiDroid, although the value holds three counts. */
+        const val DECK_COUNTS = "deck_count"
     }
 
     object ReviewInfo {

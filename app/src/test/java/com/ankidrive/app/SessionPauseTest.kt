@@ -1,0 +1,292 @@
+package com.ankidrive.app
+
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
+import android.database.Cursor
+import android.database.MatrixCursor
+import android.media.AudioManager
+import android.net.Uri
+import android.os.Looper
+import android.speech.tts.TextToSpeech
+import android.support.v4.media.session.MediaSessionCompat
+import com.ankidrive.app.anki.AnkiContract
+import com.ankidrive.app.log.EventLog
+import com.ankidrive.app.log.LogLevel
+import com.ankidrive.app.service.AnkiDriveService
+import com.ankidrive.app.session.AppPrefs
+import com.ankidrive.app.session.CardSide
+import com.ankidrive.app.session.DriveSessionState
+import com.ankidrive.app.session.SessionStateStore
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ServiceController
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowSystemClock
+import org.robolectric.shadows.ShadowTextToSpeech
+import java.time.Duration
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/** Runs the real service against a simulated AnkiDroid: a pause during a load must stay a pause. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], application = AnkiDriveApp::class)
+class SessionPauseTest {
+
+    /** Holds [CARDS]. [gate] holds back the answer to "which card is next?". */
+    class FakeAnkiDroid : ContentProvider() {
+        override fun onCreate() = true
+
+        override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor? =
+            when (uri.pathSegments[0]) {
+                // As in AnkiDroid: only the columns asked for, and no value for an unknown name.
+                "decks" -> (projection ?: arrayOf("deck_name", "deck_id", "deck_count")).let { columns ->
+                    MatrixCursor(columns).apply {
+                        addRow(columns.map { name ->
+                            when (name) {
+                                "deck_id" -> DECK
+                                "deck_name" -> "Deck"
+                                "deck_count" -> "[1,${queue.size},20]"
+                                else -> null
+                            }
+                        })
+                    }
+                }
+                "schedule" -> {
+                    gate?.await(5, TimeUnit.SECONDS)
+                    MatrixCursor(arrayOf("note_id", "ord", "button_count")).apply {
+                        queue.firstOrNull()?.let { addRow(arrayOf<Any>(it, 0, 4)) }
+                    }
+                }
+                "notes" -> uri.pathSegments[1].let { id ->
+                    MatrixCursor(arrayOf("flds")).apply { addRow(arrayOf<Any>(CARDS.getValue(id.toLong()) + "\u001f\u001f")) }
+                }
+                else -> null
+            }
+
+        override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<String>?): Int {
+            val note = values!!.getAsLong(AnkiContract.ReviewInfo.NOTE_ID)
+            changes += (if (values.containsKey(AnkiContract.ReviewInfo.BURY)) "bury" else "grade") + " $note"
+            queue.remove(note)
+            return 1
+        }
+
+        override fun getType(uri: Uri): String? = null
+        override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+        override fun delete(uri: Uri, selection: String?, args: Array<String>?) = 0
+
+        companion object {
+            val queue = CopyOnWriteArrayList<Long>()
+            val changes = CopyOnWriteArrayList<String>()
+
+            @Volatile
+            var gate: CountDownLatch? = null
+        }
+    }
+
+    private lateinit var controller: ServiceController<AnkiDriveService>
+    private lateinit var service: AnkiDriveService
+    private lateinit var controls: MediaSessionCompat.Callback
+    private val state get() = SessionStateStore.state.value
+
+    @Before
+    fun startSession() {
+        FakeAnkiDroid.queue.clear()
+        FakeAnkiDroid.queue.addAll(listOf(1L, 2L, 3L))
+        FakeAnkiDroid.changes.clear()
+        FakeAnkiDroid.gate = null
+        SessionStateStore.update { DriveSessionState() }
+
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app).grantPermissions(AnkiContract.PERMISSION)
+        shadowOf(app.packageManager).installPackage(PackageInfo().apply {
+            packageName = AnkiContract.ANKIDROID_PACKAGE
+            applicationInfo = ApplicationInfo().apply { packageName = AnkiContract.ANKIDROID_PACKAGE }
+        })
+        Robolectric.buildContentProvider(FakeAnkiDroid::class.java).create(AnkiContract.AUTHORITY)
+
+        controller = Robolectric.buildService(AnkiDriveService::class.java).create()
+        service = controller.get()
+        controls = privateField(service, "sessionCallback")
+        tts().onInitListener.onInit(TextToSpeech.SUCCESS)
+        press { onPlayFromMediaId("${AnkiDriveService.DECK_PREFIX}$DECK", null) }
+        waitUntil("first card") { state.currentCard?.noteId == 1L }
+    }
+
+    @After
+    fun endSession() {
+        FakeAnkiDroid.gate?.countDown()
+        controller.destroy()
+    }
+
+    @Test
+    fun withoutPauseTheNextCardIsRead() {
+        gradeAndHoldNextCard()
+        loadNextCard()
+        assertFalse(state.isPaused)
+        assertEquals(SECOND_QUESTION, tts().lastSpokenText)
+    }
+
+    @Test
+    fun remainingIsLearningPlusReviewPlusNew() {
+        assertEquals(1 + 3 + 20, state.remainingCount)
+        gradeAndHoldNextCard()
+        loadNextCard()
+        assertEquals(1 + 2 + 20, state.remainingCount)
+        assertEquals("Reviewed: 1 | Remaining: 23\nSkipped: 0", state.phoneStats)
+    }
+
+    @Test
+    fun pauseDuringLoadStaysPaused() {
+        gradeAndHoldNextCard()
+        pause()
+        loadNextCard()
+        assertTrue(state.isPaused)
+        assertEquals(CardSide.QUESTION, state.side)
+        assertNull(tts().lastSpokenText)
+        assertEquals(listOf("grade 1"), FakeAnkiDroid.changes.toList())
+        assertEquals(1, state.reviewedCount)
+
+        press { onPlay() }
+        assertFalse(state.isPaused)
+        assertEquals(SECOND_QUESTION, tts().lastSpokenText)
+    }
+
+    @Test
+    fun playDuringLoadTakesBackThePause() {
+        gradeAndHoldNextCard()
+        pause()
+        press { onPlay() }
+        assertFalse(state.isPaused)
+        assertNull("the graded card must not be read again", tts().lastSpokenText)
+        loadNextCard()
+        assertFalse(state.isPaused)
+        assertEquals(SECOND_QUESTION, tts().lastSpokenText)
+    }
+
+    @Test
+    fun callDuringLoadPausesAndPlayContinuesAfterIt() {
+        gradeAndHoldNextCard()
+        privateField<AudioManager.OnAudioFocusChangeListener>(service, "focusChangeListener")
+            .onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS)
+        waitUntil("pause") { state.isPaused }
+        audio().setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        loadNextCard()
+        assertTrue(state.isPaused)
+        assertNull(tts().lastSpokenText)
+
+        audio().setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_GRANTED)
+        press { onPlay() }
+        assertEquals(SECOND_QUESTION, tts().lastSpokenText)
+    }
+
+    @Test
+    fun refusedAudioLeavesTheNextCardPaused() {
+        pause()
+        FakeAnkiDroid.gate = CountDownLatch(1)
+        tts().clearLastSpokenText()
+        audio().setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
+        press { onCustomAction(AnkiDriveService.ACTION_SKIP, null) }
+        loadNextCard()
+        assertTrue(state.isPaused)
+        assertNull(tts().lastSpokenText)
+    }
+
+    @Test
+    fun skipWhilePausedStillReadsTheNextCard() {
+        pause()
+        tts().clearLastSpokenText()
+        press { onCustomAction(AnkiDriveService.ACTION_SKIP, null) }
+        waitUntil("next card") { state.currentCard?.noteId == 2L }
+        assertFalse(state.isPaused)
+        assertEquals(SECOND_QUESTION, tts().lastSpokenText)
+    }
+
+    @Test
+    fun pauseBeforeTheDeckIsCompleteIsSilent() {
+        FakeAnkiDroid.queue.removeAll(listOf(2L, 3L))
+        gradeAndHoldNextCard()
+        pause()
+        FakeAnkiDroid.gate!!.countDown()
+        waitUntil("deck complete") { !state.isActive }
+        assertNull(tts().lastSpokenText)
+        assertTrue(state.statusMessage.startsWith("Deck complete"))
+    }
+
+    @Test
+    fun debugLogShowsTheSessionWithoutCardText() {
+        val app = RuntimeEnvironment.getApplication()
+        EventLog.clear(app)
+        AppPrefs(app).logLevel = LogLevel.DEBUG.prefValue
+        gradeAndHoldNextCard()
+        loadNextCard()
+        val log = EventLog.read(app).joinToString("\n")
+        assertTrue(log, log.contains("INFO grade ease=3 note=1"))
+        assertTrue(log, log.contains("DEBUG input"))
+        for (text in listOf("arterial", "plasma", "nmol")) assertFalse(log, log.contains(text))
+    }
+
+    private fun gradeAndHoldNextCard() {
+        press { onSkipToNext() }
+        FakeAnkiDroid.gate = CountDownLatch(1)
+        tts().clearLastSpokenText()
+        press { onSkipToNext() }
+    }
+
+    private fun loadNextCard() {
+        FakeAnkiDroid.gate!!.countDown()
+        waitUntil("next card") { state.currentCard?.noteId == 2L }
+    }
+
+    private fun pause() = press { onCustomAction(AnkiDriveService.ACTION_STOP_SESSION, null) }
+
+    private fun press(control: MediaSessionCompat.Callback.() -> Unit) {
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(1)) // past the double-press filter
+        controls.control()
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun waitUntil(what: String, condition: () -> Boolean) {
+        val end = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (!condition()) {
+            check(System.nanoTime() < end) { "Timed out: $what; $state" }
+            shadowOf(Looper.getMainLooper()).idle()
+            Thread.sleep(5)
+        }
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun audio() = shadowOf(service.getSystemService(Context.AUDIO_SERVICE) as AudioManager)
+
+    private fun tts(): ShadowTextToSpeech = shadowOf(privateField<TextToSpeech>(privateField(service, "tts"), "tts"))
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> privateField(owner: Any, name: String): T =
+        owner.javaClass.getDeclaredField(name).apply { isAccessible = true }.get(owner) as T
+
+    private companion object {
+        const val DECK = 7L
+
+        /** Real cards of the ANZCA primary deck: Question and Answer, then Extra and SourceNote (empty). */
+        val CARDS = mapOf(
+            1L to "What is the normal range of arterial pH?\u001f7.35\u20137.45",
+            2L to "What is the plasma hydrogen ion concentration at pH 7.4?\u001f40 nmol/L",
+            3L to "Which buffer system accounts for more than 50% of the total buffering capacity of blood?\u001f" +
+                "The bicarbonate (CO<sub>2</sub>\u2013HCO<sub>3</sub><sup>-</sup>) system"
+        )
+        const val SECOND_QUESTION = "What is the plasma hydrogen ion concentration at pH 7.4?"
+    }
+}

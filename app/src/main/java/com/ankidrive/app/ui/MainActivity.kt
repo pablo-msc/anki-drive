@@ -13,18 +13,23 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnLayout
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.ankidrive.app.AnkiDriveApp
+import com.ankidrive.app.R
 import com.ankidrive.app.anki.AnkiContract
 import com.ankidrive.app.anki.AnkiRepository
 import com.ankidrive.app.anki.DeckInfo
+import com.ankidrive.app.anki.DisplayText
 import com.ankidrive.app.databinding.ActivityMainBinding
+import com.ankidrive.app.equation.EquationDrawing
 import com.ankidrive.app.service.AnkiDriveService
 import com.ankidrive.app.session.AppPrefs
 import com.ankidrive.app.session.CardSide
@@ -197,6 +202,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.btnClose.setOnClickListener {
+            sendCustomAction(AnkiDriveService.ACTION_CLOSE)
+        }
+
         binding.spinnerDecks.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (position in decks.indices) {
@@ -277,16 +286,23 @@ class MainActivity : AppCompatActivity() {
                 binding.tvStatusBanner.text = state.lastError
             }
 
-            binding.tvSessionStats.text = "Reviewed: ${state.reviewedCount} | Skipped: ${state.skippedCount}"
+            binding.tvSessionStats.text = state.phoneStats
             binding.tvDeckProgress.text = if (state.deckName.isNotBlank()) {
                 "${state.deckName} • ${state.statusMessage}"
             } else {
                 state.statusMessage
             }
 
+            // Close stays available after the deck is finished (no card), until it's pressed.
+            binding.btnClose.isEnabled = !state.isClosed
+
             val card = state.currentCard
             if (card == null) {
-                binding.tvCardSideBadge.text = if (state.isActive) "LOADING" else "IDLE"
+                binding.tvCardSideBadge.text = when {
+                    state.isClosed -> "CLOSED"
+                    state.isActive -> "LOADING"
+                    else -> "IDLE"
+                }
                 binding.tvQuestionText.text = state.statusMessage
                 binding.dividerAnswer.visibility = View.GONE
                 binding.tvAnswerText.visibility = View.GONE
@@ -300,7 +316,7 @@ class MainActivity : AppCompatActivity() {
             setUtilityButtonsEnabled(true)
             binding.btnPauseStop.text = if (state.isPaused) "Resume" else "Pause"
 
-            binding.tvQuestionText.text = card.questionDisplay
+            showCardText(binding.tvQuestionText, card.questionText)
             if (state.side == CardSide.QUESTION) {
                 binding.tvCardSideBadge.text = if (state.isPaused) "PAUSED (Q)" else "QUESTION"
                 binding.dividerAnswer.visibility = View.VISIBLE
@@ -313,7 +329,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvCardSideBadge.text = if (state.isPaused) "PAUSED (A)" else "ANSWER"
                 binding.dividerAnswer.visibility = View.VISIBLE
                 binding.tvAnswerText.visibility = View.VISIBLE
-                binding.tvAnswerText.text = card.answerDisplay
+                showCardText(binding.tvAnswerText, card.answerText)
                 binding.btnShowAnswer.visibility = View.GONE
                 binding.layoutGradeButtons.visibility = View.VISIBLE
 
@@ -324,6 +340,23 @@ class MainActivity : AppCompatActivity() {
             AnkiDriveApp.saveError(this, "RenderState", t)
             binding.tvStatusBanner.text = "UI error: ${t.javaClass.simpleName}: ${t.message}"
         }
+    }
+
+    /** Equations are drawn in the text, and need the width of the view. */
+    private fun showCardText(view: TextView, display: DisplayText) {
+        if (display.equations.isEmpty()) {
+            view.text = display.text
+            return
+        }
+        // The state changes more often than the card: do not lay out the same equations again.
+        val current = display to view.width
+        if (view.getTag(R.id.equation_text) == current && view.text.toString() == display.text) return
+        view.text = EquationDrawing.styled(
+            this, display, view.textSize, view.currentTextColor,
+            maxWidth = view.width - view.paddingLeft - view.paddingRight
+        )
+        view.setTag(R.id.equation_text, current)
+        if (view.width == 0) view.doOnLayout { it.post { showCardText(view, display) } }
     }
 
     private fun setUtilityButtonsEnabled(enabled: Boolean) {

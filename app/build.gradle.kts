@@ -29,6 +29,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     buildFeatures {
         viewBinding = true
     }
@@ -41,6 +45,10 @@ dependencies {
     implementation("androidx.media:media:1.7.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+    // Draws LaTeX equations offline (MIT licence).
+    implementation("io.github.erweixin:ratex-android:0.1.16")
 
     testImplementation("junit:junit:4.13.2")
+    // Runs the session service without a phone.
+    testImplementation("org.robolectric:robolectric:4.14.1")
 }

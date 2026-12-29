@@ -6,6 +6,8 @@ import android.app.ApplicationExitInfo
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import com.ankidrive.app.log.EventLog
+import com.ankidrive.app.log.LogLevel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -18,6 +20,7 @@ class AnkiDriveApp : Application() {
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             // Must be synchronous: the process is about to die.
             saveError(this, "FATAL Uncaught[${thread.name}]", throwable, synchronous = true)
+            EventLog.flush()
             previous?.uncaughtException(thread, throwable)
         }
         recordPreviousProcessExits(this)
@@ -37,7 +40,8 @@ class AnkiDriveApp : Application() {
 
         /**
          * Records an error for the "Copy error" button. Keeps a rolling log (newest first) so a
-         * fatal crash isn't overwritten by later non-fatal errors. Never throws: it's called from
+         * fatal crash isn't overwritten by later non-fatal errors. Records nothing if the log level
+         * is Off. Never throws: it's called from
          * inside catch blocks all over the app.
          */
         fun saveError(context: Context, tag: String, throwable: Throwable, synchronous: Boolean = false) {
@@ -49,11 +53,13 @@ class AnkiDriveApp : Application() {
                     "$tag: ${throwable.javaClass.simpleName}: ${throwable.message}\n$trace",
                     synchronous
                 )
+                EventLog.markError(context, tag, throwable)
             } catch (_: Throwable) {
             }
         }
 
         private fun appendEntry(context: Context, body: String, synchronous: Boolean) {
+            if (!EventLog.level(context).records(LogLevel.ERRORS)) return
             synchronized(lock) {
                 val prefs = context.applicationContext.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date())
@@ -105,7 +111,7 @@ class AnkiDriveApp : Application() {
                     appendEntry(context, sb.toString(), synchronous = false)
                 }
             } catch (t: Throwable) {
-                Log.w(LOG_TAG, "Could not read exit reasons", t)
+                EventLog.warn(context, LOG_TAG, "Could not read exit reasons: ${t.javaClass.simpleName}")
             }
         }
 
@@ -132,6 +138,7 @@ class AnkiDriveApp : Application() {
             else -> "code $reason"
         }
 
+        /** The errors only, newest first. The other levels are in [EventLog]. */
         fun getLastCrash(context: Context): String? {
             return try {
                 context.applicationContext

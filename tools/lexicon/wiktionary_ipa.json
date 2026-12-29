@@ -1,0 +1,622 @@
+{
+  "xenon": {
+    "ipa": "/ˈziːnɒn/",
+    "accent": "UK"
+  },
+  "morphine": {
+    "ipa": "/ˈmoː.fiːn/",
+    "accent": "AU,NZ"
+  },
+  "codeine": {
+    "ipa": "/ˈkəʊ.diːn/",
+    "accent": "RP"
+  },
+  "ketamine": {
+    "ipa": "/ˈkɛt.ə.mɪn/",
+    "accent": "RP"
+  },
+  "atropine": {
+    "ipa": "/ˈa.tɹə.piːn/",
+    "accent": "RP"
+  },
+  "tramadol": {
+    "ipa": "/ˈtɹæm.əˌdɔl/",
+    "accent": "GA"
+  },
+  "methadone": {
+    "ipa": "/ˈmɛθ.əd.əʊn/",
+    "accent": "RP"
+  },
+  "oxycodone": {
+    "ipa": "/ˌɒk.siˈkəʊ.dəʊn/",
+    "accent": "RP"
+  },
+  "pethidine": {
+    "ipa": "/ˈpɛθ.ɪ.diːn/",
+    "accent": ""
+  },
+  "naltrexone": {
+    "ipa": "/nælˈtɹɛk.səʊn/",
+    "accent": "RP"
+  },
+  "diazepam": {
+    "ipa": "/dʌɪˈaz.ɪ.pam/",
+    "accent": "RP"
+  },
+  "halothane": {
+    "ipa": "/ˈhæl.ə.θeɪn/",
+    "accent": ""
+  },
+  "fentanyl": {
+    "ipa": "/ˈfɛn.tə.nɪl/",
+    "accent": ""
+  },
+  "remifentanil": {
+    "ipa": "/ˌɹɛm.ɪˈfɛn.təˌnɪl/",
+    "accent": "GA"
+  },
+  "alfentanil": {
+    "ipa": "/ælˈfɛn.təˌnɪl/",
+    "accent": "GA"
+  },
+  "sufentanil": {
+    "ipa": "/suˈfɛn.təˌnɪl/",
+    "accent": "GA"
+  },
+  "suxamethonium": {
+    "ipa": "/ˌsʌk.sə.mɪˈθəʊ.ni.əm/",
+    "accent": "RP"
+  },
+  "clonidine": {
+    "ipa": "/ˈklɒn.ɪd.iːn/",
+    "accent": "RP"
+  },
+  "physostigmine": {
+    "ipa": "/ˌfʌɪ.səʊˈstɪɡ.miːn/",
+    "accent": "RP"
+  },
+  "neostigmine": {
+    "ipa": "/ˌniː.əˈstɪɡ.miːn/",
+    "accent": ""
+  },
+  "sevoflurane": {
+    "ipa": "/ˌsiː.vəˈflʊɹˌeɪn/",
+    "accent": "GA"
+  },
+  "atracurium": {
+    "ipa": "/ˌæ.tɹəˈkjʊɹ.i.əm/",
+    "accent": "GA"
+  },
+  "dantrolene": {
+    "ipa": "/ˈdæn.tɹəˌliːn/",
+    "accent": "GA"
+  },
+  "isoflurane": {
+    "ipa": "/ˌaɪ.səˈflʊɹˌeɪn/",
+    "accent": "GA"
+  },
+  "etomidate": {
+    "ipa": "/əˈtɑm.əˌdeɪt/",
+    "accent": "GA"
+  },
+  "midazolam": {
+    "ipa": "/mʌɪˈdeɪ.zə(ʊ).lam/",
+    "accent": "RP"
+  },
+  "thiopental": {
+    "ipa": "/ˌθʌɪ.əʊˈpɛn.təl/",
+    "accent": "RP"
+  },
+  "pancuronium": {
+    "ipa": "/ˌpæŋ.kjʊˈɹəʊ.ni.əm/",
+    "accent": "RP"
+  },
+  "propofol": {
+    "ipa": "/ˈpɹəʊ.pəf.ɒl/",
+    "accent": "RP"
+  },
+  "naloxone": {
+    "ipa": "/nəˈlɒk.səʊn/",
+    "accent": "RP"
+  },
+  "succinylcholine": {
+    "ipa": "/ˌsʌk.sɪ.nʌɪlˈkəʊ.liːn/",
+    "accent": "RP"
+  },
+  "enflurane": {
+    "ipa": "/ɛnˈflʊə.ɹeɪn/",
+    "accent": "RP"
+  },
+  "lorazepam": {
+    "ipa": "/lɔːˈɹeɪ.zɪ.pam/",
+    "accent": "RP"
+  },
+  "rocuronium": {
+    "ipa": "/ˌɹɑk.jəˈɹoʊ.ni.əm/",
+    "accent": "GA"
+  },
+  "vecuronium": {
+    "ipa": "/ˌvɛk.jəˈɹoʊ.ni.əm/",
+    "accent": "GA"
+  },
+  "buprenorphine": {
+    "ipa": "/ˌbju.pɹəˈnɔɹˌfin/",
+    "accent": "GA"
+  },
+  "pyridostigmine": {
+    "ipa": "/ˌpɪ.ɹɪ.dəʊˈstɪɡ.miːn/",
+    "accent": "RP"
+  },
+  "edrophonium": {
+    "ipa": "/ˌɛ.dɹəˈfoʊ.ni.əm/",
+    "accent": "GA"
+  },
+  "dopamine": {
+    "ipa": "/ˈdəʊ.pə.miːn/",
+    "accent": "RP"
+  },
+  "heparin": {
+    "ipa": "/ˈhɛp.ə.ɹɪn/",
+    "accent": ""
+  },
+  "adenosine": {
+    "ipa": "/əˈdɛnə(ʊ)siːn/",
+    "accent": "UK"
+  },
+  "epinephrine": {
+    "ipa": "/ˌɛp.ɪˈnɛ.fɹɪn/",
+    "accent": ""
+  },
+  "adrenaline": {
+    "ipa": "/əˈdɹɛnəlɪn/",
+    "accent": ""
+  },
+  "norepinephrine": {
+    "ipa": "/ˌnɔːɹɛpɪˈnɛfɹɪn/",
+    "accent": ""
+  },
+  "noradrenaline": {
+    "ipa": "/nɔːɹəˈdɹɛnəlɪn/",
+    "accent": ""
+  },
+  "protamine": {
+    "ipa": "/ˈpɹəʊ.tə.miːn/",
+    "accent": "RP"
+  },
+  "ephedrine": {
+    "ipa": "/ˈɛf.ə.dɹiːn/",
+    "accent": "RP"
+  },
+  "warfarin": {
+    "ipa": "/ˈwɔː.fə.ɹɪn/",
+    "accent": "RP"
+  },
+  "haloperidol": {
+    "ipa": "/ˌhæ.lə(ʊ)ˈpɛ.ɹɪ.dɒl/",
+    "accent": "RP"
+  },
+  "lidocaine": {
+    "ipa": "/ˈlɪd.ə(ʊ).keɪn/",
+    "accent": "RP"
+  },
+  "vasopressin": {
+    "ipa": "/ˌveɪzəʊˈpɹɛsɪn/",
+    "accent": "RP"
+  },
+  "aprepitant": {
+    "ipa": "/əˈpɹɛp.ɪt.ənt/",
+    "accent": "GA"
+  },
+  "amiodarone": {
+    "ipa": "/əˈmi.əd.əˌɹoʊn/",
+    "accent": "GA"
+  },
+  "tetracaine": {
+    "ipa": "/ˈtɛ.tɹəˌkeɪn/",
+    "accent": "GA"
+  },
+  "phenylephrine": {
+    "ipa": "/ˌfiː.nʌɪlˈɛf.ɹɪn/",
+    "accent": "RP"
+  },
+  "dexamethasone": {
+    "ipa": "/ˌdɛk.səˈmɛθ.ə.səʊn/",
+    "accent": "RP"
+  },
+  "metoprolol": {
+    "ipa": "/mɪˈtɒp.ɹə.lɒl/",
+    "accent": "RP"
+  },
+  "clopidogrel": {
+    "ipa": "/klə(ʊ)ˈpɪd.əɡ.ɹɛl/",
+    "accent": "RP"
+  },
+  "mepivacaine": {
+    "ipa": "/mɛˈpɪv.ə.keɪn/",
+    "accent": ""
+  },
+  "verapamil": {
+    "ipa": "/vəˈɹæp.ə.mɪl/",
+    "accent": ""
+  },
+  "diltiazem": {
+    "ipa": "/dɪlˈtaɪ.əˌzɛm/",
+    "accent": "GA"
+  },
+  "metoclopramide": {
+    "ipa": "/ˌmɛt.əˈkləʊ.pɹə.mʌɪd/",
+    "accent": "RP"
+  },
+  "bupivacaine": {
+    "ipa": "/bjuˈpɪv.əˌkeɪn/",
+    "accent": "GA"
+  },
+  "digoxin": {
+    "ipa": "/dɪˈdʒɒk.sɪn/",
+    "accent": "RP"
+  },
+  "isoprenaline": {
+    "ipa": "/ˌʌɪ.sə(ʊ)ˈpɹɛn.ə.liːn/",
+    "accent": "RP"
+  },
+  "prochlorperazine": {
+    "ipa": "/ˌpɹəʊ.klɔːˈpɛ.ɹə.ziːn/",
+    "accent": "RP"
+  },
+  "milrinone": {
+    "ipa": "/ˈmɪl.ɹəˌnoʊn/",
+    "accent": "GA"
+  },
+  "hydralazine": {
+    "ipa": "/haɪˈdɹæl.əˌziːn/",
+    "accent": "GA"
+  },
+  "enoxaparin": {
+    "ipa": "/ɪˌnɑk.səˈpɛɹ.ɪn/",
+    "accent": "GA"
+  },
+  "cyclizine": {
+    "ipa": "/ˈsaɪ.klɪˌzin/",
+    "accent": "GA"
+  },
+  "rivaroxaban": {
+    "ipa": "/ˌɹɪv.əˈɹɑk.səˌbæn/",
+    "accent": "GA"
+  },
+  "ondansetron": {
+    "ipa": "/ɒnˈdæn.sə.tɹɒn/",
+    "accent": "RP"
+  },
+  "ropivacaine": {
+    "ipa": "/ɹoʊˈpɪv.əˌkeɪn/",
+    "accent": "GA"
+  },
+  "levobupivacaine": {
+    "ipa": "/ˌli.voʊ.bjuˈpɪv.əˌkeɪn/",
+    "accent": "GA"
+  },
+  "prilocaine": {
+    "ipa": "/ˈpɹɪl.əˌkeɪn/",
+    "accent": "GA"
+  },
+  "lignocaine": {
+    "ipa": "/ˈlɪɡ.nə(ʊ).keɪn/",
+    "accent": "RP"
+  },
+  "dobutamine": {
+    "ipa": "/doʊˈbjuː.təˌmiːn/",
+    "accent": "GA"
+  },
+  "labetalol": {
+    "ipa": "/ləˈbiː.təl.ɒl/",
+    "accent": "RP"
+  },
+  "dabigatran": {
+    "ipa": "/dəˈbɪɡ.əˌtɹæn/",
+    "accent": "GA"
+  },
+  "esmolol": {
+    "ipa": "/ˈɛz.məˌlɔl/",
+    "accent": "GA"
+  },
+  "levosimendan": {
+    "ipa": "/ˌliː.voʊ.sɪˈmɛnˌdæn/",
+    "accent": "GA"
+  },
+  "idarucizumab": {
+    "ipa": "/ˌaɪ.də.ɹuˈsɪz.əˌmæb/",
+    "accent": "GA"
+  },
+  "paracetamol": {
+    "ipa": "/ˌpæ.ɹəˈsɛt.əm.ɒl/",
+    "accent": "RP"
+  },
+  "acetaminophen": {
+    "ipa": "/əˌsitəˈmɪnəfən/",
+    "accent": ""
+  },
+  "oxytocin": {
+    "ipa": "/ɑksiˈtoʊsɪn/",
+    "accent": "GA"
+  },
+  "Laplace": {
+    "ipa": "/ləˈplɑs/",
+    "accent": "US"
+  },
+  "ibuprofen": {
+    "ipa": "/ˌʌɪ.bjuː.ˈpɹəʊ.fən/",
+    "accent": "RP"
+  },
+  "thiamine": {
+    "ipa": "/ˈθaɪ.ə.min/",
+    "accent": ""
+  },
+  "hydrocortisone": {
+    "ipa": "/ˌhʌɪ.dɹə(ʊ)ˈkɔː.tɪ.zəʊn/",
+    "accent": "RP"
+  },
+  "furosemide": {
+    "ipa": "/fjʊˈɹoʊ.səˌmaɪd/",
+    "accent": "GA"
+  },
+  "salbutamol": {
+    "ipa": "/salˈbjuː.tə.mɒl/",
+    "accent": "RP"
+  },
+  "vancomycin": {
+    "ipa": "/ˌvæŋ.kəˈmaɪ.sɪn/",
+    "accent": ""
+  },
+  "amitriptyline": {
+    "ipa": "/æmɪˈtɹɪptɪliːn/",
+    "accent": "UK"
+  },
+  "gentamicin": {
+    "ipa": "/d͡ʒɛn.təˈmaɪ.sɪn/",
+    "accent": ""
+  },
+  "phenytoin": {
+    "ipa": "/fɛˈnɪt.əʊ.ɪn/",
+    "accent": "RP"
+  },
+  "gabapentin": {
+    "ipa": "/ˈɡæb.əˌpɛn.tɪn/",
+    "accent": "GA"
+  },
+  "metronidazole": {
+    "ipa": "/ˌmɛ.tɹəˈnʌɪ.də.zəʊl/",
+    "accent": "RP"
+  },
+  "methylprednisolone": {
+    "ipa": "/ˌmiː.θʌɪl.pɹɛdˈnɪs.ə.ləʊn/",
+    "accent": "RP"
+  },
+  "clindamycin": {
+    "ipa": "/ˌklɪn.dəˈmaɪ.sn̩/",
+    "accent": "GA"
+  },
+  "misoprostol": {
+    "ipa": "/mʌɪ.sə(ʊ)ˈpɹɒs.tɒl/",
+    "accent": "RP"
+  },
+  "diclofenac": {
+    "ipa": "/daɪˈkloʊ.fəˌnæk/",
+    "accent": ""
+  },
+  "celecoxib": {
+    "ipa": "/ˌsɛl.əˈkɑk.sɪb/",
+    "accent": "GA"
+  },
+  "pregabalin": {
+    "ipa": "/priˈɡæbəlɪn/",
+    "accent": ""
+  },
+  "acetazolamide": {
+    "ipa": "/əˌsiː.təˈzɒl.əm.ʌɪd/",
+    "accent": "RP"
+  },
+  "terbutaline": {
+    "ipa": "/tɜːˈbjuː.təl.iːn/",
+    "accent": "RP"
+  },
+  "Doppler": {
+    "ipa": "/ˈdɔp.lə/",
+    "accent": "AU"
+  },
+  "ipratropium": {
+    "ipa": "/ˌɪp.ɹəˈtɹoʊ.pi.əm/",
+    "accent": "GA"
+  },
+  "valproate": {
+    "ipa": "/ˈvæl.pɹəʊ.eɪt/",
+    "accent": "RP"
+  },
+  "levetiracetam": {
+    "ipa": "/lɛvɪtɪˈræsɪtæm/",
+    "accent": ""
+  },
+  "spironolactone": {
+    "ipa": "/ˌspʌɪ.ɹən.ə(ʊ)ˈlæk.təʊn/",
+    "accent": "RP"
+  },
+  "flumazenil": {
+    "ipa": "/fluˈmæz.əˌnɪl/",
+    "accent": "GA"
+  },
+  "ketorolac": {
+    "ipa": "/kiːˈtɔɹ.əˌlæk/",
+    "accent": "GA"
+  },
+  "Cushing": {
+    "ipa": "/ˈkʊʃɪŋ/",
+    "accent": ""
+  },
+  "Bernoulli": {
+    "ipa": "/bəˈnuː.li/",
+    "accent": "RP"
+  },
+  "oesophagus": {
+    "ipa": "/iːˈsɒfəɡəs/",
+    "accent": "UK"
+  },
+  "epiglottis": {
+    "ipa": "/ˌep.ɪˈɡlɔt.ɪs/",
+    "accent": "AU"
+  },
+  "pleura": {
+    "ipa": "/ˈplʊə.ɹə/",
+    "accent": "RP"
+  },
+  "haemoglobin": {
+    "ipa": "/ˌhiːmə(ʊ)ˈɡləʊbɪn/",
+    "accent": "UK"
+  },
+  "myocardium": {
+    "ipa": "/ˌmaɪ̯.əˈkɑɹ.di.ʌm/",
+    "accent": ""
+  },
+  "duodenum": {
+    "ipa": "/ˌdjuːə(ʊ)ˈdiːnəm/",
+    "accent": "RP"
+  },
+  "coeliac": {
+    "ipa": "/ˈsiːlɪæk/",
+    "accent": ""
+  },
+  "pericardium": {
+    "ipa": "/ˌpɛɹɪˈkɑː(ɹ)di.əm/",
+    "accent": ""
+  },
+  "vagus": {
+    "ipa": "/ˈveɪ.ɡəs/",
+    "accent": ""
+  },
+  "mediastinum": {
+    "ipa": "/ˌmiːdi.əˈstaɪnəm/",
+    "accent": ""
+  },
+  "ductus": {
+    "ipa": "/ˈdʌk.təs/",
+    "accent": ""
+  },
+  "foramen": {
+    "ipa": "/fəˈɹeɪ.mɛn/",
+    "accent": "RP"
+  },
+  "cricoid": {
+    "ipa": "/ˈkɹʌɪ.kɔɪd/",
+    "accent": "RP"
+  },
+  "carina": {
+    "ipa": "/kəˈɹiːnə/",
+    "accent": ""
+  },
+  "arytenoid": {
+    "ipa": "/ˌaɹ.ɪˈtiː.nɔɪd/",
+    "accent": "RP"
+  },
+  "vallecula": {
+    "ipa": "/vaˈlɛk.jʊl.ə/",
+    "accent": "RP"
+  },
+  "phrenic": {
+    "ipa": "/ˈfɹɛnɪk/",
+    "accent": ""
+  },
+  "glossopharyngeal": {
+    "ipa": "/ˌɡlɒs.ə(ʊ).fəˈɹɪn.d͡ʒi.əl/",
+    "accent": "RP"
+  },
+  "cricothyroid": {
+    "ipa": "/ˌkɹʌɪ.kə(ʊ)ˈθʌɪ.ɹɔɪd/",
+    "accent": "RP"
+  },
+  "sphenopalatine": {
+    "ipa": "/ˌsfi.noʊˈpæl.əˌtaɪn/",
+    "accent": "GA"
+  },
+  "Trousseau": {
+    "ipa": "/ˈtɹuːsəʊ/",
+    "accent": "RP"
+  },
+  "Purkinje": {
+    "ipa": "/pəːˈkɪn(d)ʒi/",
+    "accent": "UK"
+  },
+  "haemorrhage": {
+    "ipa": "/ˈhɛməɹɪd͡ʒ/",
+    "accent": "RP,GA"
+  },
+  "arrhythmia": {
+    "ipa": "/eɪˈɹɪð.mi.ə/",
+    "accent": ""
+  },
+  "dromotropic": {
+    "ipa": "/ˌdɹɒm.əˈtɹɒp.ɪk/",
+    "accent": "RP"
+  },
+  "chronotropic": {
+    "ipa": "/ˌkɹɒn.əˈtɹɒp.ɪk/",
+    "accent": "RP"
+  },
+  "inotropic": {
+    "ipa": "/ˌɪn.əˈtɹəʊ.pɪk/",
+    "accent": "RP"
+  },
+  "enantiomer": {
+    "ipa": "/ɛˈnænti.əmə(ɹ)/",
+    "accent": "RP"
+  },
+  "hysteresis": {
+    "ipa": "/ˌhɪstəˈriːsɪs/",
+    "accent": "RP,GA"
+  },
+  "anaphylaxis": {
+    "ipa": "/ˌænəfɪˈlæksɪs/",
+    "accent": "GA"
+  },
+  "zwitterion": {
+    "ipa": "/ˈtsvɪtəɹ.aɪ̯ən/",
+    "accent": ""
+  },
+  "apnoea": {
+    "ipa": "/ˈæp.ni.ə/",
+    "accent": ""
+  },
+  "tachycardia": {
+    "ipa": "/ˌtæk.ɪˈkɐː.di.ə/",
+    "accent": "AU"
+  },
+  "bradycardia": {
+    "ipa": "/bɹæ.dɪˈkɑː(ɹ).di.ə/",
+    "accent": "RP"
+  },
+  "syncope": {
+    "ipa": "/ˈsɪŋ.kə.pi/",
+    "accent": "RP,GA,CA,AU"
+  },
+  "racemic": {
+    "ipa": "/ɹəˈsiːmɪk/",
+    "accent": ""
+  },
+  "atelectasis": {
+    "ipa": "/æ.tɪˈlɛk.tə.sɪs/",
+    "accent": ""
+  },
+  "pharmacokinetics": {
+    "ipa": "/ˌfɑː(ɹ)məkəʊkɪˈnɛtɪks/",
+    "accent": ""
+  },
+  "rhabdomyolysis": {
+    "ipa": "/ˌɹæb.dəʊ.mʌɪˈɒl.ɪs.ɪs/",
+    "accent": "RP"
+  },
+  "pneumothorax": {
+    "ipa": "/ˈnjuː.məʊˌθɔ.ɹæks/",
+    "accent": "RP"
+  },
+  "lusitropic": {
+    "ipa": "/ˌlu.səˈtɹoʊ.pɪk/",
+    "accent": "GA"
+  }
+}

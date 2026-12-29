@@ -21,6 +21,11 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.ankidrive.app.AnkiDriveApp
 import com.ankidrive.app.R
+import com.ankidrive.app.anki.BundledLexicon
+import com.ankidrive.app.anki.PronunciationDictionary
+import androidx.core.widget.doAfterTextChanged
+import com.ankidrive.app.log.EventLog
+import com.ankidrive.app.log.LogLevel
 import com.ankidrive.app.databinding.ActivitySettingsBinding
 import com.ankidrive.app.service.AnkiDriveService
 import com.ankidrive.app.session.AppPrefs
@@ -77,6 +82,7 @@ class SettingsActivity : AppCompatActivity() {
         )
 
         setupSpeechControls()
+        setupPronunciationControls()
         setupReviewControls()
         setupErrorLog()
     }
@@ -236,7 +242,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (status == TextToSpeech.SUCCESS) {
                         populateVoicePickers(created)
                     } else {
-                        setVoiceSpinnerItems(listOf("Default"), listOf("Same as normal voice"))
+                        setVoiceSpinnerItems(listOf(DEFAULT_VOICE_LABEL), listOf("Same as normal voice"))
                     }
                 }
             }
@@ -268,7 +274,7 @@ class SettingsActivity : AppCompatActivity() {
         val labels = usable.map {
             VoiceNaming.label(it.locale.displayName, it.name, it.isNetworkConnectionRequired)
         }
-        setVoiceSpinnerItems(listOf("Default") + labels, listOf("Same as normal voice") + labels)
+        setVoiceSpinnerItems(listOf(DEFAULT_VOICE_LABEL) + labels, listOf("Same as normal voice") + labels)
 
         binding.spinnerNormalVoice.setSelection(indexForVoice(prefs.normalVoiceName), false)
         binding.spinnerBracketVoice.setSelection(indexForVoice(prefs.bracketVoiceName), false)
@@ -319,12 +325,92 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvBracketPitchValue.alpha = if (enabled) 1f else 0.5f
     }
 
+    // ---- Pronunciation ---------------------------------------------------------------------
+
+    private fun setupPronunciationControls() {
+        val lexicon = BundledLexicon.get(this)
+        binding.tvLexiconLabel.text = getString(R.string.lexicon_label, lexicon.size)
+        val modes = listOf(BundledLexicon.Mode.OFF, BundledLexicon.Mode.PHONETIC, BundledLexicon.Mode.RESPELLED)
+        val labels = listOf("Off", "Phonetic (exact, if your voice supports it)", "Respelled (approximate)")
+        binding.spinnerLexiconMode.adapter =
+            ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        binding.spinnerLexiconMode.setSelection(modes.indexOf(BundledLexicon.Mode.fromPref(prefs.lexiconMode)).coerceAtLeast(0), false)
+        binding.spinnerLexiconMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                modes.getOrNull(position)?.let { prefs.lexiconMode = it.prefValue }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        binding.btnPhoneticCheck.setOnClickListener {
+            val c = controller
+            if (c == null) {
+                Toast.makeText(this, "Connecting to Anki Drive service… try again in a moment.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            try {
+                c.transportControls.sendCustomAction(AnkiDriveService.ACTION_PHONETIC_CHECK, null)
+            } catch (t: Throwable) {
+                AnkiDriveApp.saveError(this, "PhoneticCheck", t)
+            }
+        }
+
+        binding.etPronunciations.setText(prefs.pronunciations)
+        showPronunciationWarning(prefs.pronunciations)
+        binding.etPronunciations.doAfterTextChanged { editable ->
+            val text = editable?.toString().orEmpty()
+            prefs.pronunciations = text
+            showPronunciationWarning(text)
+        }
+
+        binding.btnSpeakTest.setOnClickListener { speakTest() }
+        binding.etTestSpeech.setOnEditorActionListener { _, _, _ ->
+            speakTest()
+            true
+        }
+    }
+
+    private fun showPronunciationWarning(raw: String) {
+        val bad = PronunciationDictionary.invalidLines(raw)
+        binding.tvPronunciationWarning.visibility = if (bad.isEmpty()) View.GONE else View.VISIBLE
+        if (bad.isNotEmpty()) {
+            binding.tvPronunciationWarning.text =
+                "Ignored (needs word = how to say it): " + bad.take(3).joinToString(", ") { "\"${it.take(30)}\"" }
+        }
+    }
+
+    private fun speakTest() {
+        val text = binding.etTestSpeech.text?.toString().orEmpty()
+        if (text.isBlank()) return
+        val c = controller
+        if (c == null) {
+            Toast.makeText(this, "Connecting to Anki Drive service… try again in a moment.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            c.transportControls.sendCustomAction(
+                AnkiDriveService.ACTION_SPEAK_TEST,
+                Bundle().apply { putString(AnkiDriveService.EXTRA_TEXT, text) }
+            )
+        } catch (t: Throwable) {
+            AnkiDriveApp.saveError(this, "SpeakTest", t)
+        }
+    }
+
     // ---- Review ----------------------------------------------------------------------------
 
     private fun setupReviewControls() {
-        binding.switchSkipMedia.isChecked = prefs.skipImagesMathJax
+        binding.switchSkipMedia.isChecked = prefs.skipImages
         binding.switchSkipMedia.setOnCheckedChangeListener { _, isChecked ->
-            prefs.skipImagesMathJax = isChecked
+            prefs.skipImages = isChecked
+            pushSettingsToStore()
+        }
+
+        binding.switchSkipEquations.isChecked = prefs.skipEquations
+        binding.switchSkipEquations.setOnCheckedChangeListener { _, isChecked ->
+            prefs.skipEquations = isChecked
             pushSettingsToStore()
         }
 
@@ -350,7 +436,8 @@ class SettingsActivity : AppCompatActivity() {
         SessionStateStore.update {
             it.copy(
                 ttsSpeed = prefs.ttsSpeed,
-                skipImagesMathJax = prefs.skipImagesMathJax,
+                skipImages = prefs.skipImages,
+                skipEquations = prefs.skipEquations,
                 keepScreenOn = prefs.keepScreenOn
             )
         }
@@ -359,34 +446,72 @@ class SettingsActivity : AppCompatActivity() {
     // ---- Error log -------------------------------------------------------------------------
 
     private fun setupErrorLog() {
+        val levels = LogLevel.entries
+        val labels = levels.map {
+            when (it) {
+                LogLevel.OFF -> "Off"
+                LogLevel.ERRORS -> "Errors (default)"
+                LogLevel.WARNINGS -> "Warnings"
+                LogLevel.INFO -> "Info"
+                LogLevel.DEBUG -> "Debug"
+            }
+        }
+        binding.spinnerLogLevel.adapter =
+            ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        binding.spinnerLogLevel.setSelection(levels.indexOf(LogLevel.fromPref(prefs.logLevel)), false)
+        binding.spinnerLogLevel.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                levels.getOrNull(position)?.let { prefs.logLevel = it.prefValue }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
         binding.tvErrorLog.setOnClickListener {
             // Tap to expand / collapse the full log.
             val expanded = binding.tvErrorLog.maxLines == Int.MAX_VALUE
             binding.tvErrorLog.maxLines = if (expanded) COLLAPSED_LOG_LINES else Int.MAX_VALUE
         }
         binding.btnCopyError.setOnClickListener {
-            val log = AnkiDriveApp.getLastCrash(this)
-            if (log.isNullOrBlank()) return@setOnClickListener
+            val log = logText(EventLog.read(this))
+            if (log.isBlank()) return@setOnClickListener
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("AnkiDrive Error", log))
             Toast.makeText(this, "Error log copied to clipboard", Toast.LENGTH_SHORT).show()
         }
         binding.btnClearError.setOnClickListener {
             AnkiDriveApp.clearLastCrash(this)
+            EventLog.clear(this)
             renderErrorLog()
             Toast.makeText(this, "Error log cleared", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun renderErrorLog() {
-        val log = AnkiDriveApp.getLastCrash(this)
-        val hasLog = !log.isNullOrBlank()
+        val events = EventLog.read(this)
+        val shown = events.take(MAX_SHOWN_EVENTS)
+        val more = events.size - shown.size
+        val log = logText(shown) + if (more > 0) "\n… $more older events: use Copy log." else ""
+        val hasLog = log.isNotBlank()
         binding.tvErrorLog.text = if (hasLog) log else getString(R.string.error_log_empty)
         binding.btnCopyError.isEnabled = hasLog
         binding.btnClearError.isEnabled = hasLog
     }
 
+    /** The errors, then [events], each newest first. */
+    private fun logText(events: List<String>): String {
+        val errors = AnkiDriveApp.getLastCrash(this)?.takeIf { it.isNotBlank() }
+        val eventText = events.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "EVENTS (newest first)\n")
+        return listOfNotNull(errors, eventText).joinToString("\n\n==========\n\n")
+    }
+
     private companion object {
+        /** The rest is only in "Copy log": a very long text makes the screen slow. */
+        const val MAX_SHOWN_EVENTS = 200
         const val COLLAPSED_LOG_LINES = 12
     }
 }
+
+private const val DEFAULT_VOICE_LABEL = "Default (Australian, if installed)"
