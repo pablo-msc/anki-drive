@@ -9,9 +9,14 @@ class AppPrefs(context: Context) {
         get() = prefs.getFloat(KEY_TTS_SPEED, 1.1f).coerceIn(0.7f, 1.5f)
         set(value) = prefs.edit().putFloat(KEY_TTS_SPEED, value.coerceIn(0.7f, 1.5f)).apply()
 
-    var skipImagesMathJax: Boolean
+    var skipImages: Boolean
         get() = prefs.getBoolean(KEY_SKIP_MEDIA, true)
         set(value) = prefs.edit().putBoolean(KEY_SKIP_MEDIA, value).apply()
+
+    /** Off by default: equations are read aloud. Equations that cannot be read are always skipped. */
+    var skipEquations: Boolean
+        get() = prefs.getBoolean(KEY_SKIP_EQUATIONS, false)
+        set(value) = prefs.edit().putBoolean(KEY_SKIP_EQUATIONS, value).apply()
 
     var keepScreenOn: Boolean
         get() = prefs.getBoolean(KEY_KEEP_SCREEN_ON, false)
@@ -66,7 +71,9 @@ class AppPrefs(context: Context) {
         const val MAX_BRACKET_PITCH = 1.3f
         private const val KEY_BRACKET_PITCH = "bracket_pitch"
         private const val KEY_TTS_SPEED = "tts_speed"
+        // The old name: it covered equations too, and keeps the choice of existing users.
         private const val KEY_SKIP_MEDIA = "skip_images_mathjax"
+        private const val KEY_SKIP_EQUATIONS = "skip_equations"
         private const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
         private const val KEY_BRACKET_VOICE = "bracket_voice"
         private const val KEY_NORMAL_VOICE = "normal_voice_name"

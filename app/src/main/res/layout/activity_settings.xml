@@ -310,6 +310,14 @@
                         android:textSize="14sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchSkipEquations"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:checked="false"
+                        android:text="@string/skip_equations_label"
+                        android:textSize="14sp" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/switchKeepScreenOn"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

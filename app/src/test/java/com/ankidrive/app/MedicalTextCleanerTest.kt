@@ -28,14 +28,14 @@ class MedicalTextCleanerTest {
 
     @Test
     fun `detects images and mathjax without false positives on normal parentheses`() {
-        assertTrue(MedicalTextCleaner.hasImageOrMathJax("Look at <img src=\"foo.jpg\">"))
-        assertTrue(MedicalTextCleaner.hasImageOrMathJax("Formula: \\(P_A O_2 = P_i O_2\\)"))
-        assertTrue(MedicalTextCleaner.hasImageOrMathJax("Block: \\[ CPP = MAP - ICP \\]"))
-        assertTrue(MedicalTextCleaner.hasImageOrMathJax("Legacy: [\$]x^2[/\$]"))
+        assertTrue(MedicalTextCleaner.hasImage("Look at <img src=\"foo.jpg\">"))
+        assertTrue(MedicalTextCleaner.hasMath("Formula: \\(P_A O_2 = P_i O_2\\)"))
+        assertTrue(MedicalTextCleaner.hasMath("Block: \\[ CPP = MAP - ICP \\]"))
+        assertTrue(MedicalTextCleaner.hasMath("Legacy: [\$]x^2[/\$]"))
 
         // Normal medical parentheses & brackets must NOT be flagged as MathJax
-        assertFalse(MedicalTextCleaner.hasImageOrMathJax("Strong ion difference (SID) and [Na<sup>+</sup>]"))
-        assertFalse(MedicalTextCleaner.hasImageOrMathJax("What is normal CO<sub>2</sub>? [normal 35-45]"))
+        assertFalse(MedicalTextCleaner.hasMath("Strong ion difference (SID) and [Na<sup>+</sup>]"))
+        assertFalse(MedicalTextCleaner.hasMath("What is normal CO<sub>2</sub>? [normal 35-45]"))
     }
 
     @Test
@@ -58,8 +58,8 @@ class MedicalTextCleanerTest {
 
     @Test
     fun `detects legacy latex tags`() {
-        assertTrue(MedicalTextCleaner.hasImageOrMathJax("[latex]x^2[/latex]"))
-        assertTrue(MedicalTextCleaner.hasImageOrMathJax("[\$\$]x^2[/\$\$]"))
+        assertTrue(MedicalTextCleaner.hasMath("[latex]x^2[/latex]"))
+        assertTrue(MedicalTextCleaner.hasMath("[\$\$]x^2[/\$\$]"))
     }
 
     @Test

@@ -15,7 +15,8 @@
     <string name="bury">Bury</string>
     <string name="pause_stop">Pause</string>
     <string name="close_session">Close</string>
-    <string name="skip_media_label">Skip images &amp; MathJax (buries them until tomorrow)</string>
+    <string name="skip_media_label">Skip image cards (buries them until tomorrow)</string>
+    <string name="skip_equations_label">Skip equation cards (buries them until tomorrow)</string>
     <string name="bracket_voice_label">Read (brackets) in a different voice</string>
     <string name="normal_voice_label">Normal voice</string>
     <string name="bracket_voice_picker_label">Bracket voice</string>

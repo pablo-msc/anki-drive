@@ -55,6 +55,12 @@
             </intent-filter>
         </service>
 
+        <!-- Exported: Android Auto reads the equation pictures in its own process. -->
+        <provider
+            android:name=".equation.EquationArtProvider"
+            android:authorities="${applicationId}.equations"
+            android:exported="true" />
+
         <receiver
             android:name="androidx.media.session.MediaButtonReceiver"
             android:exported="true">

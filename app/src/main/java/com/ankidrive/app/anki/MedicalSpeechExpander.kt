@@ -123,6 +123,9 @@ object MedicalSpeechExpander {
         """(?<!(?:[Tt]ype|[Cc]lass|[Gg]rade|[Ff]actor|[Ss]tage|[Pp]hase|CN|[Nn]erve|[Ll]ead|[Gg]roup|[Cc]omplex|[Ll]evel)\s)(?<![\p{L}\p{N}])IV(?![\p{L}\p{N}])"""
     )
 
+    /** Whether [expand] has its own words for exactly this term, e.g. "PaCO2" or "HCO3-". */
+    internal fun isKnownTerm(term: String): Boolean = term in GAS_TERMS || term in IONS
+
     fun expand(input: String): String {
         var text = input
         text = ION_REGEX.replace(text) { m -> " " + (IONS[m.value] ?: m.value) + " " }

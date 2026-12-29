@@ -13,11 +13,12 @@
 - **Number Ranges Read Naturally:** A hyphen, en dash or em dash between two numbers is read as "to" (e.g., `10-20` → "10 to 20", `2–4 mg` → "2 to 4 mg").
 - **Bracketed Text at a Different Pitch:** Text inside `( )` or `[ ]` is read at an adjustable pitch so you can hear that it's an aside. Uses the same voice by default; a separate bracket voice can be chosen.
 - **Voice Choice:** Pick the normal voice (and optionally the bracket voice) from the English TTS voices installed on the phone, with a **Preview voices** button.
-- **Image & MathJax Skip:** Detects `<img` and MathJax (`\(`, `\[`, `[$]`, `$$`, `[latex]`) cards and buries them until tomorrow, so the rest of the deck keeps flowing (use **Unbury** in AnkiDroid to review them today). Can be turned off in Settings.
+- **Equations (MathJax / LaTeX):** Equations are read aloud (`\frac{P_aCO_2}{R}` → "PaCO2 over R"), with the same rules and custom pronunciations as normal card text. The phone draws them, and Android Auto shows them as one line of text and as the cover picture. Chemical equations in `\ce{...}` work too. A card with an equation that can't be read with confidence (e.g. a matrix) is buried until tomorrow. Works offline.
+- **Image & Equation Skip:** Detects `<img` cards and buries them until tomorrow, so the rest of the deck keeps flowing (use **Unbury** in AnkiDroid to review them today). Settings has one switch for image cards (on) and one for equation cards (off).
 - **Bluetooth Audio Keep-Alive:** Maintains a silent audio stream during active sessions to keep Android Auto media focus and prevent Bluetooth head units from clipping the first syllable of TTS.
 - **Close Button:** Ends the session in the app or on the Android Auto screen so it can't be restarted by an accidental button press (see below).
 - **Phone Backup Screen:** Mirrors the live card Question/Answer (scrollable for long cards), stats, and full controls (plus keyboard/clicker shortcuts: `Space`/`Enter`, `1`–`4`, `R`, `S`, `B`).
-- **Settings Screen (⚙ on the main screen):** TTS speed (`0.7x`–`1.5x`), the bracket-voice switch, voices, bracket pitch (`0.70`–`1.30`, drag the slider or tap the number to type an exact value), image & MathJax skip, keep screen on, and the error log.
+- **Settings Screen (⚙ on the main screen):** TTS speed (`0.7x`–`1.5x`), the bracket-voice switch, voices, bracket pitch (`0.70`–`1.30`, drag the slider or tap the number to type an exact value), image and equation skip, keep screen on, and the error log.
 - **Error Log:** Errors, crashes, hangs and unexpected app shutdowns are saved with timestamps under **Settings → Error log**, with **Copy log** and **Clear log** buttons for troubleshooting.
 - **Stability Safeguards:** Grades are saved even if another card becomes due while you listen (no repeated cards), a card whose grade can't be saved is buried until tomorrow, AnkiDroid calls time out instead of hanging the session, TTS reconnects if the speech engine dies, and audio focus is handled for calls and navigation prompts.
 - **Restricted Control:** Only Anki Drive itself and known media surfaces (Android Auto, system media controls, Bluetooth, Google Assistant) can browse or control the session.
@@ -52,3 +53,6 @@ The bundled list lives in `app/src/main/assets/pronunciations.tsv` and is genera
 2. Run `pwsh tools/lexicon/fetch_wiktionary.ps1` (needs internet) and then `pwsh tools/lexicon/build_lexicon.ps1`.
 
 Pronunciations marked `wiktionary` come from [Wiktionary](https://en.wiktionary.org) and are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); entries marked `manual` were written for this project.
+
+### Equation drawing
+Equations are drawn with [RaTeX](https://github.com/erweixin/RaTeX) (MIT licence), which includes the KaTeX fonts. The speech and the one-line text are in `app/src/main/java/com/ankidrive/app/anki/math`.

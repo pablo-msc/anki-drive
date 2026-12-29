@@ -252,7 +252,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         SessionStateStore.update {
             it.copy(
                 ttsSpeed = prefs.ttsSpeed,
-                skipImagesMathJax = prefs.skipImagesMathJax,
+                skipImages = prefs.skipImages,
+                skipEquations = prefs.skipEquations,
                 keepScreenOn = prefs.keepScreenOn
             )
         }
@@ -879,10 +880,11 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     }
 
     private suspend fun loadNextCardInternal(deckId: Long) {
-        val skipMedia = prefs.skipImagesMathJax
+        val skipImages = prefs.skipImages
+        val skipEquations = prefs.skipEquations
         try {
             val res = ankiCall("fetchNextCard") {
-                repository.fetchNextCard(deckId, skippedKeys, skipMedia)
+                repository.fetchNextCard(deckId, skippedKeys, skipImages, skipEquations)
             } ?: FetchResult.Error("AnkiDroid stopped responding while loading the next card. Tap Play to retry.")
             trace(
                 "fetchNextCard -> " + when (res) {
@@ -918,7 +920,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                     keepAlive.stop()
                     val skippedTotal = skippedKeys.size
                     val msg = if (skippedTotal > 0) {
-                        "Session complete! $skippedTotal skipped or image cards were set aside until tomorrow. " +
+                        "Session complete! $skippedTotal skipped, image or equation cards were set aside until tomorrow. " +
                             "Use Unbury in AnkiDroid to review them today."
                     } else {
                         "Deck complete! No more due cards."
@@ -1111,6 +1113,10 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, lines.subtitle)
                 .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, album)
                 .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1L)
+                .apply {
+                    val art = if (st.side == CardSide.QUESTION) card.questionArt else card.answerArt
+                    if (art != null) putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, art)
+                }
                 .build()
 
             mediaSession.setMetadata(metadata)

@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.database.Cursor
 import androidx.core.content.ContextCompat
 import com.ankidrive.app.AnkiDriveApp
+import com.ankidrive.app.equation.EquationArtProvider
 import com.ankidrive.app.session.AppPrefs
 import org.json.JSONArray
 
@@ -37,7 +38,12 @@ data class ReviewCard(
     val answerSpeech: String,
     val rawQuestion: String,
     val rawAnswer: String,
-    val buttonCount: Int
+    val buttonCount: Int,
+    val questionText: DisplayText = DisplayText(questionDisplay),
+    val answerText: DisplayText = DisplayText(answerDisplay),
+    /** Address of a picture of the equations on each side, for the car screen. */
+    val questionArt: String? = null,
+    val answerArt: String? = null
 )
 
 sealed class FetchResult {
@@ -134,14 +140,15 @@ class AnkiRepository(private val context: Context) {
      * AnkiDroid's scheduler (v3 / Rust backend) only accepts an answer for the card at the TOP of
      * its queue; answering any other card fails inside AnkiDroid with "not at top of queue" (and the
      * provider still reports success), so the card just comes straight back. We therefore never
-     * present a card from further down the queue. A card we must not present (images/MathJax when
-     * that setting is on, unreadable, or one the user pressed Skip on) is buried in AnkiDroid,
+     * present a card from further down the queue. A card we must not present (images or equations
+     * when that setting is on, an equation that cannot be read aloud, or one the user pressed Skip on) is buried in AnkiDroid,
      * which removes it from today's queue, and we look at the new top.
      */
     fun fetchNextCard(
         deckId: Long,
         skippedKeys: MutableSet<Pair<Long, Int>>,
-        skipImagesAndMathJax: Boolean
+        skipImages: Boolean,
+        skipEquations: Boolean
     ): FetchResult {
         if (!hasPermission()) {
             return FetchResult.Error("Missing AnkiDroid database permission.")
@@ -161,14 +168,16 @@ class AnkiRepository(private val context: Context) {
 
                 val qa = if (synchronized(skippedKeys) { skippedKeys.contains(key) }) null
                 else loadQuestionAndAnswer(noteId, cardOrd)
-                val mustSkip = qa == null || (skipImagesAndMathJax &&
-                    (MedicalTextCleaner.hasImageOrMathJax(qa.first) || MedicalTextCleaner.hasImageOrMathJax(qa.second)))
+                val mustSkip = qa == null || listOf(qa.first, qa.second).any { side ->
+                    (skipImages && MedicalTextCleaner.hasImage(side)) ||
+                        (MedicalTextCleaner.hasMath(side) && (skipEquations || !MedicalTextCleaner.canReadMath(side)))
+                }
 
                 if (mustSkip) {
                     if (!buryCard(noteId, cardOrd)) {
                         return FetchResult.Error(
                             "A card with images or formulas is next and could not be set aside. " +
-                                "Review it in AnkiDroid, or turn off 'Skip images/MathJax'."
+                                "Review it in AnkiDroid, or change the skip settings."
                         )
                     }
                     synchronized(skippedKeys) { skippedKeys.add(key) }
@@ -178,8 +187,8 @@ class AnkiRepository(private val context: Context) {
 
                 val rawQ = qa!!.first
                 val rawA = qa.second
-                val qDisp = MedicalTextCleaner.cleanForDisplay(rawQ).ifBlank { "(Empty question)" }
-                val aDisp = MedicalTextCleaner.cleanForDisplay(rawA).ifBlank { "(Empty answer)" }
+                val qText = MedicalTextCleaner.displayText(rawQ).takeIf { it.text.isNotBlank() } ?: DisplayText("(Empty question)")
+                val aText = MedicalTextCleaner.displayText(rawA).takeIf { it.text.isNotBlank() } ?: DisplayText("(Empty answer)")
                 // Read per card, so pronunciation edits in Settings apply from the next card.
                 val appPrefs = AppPrefs(context)
                 val fixes = PronunciationDictionary.parse(appPrefs.pronunciations)
@@ -193,13 +202,17 @@ class AnkiRepository(private val context: Context) {
                         noteId = noteId,
                         cardOrd = cardOrd,
                         deckId = deckId,
-                        questionDisplay = qDisp,
-                        answerDisplay = aDisp,
+                        questionDisplay = qText.text,
+                        answerDisplay = aText.text,
                         questionSpeech = qSpeech,
                         answerSpeech = aSpeech,
                         rawQuestion = rawQ,
                         rawAnswer = rawA,
-                        buttonCount = top.buttonCount
+                        buttonCount = top.buttonCount,
+                        questionText = qText,
+                        answerText = aText,
+                        questionArt = EquationArtProvider.save(context, qText.equations.map { it.equation }),
+                        answerArt = EquationArtProvider.save(context, aText.equations.map { it.equation })
                     ),
                     newlySkippedCount = newlyBuried
                 )

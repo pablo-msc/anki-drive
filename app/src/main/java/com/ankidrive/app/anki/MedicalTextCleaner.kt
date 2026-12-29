@@ -1,9 +1,18 @@
 package com.ankidrive.app.anki
 
+import com.ankidrive.app.anki.math.Equation
+import com.ankidrive.app.anki.math.EquationSpeech
+import com.ankidrive.app.anki.math.MathMarkup
+
+/** Card text for the screen, with the places in [text] where an equation can be drawn. */
+data class DisplayText(val text: String, val equations: List<Placed> = emptyList()) {
+    /** [equation] is written on one line in [text] from [start] until [end]. */
+    data class Placed(val start: Int, val end: Int, val equation: Equation)
+}
+
 object MedicalTextCleaner {
 
     private val IMG_REGEX = Regex("""<img\b""", RegexOption.IGNORE_CASE)
-    private val MATHJAX_REGEX = Regex("""\\\(|\\\[|\[\$\$?\]|\$\$|\[latex\]""", RegexOption.IGNORE_CASE)
 
     /**
      * A dash between two numbers is a range in card text ("7.35–7.45", "10 - 20 mg"), so it is
@@ -14,13 +23,17 @@ object MedicalTextCleaner {
     private val NUMBER_RANGE_REGEX = Regex("""(\d)\s*[-‐‑‒–—−]\s*(?=\d)""")
 
     private val CHARGE_BEFORE_NUMBER_REGEX = Regex("""⁻(?=\s+\d)""")
-    /** Private-use character that SpeechPlaceholders and PhoneticMarkup do not use. */
+    /** Private-use characters that SpeechPlaceholders and PhoneticMarkup do not use. */
+    private const val FIRST_EQUATION = '\uE020'
+    private const val MAX_EQUATIONS = 0xC0
     private const val HELD_CHARGE = "\uF8FF"
 
     private val WHITESPACE_REGEX = Regex("""\s+""")
     private val SPACE_BEFORE_PUNCT_REGEX = Regex("""\s+([.,;:])""")
     private val PUNCT_NEEDS_SPACE_REGEX = Regex("""([.,;:])(?=[^\s\d])""")
     private val REPEATED_PUNCT_REGEX = Regex("""([.,])\s*[.,]+""")
+    private val PAUSE_AFTER_PUNCT_REGEX = Regex("""([:;,?!])\s*\.(?=\s|$)""")
+    private val LEADING_PUNCT_REGEX = Regex("""^[\s.,]+(?=\s)""")
     private val DISPLAY_SPACES_REGEX = Regex("""[ \t]+""")
     private val DISPLAY_BLANK_LINES_REGEX = Regex("""\n{3,}""")
 
@@ -78,9 +91,14 @@ object MedicalTextCleaner {
         "•" to ". "
     )
 
-    fun hasImageOrMathJax(rawHtml: String): Boolean {
-        return IMG_REGEX.containsMatchIn(rawHtml) || MATHJAX_REGEX.containsMatchIn(rawHtml)
-    }
+    fun hasImage(rawHtml: String): Boolean = IMG_REGEX.containsMatchIn(rawHtml)
+
+    fun hasMath(rawHtml: String): Boolean = MathMarkup.hasMath(rawHtml)
+
+    /** False if the card has an equation that cannot be read aloud with confidence. */
+    fun canReadMath(rawHtml: String): Boolean = MathMarkup.canRead(rawHtml, ::decodeForMath)
+
+    private fun decodeForMath(text: String): String = decodeEntities(text, forSpeech = false)
 
     fun cleanForSpeech(
         rawHtml: String,
@@ -88,7 +106,15 @@ object MedicalTextCleaner {
         lexicon: BundledLexicon = BundledLexicon.EMPTY,
         lexiconMode: BundledLexicon.Mode = BundledLexicon.Mode.OFF
     ): String {
+        val hasUserFix = { plain: String ->
+            pronunciations.apply(plain, SpeechPlaceholders()).none { it.isLetterOrDigit() }
+        }
         var text = stripNonContent(rawHtml)
+        // Equations become words first; the rules below then apply to terms such as PaCO2 in them.
+        text = MathMarkup.replace(text, ::decodeForMath) { eq ->
+            val spoken = eq.speech(hasUserFix) ?: "equation"
+            if (eq.isDisplay) "<br>$spoken<br>" else " $spoken "
+        }
         text = BLOCK_BREAK_REGEX.replace(text, ". ")
         text = PowerNotation.convertTags(text) { decodeEntities(it, forSpeech = false) }
         text = SUB_SUP_TAG_REGEX.replace(text, "")
@@ -97,9 +123,7 @@ object MedicalTextCleaner {
         text = PowerNotation.convertCarets(replaceUnicodeSub(text))
         // Powers must become words while the superscripts are still there: without them, 10⁹ is
         // the number 109 and 10⁻⁵ looks like the range "10 to 5".
-        text = PowerNotation.speak(text) { plain ->
-            pronunciations.apply(plain, SpeechPlaceholders()).none { it.isLetterOrDigit() }
-        }
+        text = PowerNotation.speak(text, hasUserFix)
         // The superscripts that are left are charges and similar ("Ca²⁺" → "Ca2+").
         // A charge before a number ("HCO₃⁻ 24") stays until the ranges are done, or it reads as "3 to 24".
         text = CHARGE_BEFORE_NUMBER_REGEX.replace(text, HELD_CHARGE)
@@ -132,13 +156,44 @@ object MedicalTextCleaner {
         text = PUNCT_NEEDS_SPACE_REGEX.replace(text, "$1 ")
         text = REPEATED_PUNCT_REGEX.replace(text, "$1 ")
         // Held words go back last: punctuation rules must not touch the dots inside IPA.
-        text = held.restore(text)
+        text = held.restore(text).replace(EquationSpeech.GUARD, "")
+        // An equation on its own line gives a pause that can be next to other punctuation.
+        if (hasMath(rawHtml)) text = LEADING_PUNCT_REGEX.replace(PAUSE_AFTER_PUNCT_REGEX.replace(text, "$1"), "")
         text = WHITESPACE_REGEX.replace(text, " ").trim()
         return text
     }
 
-    fun cleanForDisplay(rawHtml: String): String {
-        var text = stripNonContent(rawHtml)
+    fun cleanForDisplay(rawHtml: String): String = displayText(rawHtml).text
+
+    fun displayText(rawHtml: String): DisplayText {
+        // Each equation is one private-use character until the text around it is clean.
+        val equations = mutableListOf<Equation>()
+        val html = MathMarkup.replace(stripNonContent(rawHtml), ::decodeForMath) { eq ->
+            if (equations.size >= MAX_EQUATIONS) return@replace eq.text()
+            equations += eq
+            val mark = (FIRST_EQUATION + equations.lastIndex).toString()
+            if (eq.isDisplay) "<br>$mark<br>" else mark
+        }
+        val clean = cleanDisplayHtml(html)
+        if (equations.isEmpty()) return DisplayText(clean)
+
+        val out = StringBuilder()
+        val placed = mutableListOf<DisplayText.Placed>()
+        for (c in clean) {
+            val equation = equations.getOrNull(c - FIRST_EQUATION)
+            if (equation == null) {
+                out.append(c)
+            } else {
+                val start = out.length
+                out.append(equation.text())
+                placed += DisplayText.Placed(start, out.length, equation)
+            }
+        }
+        return DisplayText(out.toString(), placed)
+    }
+
+    private fun cleanDisplayHtml(html: String): String {
+        var text = html
         text = BLOCK_BREAK_REGEX.replace(text, "\n")
         text = PowerNotation.convertTags(text) { decodeEntities(it, forSpeech = false) }
         text = SUB_SUP_TAG_REGEX.replace(text, "")

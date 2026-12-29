@@ -23,7 +23,8 @@ data class DriveSessionState(
     val dueEstimate: Int = 0,
     val statusMessage: String = "Select a deck and tap Start (or pick a deck in Android Auto).",
     val ttsSpeed: Float = 1.1f,
-    val skipImagesMathJax: Boolean = true,
+    val skipImages: Boolean = true,
+    val skipEquations: Boolean = false,
     val keepScreenOn: Boolean = false,
     val lastError: String? = null,
     /** The user pressed Close: nothing but an explicit deck start may begin a session. */

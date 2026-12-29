@@ -98,6 +98,11 @@ internal object PowerNotation {
         m.groupValues[1] + toSuperscript(power)
     }
 
+    /** "-5" → "⁻⁵"; null if [text] has anything else than digits and signs. */
+    fun superscript(text: String): String? = toSuperscript(text)
+
+    fun isUnit(symbol: String): Boolean = symbol in UNITS
+
     private fun toSuperscript(text: String): String? {
         if (text.isEmpty()) return null
         return buildString {

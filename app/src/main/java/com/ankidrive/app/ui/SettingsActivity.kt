@@ -400,9 +400,15 @@ class SettingsActivity : AppCompatActivity() {
     // ---- Review ----------------------------------------------------------------------------
 
     private fun setupReviewControls() {
-        binding.switchSkipMedia.isChecked = prefs.skipImagesMathJax
+        binding.switchSkipMedia.isChecked = prefs.skipImages
         binding.switchSkipMedia.setOnCheckedChangeListener { _, isChecked ->
-            prefs.skipImagesMathJax = isChecked
+            prefs.skipImages = isChecked
+            pushSettingsToStore()
+        }
+
+        binding.switchSkipEquations.isChecked = prefs.skipEquations
+        binding.switchSkipEquations.setOnCheckedChangeListener { _, isChecked ->
+            prefs.skipEquations = isChecked
             pushSettingsToStore()
         }
 
@@ -428,7 +434,8 @@ class SettingsActivity : AppCompatActivity() {
         SessionStateStore.update {
             it.copy(
                 ttsSpeed = prefs.ttsSpeed,
-                skipImagesMathJax = prefs.skipImagesMathJax,
+                skipImages = prefs.skipImages,
+                skipEquations = prefs.skipEquations,
                 keepScreenOn = prefs.keepScreenOn
             )
         }
