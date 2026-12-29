@@ -39,7 +39,7 @@
 
 ## Setup on Phone
 1. Enable **AnkiDroid → Settings → Advanced → Enable AnkiDroid API**.
-2. Install the APK, open **Anki Drive**, and grant AnkiDroid database + notification permissions.
+2. Install the APK from the [latest release](https://github.com/wilkiebear/anki-drive/releases/latest), open **Anki Drive**, and grant AnkiDroid database + notification permissions.
 3. In Android Auto settings on your phone, tap **Version** 10 times to unlock Developer Settings, then enable **Unknown sources** under the `⋮` → **Developer settings** menu.
 4. Optional: tap **⚙** on the main screen to set speech speed, voices and bracket pitch. Use **Preview voices** to hear the result.
 
@@ -47,7 +47,9 @@
 ```bash
 ./gradlew testDebugUnitTest assembleDebug
 ```
-The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. It is also downloadable [here](https://github.com/wilkiebear/anki-drive/releases/latest).
+The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. It has your own debug key, so it cannot update an app that you installed from the releases page.
+
+To install the app without a build, download the signed release APK from the [latest release](https://github.com/wilkiebear/anki-drive/releases/latest).
 
 ### Release builds
 `./gradlew assembleRelease` makes `app/build/outputs/apk/release/app-release-unsigned.apk`. No key is necessary for this. To sign the APK on Windows:
