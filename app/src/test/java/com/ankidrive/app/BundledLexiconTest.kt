@@ -123,4 +123,17 @@ class BundledLexiconTest {
             assertTrue("no respelling in $l", l[2].isNotBlank())
         }
     }
+
+    @Test
+    fun `bundled terms use Australian, not American, sounds`() {
+        val vowels = "iɪɛæaɑɒɔʊuʌəɜe"
+        // American vowels, short "ah", and an r that isn't followed by a vowel or "y".
+        val american = Regex("oʊ|ɚ|ɝ|ɑ(?!ː)|ɹ(?![${vowels}j.ˈˌ])|ɹ[.ˈˌ](?![${vowels}j])")
+        for (line in File("src/main/assets/pronunciations.tsv").readLines(Charsets.UTF_8).filterNot { it.startsWith("#") || it.isBlank() }) {
+            assertFalse("American sound in: $line", american.containsMatchIn(line.split('\t')[1]))
+        }
+        assertEquals("ˌɒk.siˈtəʊ.sɪn", bundled.lookup("oxytocin")!!.ipa)
+        assertEquals("ˌpæɹ.əˈsiː.tə.mɒl", bundled.lookup("paracetamol")!!.ipa)
+        assertEquals("mɪˈdæz.ə.læm", bundled.lookup("midazolam")!!.ipa)
+    }
 }

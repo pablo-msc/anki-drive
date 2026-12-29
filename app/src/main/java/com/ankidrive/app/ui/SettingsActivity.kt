@@ -240,7 +240,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (status == TextToSpeech.SUCCESS) {
                         populateVoicePickers(created)
                     } else {
-                        setVoiceSpinnerItems(listOf("Default"), listOf("Same as normal voice"))
+                        setVoiceSpinnerItems(listOf(DEFAULT_VOICE_LABEL), listOf("Same as normal voice"))
                     }
                 }
             }
@@ -272,7 +272,7 @@ class SettingsActivity : AppCompatActivity() {
         val labels = usable.map {
             VoiceNaming.label(it.locale.displayName, it.name, it.isNetworkConnectionRequired)
         }
-        setVoiceSpinnerItems(listOf("Default") + labels, listOf("Same as normal voice") + labels)
+        setVoiceSpinnerItems(listOf(DEFAULT_VOICE_LABEL) + labels, listOf("Same as normal voice") + labels)
 
         binding.spinnerNormalVoice.setSelection(indexForVoice(prefs.normalVoiceName), false)
         binding.spinnerBracketVoice.setSelection(indexForVoice(prefs.bracketVoiceName), false)
@@ -475,3 +475,5 @@ class SettingsActivity : AppCompatActivity() {
         const val COLLAPSED_LOG_LINES = 12
     }
 }
+
+private const val DEFAULT_VOICE_LABEL = "Default (Australian, if installed)"

@@ -137,10 +137,7 @@ class TtsSpeaker(context: Context) {
                 }
             })
 
-            val res = engine.setLanguage(Locale.US)
-            if (res == TextToSpeech.LANG_MISSING_DATA || res == TextToSpeech.LANG_NOT_SUPPORTED) {
-                engine.setLanguage(Locale.getDefault())
-            }
+            SpeechLocale.choose(Locale.getDefault()) { engine.setLanguage(it) }
             engineDefaultVoice = try { engine.voice } catch (_: Throwable) { null }
             refreshVoiceCache(engine)
         } catch (t: Throwable) {

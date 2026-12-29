@@ -654,7 +654,7 @@ candesartan	/ˌkæn.dɪˈsɑː.tæn/
 cangrelor	/ˈkæŋ.ɡrə.lɔː/
 canrenone	/ˈkæn.rə.nəʊn/
 capnogram	/ˈkæp.nə.ɡræm/
-capnograph	/ˈkæp.nə.ɡrɑːf/
+capnograph	/ˈkæp.nə.ɡræf/
 capnography	/kæpˈnɒɡ.rə.fi/
 capsaicin	/kæpˈseɪ.ɪ.sɪn/
 captopril	/ˈkæp.tə.prɪl/
@@ -1032,11 +1032,11 @@ indapamide	/ɪnˈdæp.ə.maɪd/
 indocyanine	/ˌɪn.dəʊˈsaɪ.ə.niːn/
 infraclavicular	/ˌɪn.frə.kləˈvɪk.jʊ.lə/
 inion	/ˈɪn.i.ən/
-inodilator	/ˈaɪ.nəʊ.daɪ.leɪ.tə/
+inodilator	/ˈɪn.əʊ.daɪ.leɪ.tə/
 inosine	/ˈaɪ.nə.siːn/
 inositol	/ɪˈnəʊ.sɪ.tɒl/
-inotrope	/ˈaɪ.nə.trəʊp/
-inotropy	/aɪˈnɒt.rə.pi/
+inotrope	/ˈɪn.ə.trəʊp/
+inotropy	/ɪˈnɒt.rə.pi/
 insufflation	/ˌɪn.səˈfleɪ.ʃən/
 integrin	/ˈɪn.tə.ɡrɪn/
 interatrial	/ˌɪn.tərˈeɪ.tri.əl/
@@ -1293,7 +1293,7 @@ plasminogen	/plæzˈmɪn.ə.dʒən/
 plethysmography	/ˌplɛθ.ɪzˈmɒɡ.rə.fi/
 pneumocyte	/ˈnjuː.mə.saɪt/
 pneumoperitoneum	/ˌnjuː.məʊˌpɛr.ɪ.təˈniː.əm/
-pneumotachograph	/ˌnjuː.məʊˈtæk.ə.ɡrɑːf/
+pneumotachograph	/ˌnjuː.məʊˈtæk.ə.ɡræf/
 pneumotaxic	/ˌnjuː.məʊˈtæk.sɪk/
 podocyte	/ˈpɒd.ə.saɪt/
 pointes	/pwɑːnt/
@@ -1510,7 +1510,7 @@ zonula	/ˈzɒn.jʊ.lə/
 zymogen	/ˈzaɪ.mə.dʒən/
 
 # Primary exam deck, December 2026: plurals and possessives
-acetazolamide's	/əˌsiː.təˈzɒl.əm.ʌɪdz/	derived
+acetazolamide's	/əˌsiː.təˈzɒl.ə.maɪdz/	derived
 adductors	/əˈdʌk.təz/	derived
 adenosine's	/əˈdɛnəʊsiːnz/	derived
 adrenaline's	/əˈdɹɛnəlɪnz/	derived
@@ -1524,7 +1524,7 @@ amiloride's	/əˈmɪl.ə.raɪdz/	derived
 amines	/ˈæm.iːnz/	derived
 aminoglycosides	/əˌmiː.nəʊˈɡlaɪ.kə.saɪdz/	derived
 aminosteroids	/əˌmiː.nəʊˈstɪə.rɔɪdz/	derived
-amiodarone's	/əˈmi.əd.əˌɹoʊnz/	derived
+amiodarone's	/əˈmiː.ə.də.rəʊnz/	derived
 antiarrhythmics	/ˌæn.ti.əˈrɪð.mɪks/	derived
 anticholinergics	/ˌæn.ti.kəʊ.lɪˈnɜː.dʒɪks/	derived
 anticholinesterases	/ˌæn.tiˌkəʊ.lɪnˈɛs.tə.reɪzɪz/	derived
@@ -1539,10 +1539,10 @@ argatroban's	/ɑːˈɡæt.rə.bænz/	derived
 arginines	/ˈɑː.dʒɪ.niːnz/	derived
 arrhythmias	/əˈɹɪð.mi.əz/	derived
 arterioles	/ɑːˈtɪə.ri.əʊlz/	derived
-arytenoids	/ˌaɹ.ɪˈtiː.nɔɪdz/	derived
+arytenoids	/ˌær.ɪˈtiː.nɔɪdz/	derived
 atosiban's	/əˈtəʊ.sɪ.bænz/	derived
-atracurium's	/ˌæ.tɹəˈkjʊɹ.i.əmz/	derived
-atropine's	/ˈa.tɹə.piːnz/	derived
+atracurium's	/ˌæt.rəˈkjʊə.ri.əmz/	derived
+atropine's	/ˈæt.rə.piːnz/	derived
 Auerbach's	/ˈaʊ.ə.bɑːks/	derived
 Avogadro's	/ˌæv.əˈɡɑː.drəʊz/	derived
 Ayre's	/ɛəz/	derived
@@ -1559,8 +1559,8 @@ Broca's	/ˈbrəʊ.kəz/	derived
 bronchioles	/ˈbrɒŋ.ki.əʊlz/	derived
 bronchodilators	/ˌbrɒŋ.kəʊ.daɪˈleɪ.təz/	derived
 bumetanide's	/bjuːˈmɛt.ə.naɪdz/	derived
-bupivacaine's	/bjuˈpɪv.əˌkeɪnz/	derived
-buprenorphine's	/ˌbju.pɹəˈnɔɹˌfinz/	derived
+bupivacaine's	/bjuːˈpɪv.ə.keɪnz/	derived
+buprenorphine's	/ˌbjuː.prəˈnɔː.fiːnz/	derived
 butorphanol's	/bjuːˈtɔː.fə.nɒlz/	derived
 calcitonin's	/ˌkæl.sɪˈtəʊ.nɪnz/	derived
 calmodulin's	/kælˈmɒd.jʊ.lɪnz/	derived
@@ -1595,24 +1595,24 @@ diastereomers	/ˌdaɪ.əˈstɛr.i.əʊ.məz/	derived
 digoxin's	/dɪˈdʒɒk.sɪnz/	derived
 dihydropyridines	/daɪˌhaɪ.drəʊˈpɪr.ɪ.diːnz/	derived
 diuretics	/ˌdaɪ.jʊˈrɛt.ɪks/	derived
-dobutamine's	/doʊˈbjuː.təˌmiːnz/	derived
+dobutamine's	/dəʊˈbjuː.tə.miːnz/	derived
 dopamine's	/ˈdəʊ.pə.miːnz/	derived
 droperidol's	/dɹəʊˈpɛɹ.ɪ.dɒlz/	derived
 dynorphins	/daɪˈnɔː.fɪnz/	derived
 dyskinesias	/ˌdɪs.kɪˈniː.zi.əz/	derived
 dysrhythmias	/dɪsˈrɪð.mi.əz/	derived
 Ebstein's	/ˈɛb.staɪnz/	derived
-edrophonium's	/ˌɛ.dɹəˈfoʊ.ni.əmz/	derived
+edrophonium's	/ˌɛd.rəˈfəʊ.ni.əmz/	derived
 effectors	/ɪˈfɛk.təz/	derived
 efferents	/ˈɛf.ə.rənts/	derived
 Einthoven's	/ˈaɪnt.həʊ.vənz/	derived
-enantiomers	/ɛˈnænti.əməɹz/	derived
+enantiomers	/ɪˈnæn.ti.ə.məz/	derived
 endothelins	/ˌɛn.dəʊˈθiː.lɪnz/	derived
 enkephalins	/ɛnˈkɛf.ə.lɪnz/	derived
 eosinophils	/ˌiː.əˈsɪn.ə.fɪlz/	derived
 ephedrine's	/ˈɛf.ə.dɹiːnz/	derived
 eplerenone's	/ɛˈplɛr.ə.nəʊnz/	derived
-esmolol's	/ˈɛz.məˌlɔlz/	derived
+esmolol's	/ˈɛz.mə.lɒlz/	derived
 esterases	/ˈɛs.tə.reɪzɪz/	derived
 excipients	/ɪkˈsɪp.i.ənts/	derived
 Faget's	/fæˈʒeɪz/	derived
@@ -1646,13 +1646,13 @@ hydrolases	/ˈhaɪ.drə.leɪzɪz/	derived
 hydrolyses	/ˈhaɪ.drə.laɪzɪz/	derived
 Hüfner's	/ˈhuːf.nəz/	derived
 indapamide's	/ɪnˈdæp.ə.maɪdz/	derived
-inodilators	/ˈaɪ.nəʊ.daɪ.leɪ.təz/	derived
-inotropes	/ˈaɪ.nə.trəʊps/	derived
+inodilators	/ˈɪn.əʊ.daɪ.leɪ.təz/	derived
+inotropes	/ˈɪn.ə.trəʊps/	derived
 integrins	/ˈɪn.tə.ɡrɪnz/	derived
 interneurones	/ˌɪn.təˈnjʊə.rəʊnz/	derived
-isoflurane's	/ˌaɪ.səˈflʊɹˌeɪnz/	derived
-isoprenaline's	/ˌʌɪ.səʊˈpɹɛn.ə.liːnz/	derived
-ketamine's	/ˈkɛt.ə.mɪnz/	derived
+isoflurane's	/ˌaɪ.səʊˈflʊə.reɪnz/	derived
+isoprenaline's	/ˌaɪ.səʊˈprɛn.ə.liːnz/	derived
+ketamine's	/ˈkɛt.ə.miːnz/	derived
 ketones	/ˈkiː.təʊnz/	derived
 kinases	/ˈkaɪ.neɪzɪz/	derived
 kininogens	/kaɪˈnɪn.ə.dʒənz/	derived
@@ -1660,13 +1660,13 @@ kinins	/ˈkaɪ.nɪnz/	derived
 labetalol's	/ləˈbiː.təl.ɒlz/	derived
 lactamases	/ˈlæk.tə.meɪzɪz/	derived
 lactams	/ˈlæk.tæmz/	derived
-Laplace's	/ləˈplɑsɪz/	derived
+Laplace's	/ləˈplɑːsɪz/	derived
 laudanosine's	/lɔːˈdæn.ə.siːnz/	derived
 leucocytes	/ˈluː.kə.saɪts/	derived
 leukotrienes	/ˌluː.kəʊˈtraɪ.iːnz/	derived
-levobupivacaine's	/ˌli.voʊ.bjuˈpɪv.əˌkeɪnz/	derived
+levobupivacaine's	/ˌliː.vəʊ.bjuːˈpɪv.ə.keɪnz/	derived
 levodopa's	/ˌliː.vəʊˈdəʊ.pəz/	derived
-levosimendan's	/ˌliː.voʊ.sɪˈmɛnˌdænz/	derived
+levosimendan's	/ˌliː.vəʊ.sɪˈmɛn.dænz/	derived
 Liebermeister's	/ˈliː.bə.maɪ.stəz/	derived
 lignocaine's	/ˈlɪɡ.nəʊ.keɪnz/	derived
 Lugol's	/ˈluː.ɡɒlz/	derived
@@ -1684,11 +1684,11 @@ metformin's	/mɛtˈfɔː.mɪnz/	derived
 methadone's	/ˈmɛθ.əd.əʊnz/	derived
 methyldopa's	/ˌmiː.θaɪlˈdəʊ.pəz/	derived
 methylxanthines	/ˌmiː.θaɪlˈzæn.θiːnz/	derived
-metoclopramide's	/ˌmɛt.əˈkləʊ.pɹə.mʌɪdz/	derived
+metoclopramide's	/ˌmɛt.əˈkləʊ.prə.maɪdz/	derived
 micelles	/maɪˈsɛlz/	derived
-midazolam's	/mʌɪˈdeɪ.zəʊ.lamz/	derived
-milrinone's	/ˈmɪl.ɹəˌnoʊnz/	derived
-morphine's	/ˈmoː.fiːnz/	derived
+midazolam's	/mɪˈdæz.ə.læmz/	derived
+milrinone's	/ˈmɪl.rɪ.nəʊnz/	derived
+morphine's	/ˈmɔː.fiːnz/	derived
 motoneurones	/ˌməʊ.təʊˈnjʊə.rəʊnz/	derived
 myasthenics	/ˌmaɪ.əsˈθɛn.ɪks/	derived
 myocytes	/ˈmaɪ.ə.saɪts/	derived
@@ -1709,10 +1709,10 @@ oestrogens	/ˈiː.strə.dʒənz/	derived
 ondansetron's	/ɒnˈdæn.sə.tɹɒnz/	derived
 organophosphates	/ɔːˌɡæn.əʊˈfɒs.feɪts/	derived
 osmoles	/ˈɒz.məʊlz/	derived
-oxytocin's	/ɑksiˈtoʊsɪnz/	derived
+oxytocin's	/ˌɒk.siˈtəʊ.sɪnz/	derived
 paediatrics	/ˌpiː.diˈæt.rɪks/	derived
 pancuronium's	/ˌpæŋ.kjʊˈɹəʊ.ni.əmz/	derived
-paracetamol's	/ˌpæ.ɹəˈsɛt.əm.ɒlz/	derived
+paracetamol's	/ˌpær.əˈsiː.tə.mɒlz/	derived
 parturients	/pɑːˈtjʊə.ri.ənts/	derived
 peptidases	/ˈpɛp.tɪ.deɪzɪz/	derived
 pethidine's	/ˈpɛθ.ɪ.diːnz/	derived
@@ -1721,7 +1721,7 @@ phenanthrenes	/fɪˈnæn.θriːnz/	derived
 phenothiazines	/ˌfiː.nəʊˈθaɪ.ə.ziːnz/	derived
 phenoxybenzamine's	/fɪˌnɒk.siˈbɛn.zə.miːnz/	derived
 phentolamine's	/fɛnˈtɒl.ə.miːnz/	derived
-phenylephrine's	/ˌfiː.nʌɪlˈɛf.ɹɪnz/	derived
+phenylephrine's	/ˌfiː.naɪlˈɛf.rɪnz/	derived
 phenylpiperidines	/ˌfiː.naɪl.pɪˈpɛr.ɪ.diːnz/	derived
 phosphorylates	/fɒsˈfɒr.ɪ.leɪts/	derived
 plasminogen's	/plæzˈmɪn.ə.dʒənz/	derived
@@ -1741,20 +1741,20 @@ pyruvates	/paɪˈruː.veɪts/	derived
 Raynaud's	/ˈɹeɪ.nəʊz/	derived
 Regnault's	/rəˈnjəʊz/	derived
 remifentanil's	/ˌɹɛm.ɪˈfɛn.təˌnɪlz/	derived
-rivaroxaban's	/ˌɹɪv.əˈɹɑk.səˌbænz/	derived
+rivaroxaban's	/ˌrɪv.əˈrɒk.sə.bænz/	derived
 Rocci's	/ˈrɒtʃ.iz/	derived
-rocuronium's	/ˌɹɑk.jəˈɹoʊ.ni.əmz/	derived
-ropivacaine's	/ɹoʊˈpɪv.əˌkeɪnz/	derived
+rocuronium's	/ˌrɒk.jʊˈrəʊ.ni.əmz/	derived
+ropivacaine's	/rəʊˈpɪv.ə.keɪnz/	derived
 salicylates	/səˈlɪs.ɪ.leɪts/	derived
 scalenes	/ˈskeɪ.liːnz/	derived
 secretagogues	/sɪˈkriː.tə.ɡɒɡz/	derived
 sotalol's	/ˈsəʊ.tə.lɒlz/	derived
 sphincters	/ˈsfɪŋk.təz/	derived
-spironolactone's	/ˌspʌɪ.ɹən.əʊˈlæk.təʊnz/	derived
+spironolactone's	/ˌspaɪ.rən.əʊˈlæk.təʊnz/	derived
 sternocleidomastoids	/ˌstɜː.nəʊˌklaɪ.dəʊˈmæs.tɔɪdz/	derived
 streptokinase's	/ˌstrɛp.təʊˈkaɪ.neɪzɪz/	derived
 sucralfate's	/ˈsuː.krəl.feɪts/	derived
-sufentanil's	/suˈfɛn.təˌnɪlz/	derived
+sufentanil's	/suːˈfɛn.tə.nɪlz/	derived
 sugammadex's	/suːˈɡæm.ə.dɛksɪz/	derived
 sulfonylureas	/ˌsʌl.fə.naɪl.jʊˈriː.əz/	derived
 suxamethonium's	/ˌsʌk.sə.mɪˈθəʊ.ni.əmz/	derived
@@ -1767,7 +1767,7 @@ thiazides	/ˈθaɪ.ə.zaɪdz/	derived
 thiopentone's	/ˌθaɪ.əʊˈpɛn.təʊnz/	derived
 thromboxanes	/θrɒmˈbɒk.seɪnz/	derived
 tolvaptan's	/tɒlˈvæp.tænz/	derived
-tramadol's	/ˈtɹæm.əˌdɔlz/	derived
+tramadol's	/ˈtræm.ə.dɒlz/	derived
 transaminases	/trænzˈæm.ɪ.neɪzɪz/	derived
 triglycerides	/traɪˈɡlɪs.ə.raɪdz/	derived
 tubercles	/ˈtjuː.bə.kəlz/	derived
@@ -1778,9 +1778,84 @@ tyrosines	/ˈtaɪ.rə.siːnz/	derived
 uterotonics	/ˌjuː.tə.rəʊˈtɒn.ɪks/	derived
 vasodilators	/ˌveɪ.zəʊ.daɪˈleɪ.təz/	derived
 vasopressors	/ˌveɪ.zəʊˈprɛs.əz/	derived
-vecuronium's	/ˌvɛk.jəˈɹoʊ.ni.əmz/	derived
+vecuronium's	/ˌvɛk.jʊˈrəʊ.ni.əmz/	derived
 venules	/ˈvɛn.juːlz/	derived
 Virchow's	/ˈfɪə.kəʊz/	derived
 warfarin's	/ˈwɔː.fə.ɹɪnz/	derived
 Wernicke's	/ˈvɜː.nɪ.kəz/	derived
 zymogens	/ˈzaɪ.mə.dʒənz/	derived
+# Australian sounds for words where Wiktionary has only an American or a less usual form.
+acetaminophen	/əˌsiː.təˈmɪn.ə.fən/
+acetazolamide	/əˌsiː.təˈzɒl.ə.maɪd/
+amiodarone	/əˈmiː.ə.də.rəʊn/
+arytenoid	/ˌær.ɪˈtiː.nɔɪd/
+atracurium	/ˌæt.rəˈkjʊə.ri.əm/
+atropine	/ˈæt.rə.piːn/
+bradycardia	/ˌbræd.ɪˈkɑː.di.ə/
+bupivacaine	/bjuːˈpɪv.ə.keɪn/
+buprenorphine	/ˌbjuː.prəˈnɔː.fiːn/
+celecoxib	/ˌsɛl.əˈkɒk.sɪb/
+cricoid	/ˈkraɪ.kɔɪd/
+cricothyroid	/ˌkraɪ.kəʊˈθaɪ.rɔɪd/
+cyclizine	/ˈsaɪ.klɪ.ziːn/
+diazepam	/daɪˈæz.ə.pæm/
+diclofenac	/daɪˈkləʊ.fə.næk/
+dobutamine	/dəʊˈbjuː.tə.miːn/
+Doppler	/ˈdɒp.lə/
+duodenum	/ˌdjuː.əʊˈdiː.nəm/
+edrophonium	/ˌɛd.rəˈfəʊ.ni.əm/
+enantiomer	/ɪˈnæn.ti.ə.mə/
+enoxaparin	/ɪˌnɒk.səˈpær.ɪn/
+epiglottis	/ˌɛp.ɪˈɡlɒt.ɪs/
+esmolol	/ˈɛz.mə.lɒl/
+etomidate	/ɪˈtɒm.ɪ.deɪt/
+flumazenil	/fluːˈmæz.ə.nɪl/
+furosemide	/fjʊˈrəʊ.sə.maɪd/
+hydrocortisone	/ˌhaɪ.drəʊˈkɔː.tɪ.zəʊn/
+ibuprofen	/ˌaɪ.bjuːˈprəʊ.fən/
+idarucizumab	/ˌaɪ.də.ruːˈsɪz.ə.mæb/
+inotropic	/ˌɪn.əˈtrɒp.ɪk/
+ipratropium	/ˌɪp.rəˈtrəʊ.pi.əm/
+isoflurane	/ˌaɪ.səʊˈflʊə.reɪn/
+isoprenaline	/ˌaɪ.səʊˈprɛn.ə.liːn/
+ketamine	/ˈkɛt.ə.miːn/
+ketorolac	/kiːˈtɒr.ə.læk/
+Laplace	/ləˈplɑːs/
+levobupivacaine	/ˌliː.vəʊ.bjuːˈpɪv.ə.keɪn/
+levosimendan	/ˌliː.vəʊ.sɪˈmɛn.dæn/
+lorazepam	/lɔːˈræz.ə.pæm/
+lusitropic	/ˌluː.sɪˈtrɒp.ɪk/
+methylprednisolone	/ˌmiː.θaɪl.prɛdˈnɪs.ə.ləʊn/
+metoclopramide	/ˌmɛt.əˈkləʊ.prə.maɪd/
+metronidazole	/ˌmɛt.rəˈnaɪ.də.zəʊl/
+midazolam	/mɪˈdæz.ə.læm/
+milrinone	/ˈmɪl.rɪ.nəʊn/
+misoprostol	/ˌmaɪ.səʊˈprɒs.tɒl/
+morphine	/ˈmɔː.fiːn/
+myocardium	/ˌmaɪ.əˈkɑː.di.əm/
+oxytocin	/ˌɒk.siˈtəʊ.sɪn/
+paracetamol	/ˌpær.əˈsiː.tə.mɒl/
+pericardium	/ˌpɛr.ɪˈkɑː.di.əm/
+pharmacokinetics	/ˌfɑː.mə.kəʊ.kɪˈnɛt.ɪks/
+phenylephrine	/ˌfiː.naɪlˈɛf.rɪn/
+physostigmine	/ˌfaɪ.səʊˈstɪɡ.miːn/
+pneumothorax	/ˌnjuː.məʊˈθɔː.ræks/
+pregabalin	/priːˈɡæb.ə.lɪn/
+Purkinje	/pɜːˈkɪn.dʒi/
+rhabdomyolysis	/ˌræb.dəʊ.maɪˈɒl.ə.sɪs/
+rivaroxaban	/ˌrɪv.əˈrɒk.sə.bæn/
+rocuronium	/ˌrɒk.jʊˈrəʊ.ni.əm/
+ropivacaine	/rəʊˈpɪv.ə.keɪn/
+salbutamol	/sælˈbjuː.tə.mɒl/
+sevoflurane	/ˌsiː.vəˈflʊə.reɪn/
+sphenopalatine	/ˌsfiː.nəʊˈpæl.ə.taɪn/
+spironolactone	/ˌspaɪ.rən.əʊˈlæk.təʊn/
+succinylcholine	/ˌsʌk.sɪ.naɪlˈkəʊ.liːn/
+sufentanil	/suːˈfɛn.tə.nɪl/
+tachycardia	/ˌtæk.ɪˈkɑː.di.ə/
+thiamine	/ˈθaɪ.ə.miːn/
+thiopental	/ˌθaɪ.əʊˈpɛn.təl/
+tramadol	/ˈtræm.ə.dɒl/
+vallecula	/vəˈlɛk.jʊ.lə/
+vecuronium	/ˌvɛk.jʊˈrəʊ.ni.əm/
+zwitterion	/ˈzwɪt.ər.aɪ.ən/
