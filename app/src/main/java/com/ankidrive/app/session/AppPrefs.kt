@@ -56,6 +56,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getString(KEY_LOG_LEVEL, "errors") ?: "errors"
         set(value) = prefs.edit().putString(KEY_LOG_LEVEL, value).apply()
 
+    /** A card control is ignored if it comes sooner than this after the last accepted press. */
+    var repeatPressMs: Int
+        get() = prefs.getInt(KEY_REPEAT_PRESS_MS, DEFAULT_REPEAT_PRESS_MS).coerceAtLeast(MIN_REPEAT_PRESS_MS)
+        set(value) = prefs.edit().putInt(KEY_REPEAT_PRESS_MS, value.coerceAtLeast(MIN_REPEAT_PRESS_MS)).apply()
+
     /** Set by Close; cleared by an explicit deck start. Survives process death so a later
      *  Bluetooth/steering-wheel Play can't silently restart the last deck. */
     var sessionClosed: Boolean
@@ -70,10 +75,47 @@ class AppPrefs(context: Context) {
         get() = prefs.getString(KEY_LAST_DECK_NAME, "") ?: ""
         set(value) = prefs.edit().putString(KEY_LAST_DECK_NAME, value).apply()
 
+    /** The present value of each setting, for the settings file. */
+    fun settings() = AppSettings(
+        ttsSpeed = ttsSpeed,
+        bracketVoice = bracketVoice,
+        normalVoiceName = normalVoiceName,
+        bracketVoiceName = bracketVoiceName,
+        bracketPitch = bracketPitch,
+        lexiconMode = lexiconMode,
+        pronunciations = pronunciations,
+        skipImages = skipImages,
+        skipEquations = skipEquations,
+        keepScreenOn = keepScreenOn,
+        repeatPressMs = repeatPressMs,
+        logLevel = logLevel
+    )
+
+    /** Replaces all settings in one step. Session data does not change. */
+    fun replaceSettings(new: AppSettings) = prefs.edit()
+        .putFloat(KEY_TTS_SPEED, new.ttsSpeed)
+        .putBoolean(KEY_BRACKET_VOICE, new.bracketVoice)
+        .putString(KEY_NORMAL_VOICE, new.normalVoiceName)
+        .putString(KEY_BRACKET_VOICE_NAME, new.bracketVoiceName)
+        .putFloat(KEY_BRACKET_PITCH, new.bracketPitch)
+        .putString(KEY_LEXICON_MODE, new.lexiconMode)
+        .putString(KEY_PRONUNCIATIONS, new.pronunciations)
+        .putBoolean(KEY_SKIP_MEDIA, new.skipImages)
+        .putBoolean(KEY_SKIP_EQUATIONS, new.skipEquations)
+        .putBoolean(KEY_KEEP_SCREEN_ON, new.keepScreenOn)
+        .putInt(KEY_REPEAT_PRESS_MS, new.repeatPressMs)
+        .putString(KEY_LOG_LEVEL, new.logLevel)
+        .apply()
+
     companion object {
         const val DEFAULT_BRACKET_PITCH = 0.9f
         const val MIN_BRACKET_PITCH = 0.7f
         const val MAX_BRACKET_PITCH = 1.3f
+        /** Never less: some cars and Bluetooth devices send one press twice. */
+        const val MIN_REPEAT_PRESS_MS = 400
+        const val DEFAULT_REPEAT_PRESS_MS = 1500
+        val REPEAT_PRESS_CHOICES_MS = listOf(MIN_REPEAT_PRESS_MS, 1000, DEFAULT_REPEAT_PRESS_MS, 2000, 3000)
+        private const val KEY_REPEAT_PRESS_MS = "repeat_press_ms"
         private const val KEY_BRACKET_PITCH = "bracket_pitch"
         private const val KEY_TTS_SPEED = "tts_speed"
         // The old name: it covered equations too, and keeps the choice of existing users.

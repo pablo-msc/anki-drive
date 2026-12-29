@@ -24,6 +24,8 @@
     <string name="bracket_pitch_label">Bracket pitch</string>
     <string name="bracket_pitch_edit_hint">Bracket pitch value, tap to type an exact number</string>
     <string name="keep_screen_on_label">Keep phone screen on</string>
+    <string name="repeat_press_label">Ignore repeated presses within</string>
+    <string name="repeat_press_help">Prevents an accidental double press from showing the answer and grading it immediately. Applies to the car, headphone and phone controls for a card. Pause and Close always work immediately.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_speech_header">Speech</string>
     <string name="settings_review_header">Review</string>
@@ -35,6 +37,10 @@
     <string name="phonetic_check">Check phonetic support</string>
     <string name="test_speech_hint">Type text to hear it</string>
     <string name="speak_test">Speak</string>
+    <string name="settings_file_header">Save and import</string>
+    <string name="settings_file_help">Save all settings to a file, for example in Downloads or Google Drive. The file stays there if you uninstall the app. It holds the settings and your own pronunciations, but not the error log or your decks.</string>
+    <string name="save_settings">Save settings</string>
+    <string name="import_settings">Import settings</string>
     <string name="settings_error_log_header">Error log</string>
     <string name="log_level_label">Log level</string>
     <string name="log_level_help">Each level also records the levels above it in the list. Off: nothing. Errors: errors, crashes and hangs. Warnings: also slow AnkiDroid calls and speech faults. Info: also start, pause, grade, skip and bury. Debug: also each button press, AnkiDroid call and speech start or stop. The event lines hold card numbers, not card text. The oldest lines are removed when the log is full.</string>

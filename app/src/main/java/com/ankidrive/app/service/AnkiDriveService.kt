@@ -92,7 +92,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     /** Pause was pressed, or audio focus was lost, during [cardOpJob]: its card must load paused. */
     private var pauseRequestedDuringCardOp = false
 
-    /** Timestamp of the last accepted transport control, for debouncing duplicate head-unit events. */
+    /** Time of the last accepted press; see [acceptTransport]. */
     private var lastTransportAtMs: Long = 0L
 
     /** Whether we currently hold audio focus (false while a nav prompt / call has it). */
@@ -345,12 +345,16 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
      * Head units and Bluetooth stacks sometimes deliver one physical press twice (e.g. both a
      * media key event and a transport control). Without this, one press of Next on the question
      * would flip to the answer AND immediately grade it Good.
+     *
+     * The user can press twice by accident too, so card controls use the longer time from
+     * Settings. The time counts from the last accepted press: ignored presses don't extend it.
      */
-    private fun acceptTransport(what: String): Boolean {
+    private fun acceptTransport(what: String, minGapMs: Int = prefs.repeatPressMs): Boolean {
         val now = SystemClock.elapsedRealtime()
         val st = SessionStateStore.state.value
-        if (now - lastTransportAtMs < TRANSPORT_DEBOUNCE_MS) {
-            trace("input '$what' DROPPED (debounce)")
+        val gap = now - lastTransportAtMs
+        if (gap < minGapMs) {
+            trace("input '$what' IGNORED: ${gap}ms after the last press, minimum ${minGapMs}ms")
             return false
         }
         lastTransportAtMs = now
@@ -359,6 +363,12 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 "card=${st.currentCard != null} busy=${isCardOpInFlight()} focus=$hasAudioFocus"
         )
         return true
+    }
+
+    /** Pause and Close always work at once, but a card control pressed just after them is ignored. */
+    private fun acceptAlways(what: String) {
+        trace("input '$what'")
+        lastTransportAtMs = SystemClock.elapsedRealtime()
     }
 
     private fun isCardOpInFlight(): Boolean = cardOpJob?.isActive == true
@@ -406,7 +416,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             if (mediaId == null) return
             if (mediaId.startsWith(DECK_PREFIX)) {
                 val deckId = mediaId.removePrefix(DECK_PREFIX).toLongOrNull() ?: return
-                if (!acceptTransport("playFromMediaId $mediaId")) return
+                if (!acceptTransport("playFromMediaId $mediaId", AppPrefs.MIN_REPEAT_PRESS_MS)) return
                 // Promote immediately (while the user's tap still grants a foreground
                 // exemption) rather than after the deck lookup completes.
                 pendingDeckStart = true
@@ -480,22 +490,31 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         }
 
         override fun onStop() {
+            acceptAlways("stop")
             pauseSession()
         }
 
         override fun onCustomAction(action: String?, extras: Bundle?) {
             if (action == ACTION_CLOSE) {
-                // Not debounced: a deliberate Close must never be dropped.
-                trace("input 'close'")
+                acceptAlways("close")
                 closeSession()
                 return
             }
-            if (!acceptTransport("custom $action")) return
+            if (action == ACTION_STOP_SESSION) {
+                acceptAlways("pause session")
+                pauseSession()
+                return
+            }
+            // The speech tests in Settings don't change a card.
+            val minGapMs = when (action) {
+                ACTION_PREVIEW_VOICES, ACTION_SPEAK_TEST, ACTION_PHONETIC_CHECK -> AppPrefs.MIN_REPEAT_PRESS_MS
+                else -> prefs.repeatPressMs
+            }
+            if (!acceptTransport("custom $action", minGapMs)) return
             when (action) {
                 ACTION_REPLAY -> handleReplay()
                 ACTION_SKIP -> handleSkipSession()
                 ACTION_BURY -> handleBury()
-                ACTION_STOP_SESSION -> pauseSession()
                 // Used by the phone UI (only reachable by allowlisted MediaBrowser clients).
                 ACTION_FLIP -> handleFlipToAnswer()
                 ACTION_GRADE -> handleGrade(extras?.getInt(EXTRA_EASE, -1) ?: -1)
@@ -1378,7 +1397,6 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         const val DECK_PREFIX = "deck:"
         const val CHANNEL_ID = "anki_drive_audio"
         const val NOTIF_ID = 4201
-        private const val TRANSPORT_DEBOUNCE_MS = 400L
         private const val ANKI_CALL_TIMEOUT_MS = 20_000L
         private const val COUNT_TIMEOUT_MS = 3_000L
         private const val SLOW_CALL_LOG_MS = 2_000L
