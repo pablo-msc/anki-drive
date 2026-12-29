@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.database.Cursor
 import androidx.core.content.ContextCompat
 import com.ankidrive.app.AnkiDriveApp
+import com.ankidrive.app.session.AppPrefs
 import org.json.JSONArray
 
 data class DeckInfo(
@@ -179,8 +180,13 @@ class AnkiRepository(private val context: Context) {
                 val rawA = qa.second
                 val qDisp = MedicalTextCleaner.cleanForDisplay(rawQ).ifBlank { "(Empty question)" }
                 val aDisp = MedicalTextCleaner.cleanForDisplay(rawA).ifBlank { "(Empty answer)" }
-                val qSpeech = MedicalTextCleaner.cleanForSpeech(rawQ).ifBlank { "Blank question." }
-                val aSpeech = MedicalTextCleaner.cleanForSpeech(rawA).ifBlank { "Blank answer." }
+                // Read per card, so pronunciation edits in Settings apply from the next card.
+                val appPrefs = AppPrefs(context)
+                val fixes = PronunciationDictionary.parse(appPrefs.pronunciations)
+                val lexicon = BundledLexicon.get(context)
+                val mode = BundledLexicon.Mode.fromPref(appPrefs.lexiconMode)
+                val qSpeech = MedicalTextCleaner.cleanForSpeech(rawQ, fixes, lexicon, mode).ifBlank { "Blank question." }
+                val aSpeech = MedicalTextCleaner.cleanForSpeech(rawA, fixes, lexicon, mode).ifBlank { "Blank answer." }
 
                 return FetchResult.Card(
                     card = ReviewCard(

@@ -6,11 +6,16 @@
 - **Android Auto Media Integration (`MediaBrowserServiceCompat` + `MediaSessionCompat`):** Shows up in Android Auto alongside navigation/music and keeps working when your phone is locked.
 - **Direct AnkiDroid Schedule Sync (`FlashCardsContract`):** Reads due cards from AnkiDroid and submits real review grades (`Again`, `Hard`, `Good`, `Easy`, `Bury`) directly to AnkiDroid's database.
 - **Medical TTS Cleanup:** Strips `<sub>`/`<sup>` and HTML tags cleanly (e.g., `CO<sub>2</sub>` → `CO2`, `Ca<sup>2+</sup>` → `Ca2+`), expands medical symbols (`↑`, `↓`, `→`, `≥`, `≤`, `µ`, `α`, `β`, `°C`, etc.) for speech, and reads only Question & Answer for Basic notes (skipping Extra/Source fields). Decimals and thousands separators (`0.5`, `1,000`) are read as numbers, not split into sentences.
+- **Medical Notation Read Aloud (offline):** Units (`5 mg` → "5 milligrams", `mcg/kg/min` → "micrograms per kilogram per minute", `mmHg`, `cmH2O`, `%`), ions (`Na+`, `Ca2+`, `HCO3-` → "sodium", "calcium", "bicarbonate"), gas tensions (`PaO2`, `PAO2`, `EtCO2`, `SpO2`, `FiO2`), dosing abbreviations (`bd`, `tds`, `QID`, `PRN`, `nocte`) and `e.g.`/`i.e.`/`vs` are spoken in full. `IV` is read as "I V" except as a Roman numeral (`type IV`, `CN IV`).
+- **Built-in Medical Pronunciations (offline):** 229 anaesthesia/ANZCA terms (drugs, eponyms, anatomy, British spellings like *oedema*/*phaeochromocytoma*) are bundled with their pronunciations. In **Settings → Pronunciation**, tap **Check phonetic support**: if the voice says "banana", choose **Phonetic** (exact IPA sent to the voice); otherwise choose **Respelled** (approximate English respelling) or leave it **Off** (the default). Your own fixes still take priority.
+- **Custom Pronunciations:** In **Settings → Pronunciation**, add fixes one per line as `word = how to say it` (e.g. `suxamethonium = sux a meth oh nee um`). Lower-case entries match any capitalisation; entries with capitals match exactly. They override the built-in rules, apply from the next card, and can be tried out with the **Speak** test box.
+- **Capitalised Words Read as Words:** Words written in capitals for emphasis (`does NOT`, `PHASE 0`, `CONTRACTION`) are read as words, while abbreviations and receptor names (`ECG`, `NMDA`, `NSTEMI`, `GPIIbIIIa`) are still spelled out.
 - **Number Ranges Read Naturally:** A hyphen, en dash or em dash between two numbers is read as "to" (e.g., `10-20` → "10 to 20", `2–4 mg` → "2 to 4 mg").
 - **Bracketed Text at a Different Pitch:** Text inside `( )` or `[ ]` is read at an adjustable pitch so you can hear that it's an aside. Uses the same voice by default; a separate bracket voice can be chosen.
 - **Voice Choice:** Pick the normal voice (and optionally the bracket voice) from the English TTS voices installed on the phone, with a **Preview voices** button.
 - **Image & MathJax Skip:** Detects `<img` and MathJax (`\(`, `\[`, `[$]`, `$$`, `[latex]`) cards and buries them until tomorrow, so the rest of the deck keeps flowing (use **Unbury** in AnkiDroid to review them today). Can be turned off in Settings.
 - **Bluetooth Audio Keep-Alive:** Maintains a silent audio stream during active sessions to keep Android Auto media focus and prevent Bluetooth head units from clipping the first syllable of TTS.
+- **Close Button:** Ends the session in the app or on the Android Auto screen so it can't be restarted by an accidental button press (see below).
 - **Phone Backup Screen:** Mirrors the live card Question/Answer (scrollable for long cards), stats, and full controls (plus keyboard/clicker shortcuts: `Space`/`Enter`, `1`–`4`, `R`, `S`, `B`).
 - **Settings Screen (⚙ on the main screen):** TTS speed (`0.7x`–`1.5x`), the bracket-voice switch, voices, bracket pitch (`0.70`–`1.30`, drag the slider or tap the number to type an exact value), image & MathJax skip, keep screen on, and the error log.
 - **Error Log:** Errors, crashes, hangs and unexpected app shutdowns are saved with timestamps under **Settings → Error log**, with **Copy log** and **Clear log** buttons for troubleshooting.
@@ -25,7 +30,9 @@
 | **Answer** | **Next (`>>`)** | Grade **Good** & advance |
 | **Answer** | **Previous (`<<`)** | Grade **Again** & advance |
 | **Answer** | **Play/Pause** | Replay Answer |
-| **Any** | **Custom Icons** | **Replay**, **Skip** (set aside until tomorrow), **Bury**, **Pause** |
+| **Any** | **Custom Icons** | **Replay**, **Skip** (set aside until tomorrow), **Bury**, **Pause**, **Close Anki Drive** |
+
+**Closing at the end of a drive:** press **Close Anki Drive** in Android Auto (it may be under the `⋯` overflow on smaller screens) or **Close** in the phone app. This stops speech, removes the notification and releases the media controls, so a bumped steering-wheel button or Bluetooth reconnecting can't start reviewing again. It stays closed (even after a phone restart) until you pick a deck again in Android Auto or tap **Start** on the phone.
 
 ## Setup on Phone
 1. Enable **AnkiDroid → Settings → Advanced → Enable AnkiDroid API**.
@@ -38,3 +45,10 @@
 ./gradlew testDebugUnitTest assembleDebug
 ```
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. It is also downloadable [here](https://github.com/wilkiebear/anki-drive/releases/latest).
+
+### Updating the pronunciation list
+The bundled list lives in `app/src/main/assets/pronunciations.tsv` and is generated from `tools/lexicon`:
+1. Add terms to `tools/lexicon/terms.txt` (and hand-written IPA for anything Wiktionary lacks to `tools/lexicon/manual_ipa.tsv`).
+2. Run `pwsh tools/lexicon/fetch_wiktionary.ps1` (needs internet) and then `pwsh tools/lexicon/build_lexicon.ps1`.
+
+Pronunciations marked `wiktionary` come from [Wiktionary](https://en.wiktionary.org) and are licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); entries marked `manual` were written for this project.

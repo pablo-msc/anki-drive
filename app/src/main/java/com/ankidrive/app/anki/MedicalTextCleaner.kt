@@ -75,15 +75,28 @@ object MedicalTextCleaner {
         return IMG_REGEX.containsMatchIn(rawHtml) || MATHJAX_REGEX.containsMatchIn(rawHtml)
     }
 
-    fun cleanForSpeech(rawHtml: String): String {
+    fun cleanForSpeech(
+        rawHtml: String,
+        pronunciations: PronunciationDictionary = PronunciationDictionary.EMPTY,
+        lexicon: BundledLexicon = BundledLexicon.EMPTY,
+        lexiconMode: BundledLexicon.Mode = BundledLexicon.Mode.OFF
+    ): String {
         var text = stripNonContent(rawHtml)
         text = BLOCK_BREAK_REGEX.replace(text, ". ")
         text = SUB_SUP_TAG_REGEX.replace(text, "")
         text = ANY_TAG_REGEX.replace(text, " ")
         text = decodeEntities(text, forSpeech = true)
         text = replaceUnicodeSubSup(text)
+        // The user's own fixes come first so they override every built-in rule, and are held
+        // back as placeholders so later rules can't change them.
+        val held = SpeechPlaceholders()
+        text = pronunciations.apply(text, held)
+        // Then the bundled medical lexicon (words the user already fixed are placeholders now).
+        text = lexicon.apply(text, lexiconMode, held)
         // Must run before SPEECH_SYMBOLS, which turns dashes into pauses.
         text = NUMBER_RANGE_REGEX.replace(text, "$1 to ")
+        // Units, ions, gas tensions, abbreviations. Before SPEECH_SYMBOLS so "µg" is still one unit.
+        text = MedicalSpeechExpander.expand(text)
 
         for ((sym, spoken) in SPEECH_SYMBOLS) {
             if (text.contains(sym)) {
@@ -91,12 +104,17 @@ object MedicalTextCleaner {
             }
         }
 
+        // Capitalised words ("does NOT", "PHASE 0") would otherwise be spelled out letter by letter.
+        text = CapsWordSpeech.normalize(text)
+
         text = WHITESPACE_REGEX.replace(text, " ")
         // Remove space before punctuation, then ensure a space after it, but never split
         // decimals or thousands separators ("2.5 mg", "1,000") or ratios ("1:2").
         text = SPACE_BEFORE_PUNCT_REGEX.replace(text, "$1")
         text = PUNCT_NEEDS_SPACE_REGEX.replace(text, "$1 ")
         text = REPEATED_PUNCT_REGEX.replace(text, "$1 ")
+        // Held words go back last: punctuation rules must not touch the dots inside IPA.
+        text = held.restore(text)
         text = WHITESPACE_REGEX.replace(text, " ").trim()
         return text
     }

@@ -4,6 +4,7 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -21,6 +22,7 @@ import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.ServiceCompat
 import androidx.media.MediaBrowserServiceCompat
 import androidx.media.app.NotificationCompat.MediaStyle
@@ -30,6 +32,10 @@ import com.ankidrive.app.R
 import com.ankidrive.app.anki.AnkiContract
 import com.ankidrive.app.anki.AnkiRepository
 import com.ankidrive.app.anki.FetchResult
+import com.ankidrive.app.anki.BundledLexicon
+import com.ankidrive.app.anki.MedicalTextCleaner
+import com.ankidrive.app.anki.PhoneticMarkup
+import com.ankidrive.app.anki.PronunciationDictionary
 import com.ankidrive.app.session.AppPrefs
 import com.ankidrive.app.session.CardSide
 import com.ankidrive.app.session.SessionStateStore
@@ -117,10 +123,27 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             } else it
         }
 
+        // Closed by the user (possibly in an earlier process): stay closed until a deck is
+        // explicitly picked, so a stray Play from the car or a headset can't restart reviews.
+        val closed = prefs.sessionClosed
+        if (closed) {
+            SessionStateStore.update {
+                it.copy(
+                    isActive = false,
+                    isPaused = false,
+                    isClosed = true,
+                    currentCard = null,
+                    side = CardSide.QUESTION,
+                    statusMessage = CLOSED_MESSAGE
+                )
+            }
+        }
+
         mediaSession = MediaSessionCompat(this, "AnkiDriveService").apply {
             setCallback(sessionCallback)
             setSessionActivity(openAppPendingIntent())
-            isActive = true
+            if (closed) setMediaButtonReceiver(null)
+            isActive = !closed
         }
         sessionToken = mediaSession.sessionToken
         publishPlaybackState(isPlaying = false)
@@ -162,6 +185,15 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 // called promptly or the app is killed with ForegroundServiceDidNotStartInTimeException,
                 // even if the button turns out to do nothing (e.g. no deck has ever been chosen).
                 promoteForeground("Anki Drive", SessionStateStore.state.value.statusMessage)
+                if (prefs.sessionClosed) {
+                    // Closed by the user: a media button (e.g. Bluetooth reconnecting, a bumped
+                    // steering-wheel key) must not restart reviews. Leave again quietly.
+                    trace("media button ignored: session closed")
+                    stopForegroundSafely(remove = true)
+                    isStartedService = false
+                    stopSelf()
+                    return START_NOT_STICKY
+                }
                 try {
                     MediaButtonReceiver.handleIntent(mediaSession, intent)
                 } catch (t: Throwable) {
@@ -436,6 +468,12 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         }
 
         override fun onCustomAction(action: String?, extras: Bundle?) {
+            if (action == ACTION_CLOSE) {
+                // Not debounced: a deliberate Close must never be dropped.
+                trace("input 'close'")
+                closeSession()
+                return
+            }
             if (!acceptTransport("custom $action")) return
             when (action) {
                 ACTION_REPLAY -> handleReplay()
@@ -446,6 +484,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 ACTION_FLIP -> handleFlipToAnswer()
                 ACTION_GRADE -> handleGrade(extras?.getInt(EXTRA_EASE, -1) ?: -1)
                 ACTION_PREVIEW_VOICES -> previewVoices()
+                ACTION_SPEAK_TEST -> speakTest(extras?.getString(EXTRA_TEXT).orEmpty())
+                ACTION_PHONETIC_CHECK -> phoneticCheck()
             }
         }
     }
@@ -453,6 +493,11 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     private fun handlePlayOrPauseToggle() {
         if (isCardOpInFlight()) return
         val st = SessionStateStore.state.value
+        if (st.isClosed) {
+            // Only picking a deck (phone Start button or the Android Auto deck list) reopens.
+            trace("play ignored: session closed")
+            return
+        }
         if (!st.isActive || st.currentCard == null) {
             val lastId = if (st.deckId != -1L) st.deckId else prefs.lastDeckId
             if (lastId != -1L) {
@@ -499,7 +544,10 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             return
         }
 
-        if (SessionStateStore.state.value.deckId != deckId) {
+        val reopening = SessionStateStore.state.value.isClosed || prefs.sessionClosed
+        if (reopening) reopenSession()
+
+        if (reopening || SessionStateStore.state.value.deckId != deckId) {
             skippedKeys.clear()
         }
         prefs.lastDeckId = deckId
@@ -512,7 +560,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 deckId = deckId,
                 deckName = deckName,
                 dueEstimate = dueEstimate,
-                reviewedCount = if (it.deckId == deckId) it.reviewedCount else 0,
+                reviewedCount = if (it.deckId == deckId && !reopening) it.reviewedCount else 0,
                 skippedCount = skippedKeys.size,
                 lastError = null,
                 currentCard = null,
@@ -526,6 +574,75 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         promoteForeground("Starting $deckName...", "Loading card")
         cardOpJob?.cancel()
         cardOpJob = serviceScope.launch { loadNextCardInternal(deckId) }
+    }
+
+    /**
+     * Ends the drive: stops speech, the keep-alive and audio focus, removes the notification and
+     * deactivates the media session so Android stops routing media buttons here. Stays closed
+     * (across restarts too) until a deck is explicitly picked again.
+     */
+    private fun closeSession() {
+        trace("closeSession")
+        cardOpJob?.cancel()
+        cardOpJob = null
+        pendingDeckStart = false
+        tts.stop()
+        keepAlive.stop()
+        abandonAudioFocus()
+        prefs.sessionClosed = true
+
+        SessionStateStore.update {
+            it.copy(
+                isActive = false,
+                isPaused = false,
+                isClosed = true,
+                currentCard = null,
+                side = CardSide.QUESTION,
+                lastError = null,
+                statusMessage = CLOSED_MESSAGE
+            )
+        }
+        publishPlaybackState(isPlaying = false)
+        updateMetadataFromState()
+        try {
+            // Without this, Android's "media button resumption" would restart the service and
+            // press Play on the last deck when a headset or the car next sends a Play key.
+            mediaSession.setMediaButtonReceiver(null)
+            mediaSession.isActive = false
+        } catch (t: Throwable) {
+            AnkiDriveApp.saveError(this, "CloseSession", t)
+        }
+
+        stopForegroundSafely(remove = true)
+        try {
+            // A paused/finished session leaves the notification detached from the service.
+            NotificationManagerCompat.from(this).cancel(NOTIF_ID)
+        } catch (_: Throwable) {
+        }
+        isStartedService = false
+        stopSelf()
+        refreshBrowseTree()
+    }
+
+    /** Undo [closeSession] for an explicit deck start. */
+    private fun reopenSession() {
+        trace("reopenSession")
+        prefs.sessionClosed = false
+        SessionStateStore.update { it.copy(isClosed = false) }
+        try {
+            mediaSession.setMediaButtonReceiver(mediaButtonReceiverIntent())
+            mediaSession.isActive = true
+        } catch (t: Throwable) {
+            AnkiDriveApp.saveError(this, "ReopenSession", t)
+        }
+    }
+
+    /** The same receiver MediaSessionCompat registers by default. */
+    private fun mediaButtonReceiverIntent(): PendingIntent {
+        val intent = Intent(Intent.ACTION_MEDIA_BUTTON)
+            .setComponent(ComponentName(this, MediaButtonReceiver::class.java))
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
+        return PendingIntent.getBroadcast(this, 0, intent, flags)
     }
 
     private fun resumeSession() {
@@ -739,6 +856,33 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         tts.speak(VOICE_PREVIEW_TEXT, prefs.ttsSpeed)
     }
 
+    /** Settings' "Test" box: speaks typed text exactly as a card would be read. */
+    private fun speakTest(raw: String) {
+        val text = raw.take(MAX_TEST_CHARS)
+        if (text.isBlank()) return
+        applyVoicePrefs()
+        val spoken = MedicalTextCleaner.cleanForSpeech(
+            text,
+            PronunciationDictionary.parse(prefs.pronunciations),
+            BundledLexicon.get(this),
+            BundledLexicon.Mode.fromPref(prefs.lexiconMode)
+        )
+        tts.speak(spoken, prefs.ttsSpeed)
+    }
+
+    /**
+     * Settings' phonetic check: the word "apple" carries the IPA for "banana". A voice that
+     * supports phonetic input says "banana"; one that ignores it says "apple".
+     */
+    private fun phoneticCheck() {
+        applyVoicePrefs()
+        tts.speak(
+            "Phonetic check. The next word should sound like banana. " +
+                PhoneticMarkup.mark("apple", "bəˈnɑːnə") + ".",
+            prefs.ttsSpeed
+        )
+    }
+
     private suspend fun loadNextCardInternal(deckId: Long) {
         val skipMedia = prefs.skipImagesMathJax
         try {
@@ -868,6 +1012,10 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     }
 
     private fun publishPlaybackState(isPlaying: Boolean) {
+        if (SessionStateStore.state.value.isClosed) {
+            publishClosedPlaybackState()
+            return
+        }
         try {
             val stateCode = if (isPlaying) {
                 PlaybackStateCompat.STATE_PLAYING
@@ -913,9 +1061,30 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                         R.drawable.ic_stop
                     ).build()
                 )
+                .addCustomAction(
+                    PlaybackStateCompat.CustomAction.Builder(
+                        ACTION_CLOSE,
+                        "Close Anki Drive",
+                        R.drawable.ic_close
+                    ).build()
+                )
                 .build()
 
             mediaSession.setPlaybackState(playbackState)
+        } catch (t: Throwable) {
+            AnkiDriveApp.saveError(this, "PublishPlaybackState", t)
+        }
+    }
+
+    /** Closed: stopped, no transport buttons; only picking a deck (play-from-media-id) works. */
+    private fun publishClosedPlaybackState() {
+        try {
+            mediaSession.setPlaybackState(
+                PlaybackStateCompat.Builder()
+                    .setActions(PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID)
+                    .setState(PlaybackStateCompat.STATE_STOPPED, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 0f)
+                    .build()
+            )
         } catch (t: Throwable) {
             AnkiDriveApp.saveError(this, "PublishPlaybackState", t)
         }
@@ -930,23 +1099,21 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 return
             }
 
-            val title = (if (st.side == CardSide.QUESTION) {
-                card.questionDisplay
-            } else {
-                card.answerDisplay
-            }).take(300)
-            val artist = if (st.isPaused) {
-                "PAUSED • Play/Next to resume"
-            } else if (st.side == CardSide.QUESTION) {
-                "QUESTION • Next/Play: Answer | Prev: Replay"
-            } else {
-                "ANSWER • Next: Good | Prev: Again | Play: Replay"
+            val text = (if (st.side == CardSide.QUESTION) card.questionDisplay else card.answerDisplay)
+                .take(600)
+            // The card gets the title and subtitle; the control hints (fixed, learned quickly)
+            // are left off so the text has more room. The small line says which side is shown.
+            val lines = CarTextSplitter.split(text)
+            val sideLabel = when {
+                st.isPaused -> "PAUSED"
+                st.side == CardSide.QUESTION -> "QUESTION"
+                else -> "ANSWER"
             }
-            val album = "${st.deckName} • ${st.reviewedCount} done, ${st.skippedCount} skipped"
+            val album = "$sideLabel • ${st.deckName} • ${st.reviewedCount} done"
 
             val metadata = MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, title)
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, artist)
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, lines.title)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, lines.subtitle)
                 .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, album)
                 .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1L)
                 .build()
@@ -960,10 +1127,12 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     private fun publishIdleMetadata() {
         try {
             val st = SessionStateStore.state.value
+            // Status messages ("Session complete! 3 skipped...") can be long too.
+            val lines = CarTextSplitter.split(st.statusMessage.take(600))
             val metadata = MediaMetadataCompat.Builder()
-                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, st.statusMessage.take(300))
-                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, "Anki Drive")
-                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Select a deck to begin")
+                .putString(MediaMetadataCompat.METADATA_KEY_TITLE, lines.title)
+                .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, lines.subtitle.ifBlank { "Anki Drive" })
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Anki Drive • Select a deck to begin")
                 .build()
             mediaSession.setMetadata(metadata)
         } catch (t: Throwable) {
@@ -1168,12 +1337,19 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         const val ACTION_SKIP = "com.ankidrive.app.ACTION_SKIP"
         const val ACTION_BURY = "com.ankidrive.app.ACTION_BURY"
         const val ACTION_STOP_SESSION = "com.ankidrive.app.ACTION_STOP_SESSION"
+        const val ACTION_CLOSE = "com.ankidrive.app.ACTION_CLOSE"
+        private const val CLOSED_MESSAGE =
+            "Anki Drive closed. Pick a deck (here or in Android Auto) to start again."
 
         /** Phone-UI-only custom actions (not advertised in the PlaybackState). */
         const val ACTION_FLIP = "com.ankidrive.app.ACTION_FLIP"
         const val ACTION_GRADE = "com.ankidrive.app.ACTION_GRADE"
         const val EXTRA_EASE = "extra_ease"
         const val ACTION_PREVIEW_VOICES = "com.ankidrive.app.ACTION_PREVIEW_VOICES"
+        const val ACTION_SPEAK_TEST = "com.ankidrive.app.ACTION_SPEAK_TEST"
+        const val EXTRA_TEXT = "extra_text"
+        const val ACTION_PHONETIC_CHECK = "com.ankidrive.app.ACTION_PHONETIC_CHECK"
+        private const val MAX_TEST_CHARS = 1000
         private const val VOICE_PREVIEW_TEXT =
             "This is the normal voice. (And this is the bracket voice.) Back to normal."
 

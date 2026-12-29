@@ -36,6 +36,22 @@ class AppPrefs(context: Context) {
         get() = prefs.getFloat(KEY_BRACKET_PITCH, DEFAULT_BRACKET_PITCH).coerceIn(MIN_BRACKET_PITCH, MAX_BRACKET_PITCH)
         set(value) = prefs.edit().putFloat(KEY_BRACKET_PITCH, value.coerceIn(MIN_BRACKET_PITCH, MAX_BRACKET_PITCH)).apply()
 
+    /** The user's pronunciation fixes, one "word = how to say it" per line. */
+    var pronunciations: String
+        get() = prefs.getString(KEY_PRONUNCIATIONS, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_PRONUNCIATIONS, value).apply()
+
+    /** How the bundled medical lexicon is used: "off", "phonetic" or "respelled". */
+    var lexiconMode: String
+        get() = prefs.getString(KEY_LEXICON_MODE, "off") ?: "off"
+        set(value) = prefs.edit().putString(KEY_LEXICON_MODE, value).apply()
+
+    /** Set by Close; cleared by an explicit deck start. Survives process death so a later
+     *  Bluetooth/steering-wheel Play can't silently restart the last deck. */
+    var sessionClosed: Boolean
+        get() = prefs.getBoolean(KEY_SESSION_CLOSED, false)
+        set(value) = prefs.edit().putBoolean(KEY_SESSION_CLOSED, value).apply()
+
     var lastDeckId: Long
         get() = prefs.getLong(KEY_LAST_DECK_ID, -1L)
         set(value) = prefs.edit().putLong(KEY_LAST_DECK_ID, value).apply()
@@ -55,6 +71,9 @@ class AppPrefs(context: Context) {
         private const val KEY_BRACKET_VOICE = "bracket_voice"
         private const val KEY_NORMAL_VOICE = "normal_voice_name"
         private const val KEY_BRACKET_VOICE_NAME = "bracket_voice_name"
+        private const val KEY_SESSION_CLOSED = "session_closed"
+        private const val KEY_PRONUNCIATIONS = "pronunciations"
+        private const val KEY_LEXICON_MODE = "lexicon_mode"
         private const val KEY_LAST_DECK_ID = "last_deck_id"
         private const val KEY_LAST_DECK_NAME = "last_deck_name"
     }

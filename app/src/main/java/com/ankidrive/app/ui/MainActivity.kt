@@ -197,6 +197,10 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        binding.btnClose.setOnClickListener {
+            sendCustomAction(AnkiDriveService.ACTION_CLOSE)
+        }
+
         binding.spinnerDecks.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
                 if (position in decks.indices) {
@@ -284,9 +288,16 @@ class MainActivity : AppCompatActivity() {
                 state.statusMessage
             }
 
+            // Close stays available after the deck is finished (no card), until it's pressed.
+            binding.btnClose.isEnabled = !state.isClosed
+
             val card = state.currentCard
             if (card == null) {
-                binding.tvCardSideBadge.text = if (state.isActive) "LOADING" else "IDLE"
+                binding.tvCardSideBadge.text = when {
+                    state.isClosed -> "CLOSED"
+                    state.isActive -> "LOADING"
+                    else -> "IDLE"
+                }
                 binding.tvQuestionText.text = state.statusMessage
                 binding.dividerAnswer.visibility = View.GONE
                 binding.tvAnswerText.visibility = View.GONE

@@ -21,6 +21,9 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.ankidrive.app.AnkiDriveApp
 import com.ankidrive.app.R
+import com.ankidrive.app.anki.BundledLexicon
+import com.ankidrive.app.anki.PronunciationDictionary
+import androidx.core.widget.doAfterTextChanged
 import com.ankidrive.app.databinding.ActivitySettingsBinding
 import com.ankidrive.app.service.AnkiDriveService
 import com.ankidrive.app.session.AppPrefs
@@ -77,6 +80,7 @@ class SettingsActivity : AppCompatActivity() {
         )
 
         setupSpeechControls()
+        setupPronunciationControls()
         setupReviewControls()
         setupErrorLog()
     }
@@ -317,6 +321,80 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvBracketPitchLabel.alpha = if (enabled) 1f else 0.5f
         binding.tvBracketPitchValue.isEnabled = enabled
         binding.tvBracketPitchValue.alpha = if (enabled) 1f else 0.5f
+    }
+
+    // ---- Pronunciation ---------------------------------------------------------------------
+
+    private fun setupPronunciationControls() {
+        val lexicon = BundledLexicon.get(this)
+        binding.tvLexiconLabel.text = getString(R.string.lexicon_label, lexicon.size)
+        val modes = listOf(BundledLexicon.Mode.OFF, BundledLexicon.Mode.PHONETIC, BundledLexicon.Mode.RESPELLED)
+        val labels = listOf("Off", "Phonetic (exact, if your voice supports it)", "Respelled (approximate)")
+        binding.spinnerLexiconMode.adapter =
+            ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        binding.spinnerLexiconMode.setSelection(modes.indexOf(BundledLexicon.Mode.fromPref(prefs.lexiconMode)).coerceAtLeast(0), false)
+        binding.spinnerLexiconMode.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                modes.getOrNull(position)?.let { prefs.lexiconMode = it.prefValue }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        binding.btnPhoneticCheck.setOnClickListener {
+            val c = controller
+            if (c == null) {
+                Toast.makeText(this, "Connecting to Anki Drive service… try again in a moment.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            try {
+                c.transportControls.sendCustomAction(AnkiDriveService.ACTION_PHONETIC_CHECK, null)
+            } catch (t: Throwable) {
+                AnkiDriveApp.saveError(this, "PhoneticCheck", t)
+            }
+        }
+
+        binding.etPronunciations.setText(prefs.pronunciations)
+        showPronunciationWarning(prefs.pronunciations)
+        binding.etPronunciations.doAfterTextChanged { editable ->
+            val text = editable?.toString().orEmpty()
+            prefs.pronunciations = text
+            showPronunciationWarning(text)
+        }
+
+        binding.btnSpeakTest.setOnClickListener { speakTest() }
+        binding.etTestSpeech.setOnEditorActionListener { _, _, _ ->
+            speakTest()
+            true
+        }
+    }
+
+    private fun showPronunciationWarning(raw: String) {
+        val bad = PronunciationDictionary.invalidLines(raw)
+        binding.tvPronunciationWarning.visibility = if (bad.isEmpty()) View.GONE else View.VISIBLE
+        if (bad.isNotEmpty()) {
+            binding.tvPronunciationWarning.text =
+                "Ignored (needs word = how to say it): " + bad.take(3).joinToString(", ") { "\"${it.take(30)}\"" }
+        }
+    }
+
+    private fun speakTest() {
+        val text = binding.etTestSpeech.text?.toString().orEmpty()
+        if (text.isBlank()) return
+        val c = controller
+        if (c == null) {
+            Toast.makeText(this, "Connecting to Anki Drive service… try again in a moment.", Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
+            c.transportControls.sendCustomAction(
+                AnkiDriveService.ACTION_SPEAK_TEST,
+                Bundle().apply { putString(AnkiDriveService.EXTRA_TEXT, text) }
+            )
+        } catch (t: Throwable) {
+            AnkiDriveApp.saveError(this, "SpeakTest", t)
+        }
     }
 
     // ---- Review ----------------------------------------------------------------------------

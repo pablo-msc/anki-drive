@@ -25,7 +25,9 @@ data class DriveSessionState(
     val ttsSpeed: Float = 1.1f,
     val skipImagesMathJax: Boolean = true,
     val keepScreenOn: Boolean = false,
-    val lastError: String? = null
+    val lastError: String? = null,
+    /** The user pressed Close: nothing but an explicit deck start may begin a session. */
+    val isClosed: Boolean = false
 )
 
 object SessionStateStore {
