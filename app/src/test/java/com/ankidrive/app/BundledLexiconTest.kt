@@ -74,4 +74,53 @@ class BundledLexiconTest {
             assertFalse("bad IPA in: $line", ipa.any { it in "()[]/<>\"&" })
         }
     }
+
+    private val bundled = BundledLexicon.parse(File("src/main/assets/pronunciations.tsv").readText(Charsets.UTF_8))
+
+    @Test
+    fun `bundled asset covers terms from real primary exam cards`() {
+        assertTrue("got ${bundled.size}", bundled.size >= 1800)
+        for (word in listOf("azygos", "coccyx", "Bezold", "tranexamic", "suprachiasmatic", "arrhythmias", "Bötzinger", "propofol's")) {
+            assertTrue("missing $word", bundled.lookup(word) != null)
+        }
+        assertEquals(
+            "Which vay-zoh-pres-uh is preferred in the obstetric patient?",
+            MedicalTextCleaner.cleanForSpeech(
+                "Which vasopressor is preferred in the obstetric patient?",
+                PronunciationDictionary.EMPTY, bundled, BundledLexicon.Mode.RESPELLED
+            )
+        )
+    }
+
+    @Test
+    fun `a possessive is one word and the longer entry wins`() {
+        val spoken = MedicalTextCleaner.cleanForSpeech(
+            "What is amiodarone's half-life?", PronunciationDictionary.EMPTY, bundled, BundledLexicon.Mode.PHONETIC
+        )
+        assertTrue(spoken, spoken.contains(PhoneticMarkup.START + "amiodarone's" + PhoneticMarkup.SEP))
+    }
+
+    @Test
+    fun `user fixes beat the new bundled terms`() {
+        assertEquals(
+            "Anatomy of the ay zye gus vein",
+            MedicalTextCleaner.cleanForSpeech(
+                "Anatomy of the azygos vein", PronunciationDictionary.parse("azygos = ay zye gus"), bundled,
+                BundledLexicon.Mode.RESPELLED
+            )
+        )
+    }
+
+    @Test
+    fun `bundled terms are unique and have only known IPA symbols`() {
+        val known = "ˈˌ.ːabdefhijklmnopstuvwzæðŋɐɑɒɔəɚɜɝɛɡɪɹʃʊʌʒθ".toSet()
+        val lines = File("src/main/assets/pronunciations.tsv").readLines(Charsets.UTF_8)
+            .filterNot { it.startsWith("#") || it.isBlank() }.map { it.split('\t') }
+        assertEquals(lines.size, lines.map { it[0].lowercase() }.toSet().size)
+        for (l in lines) {
+            assertEquals("columns in $l", 4, l.size)
+            assertTrue("unknown IPA symbol in $l", l[1].all { it in known })
+            assertTrue("no respelling in $l", l[2].isNotBlank())
+        }
+    }
 }

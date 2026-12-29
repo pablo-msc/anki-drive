@@ -1,5 +1,8 @@
 # term<TAB>IPA — hand-written for terms Wiktionary lacks (or where its form is unusual).
 # These override wiktionary_ipa.json. Australian/British pronunciation where it differs.
+# Optional third column = source shown in the app list (default "manual"):
+#   checked = hand-written, and the sounds agree with a British entry in Wiktionary (WikiPron data)
+#   derived = plural or possessive made from another entry (the app matches whole words only)
 thiopentone	/ˌθaɪ.əʊˈpɛn.təʊn/
 remimazolam	/ˌrɛm.ɪˈmæz.ə.læm/
 dexmedetomidine	/ˌdɛks.mɛd.əˈtɒm.ɪ.diːn/
@@ -75,3 +78,1709 @@ sinoatrial	/ˌsaɪ.nəʊˈeɪ.tri.əl/
 atrioventricular	/ˌeɪ.tri.əʊ.vɛnˈtrɪk.jʊ.lə/
 pharmacodynamics	/ˌfɑː.mə.kəʊ.daɪˈnæm.ɪks/
 arrhythmia	/əˈrɪð.mi.ə/
+
+# Primary exam deck, December 2026: sounds agree with Wiktionary
+acebutolol	/ˌæs.ɪˈbjuː.tə.lɒl/	checked
+acetylcysteine	/ˌæs.ɪ.taɪlˈsɪs.tiː.iːn/	checked
+achiral	/eɪˈkaɪ.rəl/	checked
+aciclovir	/eɪˈsaɪ.kləʊ.vɪə/	checked
+acinus	/ˈæs.ɪ.nəs/	checked
+acrolein	/əˈkrəʊ.li.ɪn/	checked
+adductor	/əˈdʌk.tə/	checked
+adenine	/ˈæd.ə.niːn/	checked
+adiabatic	/ˌeɪ.daɪ.əˈbæt.ɪk/	checked
+afferent	/ˈæf.ə.rənt/	checked
+akathisia	/ˌæk.əˈθɪz.i.ə/	checked
+alanine	/ˈæl.ə.niːn/	checked
+aldosterone	/ælˈdɒs.tə.rəʊn/	checked
+alteplase	/ˈæl.tɪ.pleɪz/	checked
+amide	/ˈæm.aɪd/	checked
+amiloride	/əˈmɪl.ə.raɪd/	checked
+amine	/ˈæm.iːn/	checked
+amoxicillin	/əˌmɒk.sɪˈsɪl.ɪn/	checked
+ampicillin	/ˌæm.pɪˈsɪl.ɪn/	checked
+amygdala	/əˈmɪɡ.də.lə/	checked
+amylase	/ˈæm.ɪ.leɪz/	checked
+anaesthetist	/əˈniːs.θə.tɪst/	checked
+anaphylactic	/ˌæn.ə.fɪˈlæk.tɪk/	checked
+anastomosis	/əˌnæs.təˈməʊ.sɪs/	checked
+anergy	/ˈæn.ə.dʒi/	checked
+aneroid	/ˈæn.ə.rɔɪd/	checked
+anesthesia	/ˌæn.əsˈθiː.zi.ə/	checked
+aniline	/ˈæn.ɪ.liːn/	checked
+anisotropy	/ˌæn.aɪˈsɒt.rə.pi/	checked
+antiemetic	/ˌæn.ti.ɪˈmɛt.ɪk/	checked
+aphasia	/əˈfeɪ.zi.ə/	checked
+apomorphine	/ˌæp.əˈmɔː.fiːn/	checked
+aqueduct	/ˈæk.wɪ.dʌkt/	checked
+aqueous	/ˈeɪ.kwi.əs/	checked
+arachidonic	/əˌræk.ɪˈdɒn.ɪk/	checked
+arachnoid	/əˈræk.nɔɪd/	checked
+arginine	/ˈɑː.dʒɪ.niːn/	checked
+ascites	/əˈsaɪ.tiːz/	checked
+ascorbate	/əˈskɔː.beɪt/	checked
+asparagine	/əˈspær.ə.dʒiːn/	checked
+aspartate	/əˈspɑː.teɪt/	checked
+ataxia	/əˈtæk.si.ə/	checked
+atenolol	/əˈtɛn.ə.lɒl/	checked
+atony	/ˈæt.ə.ni/	checked
+aureus	/ˈɔː.ri.əs/	checked
+Avogadro	/ˌæv.əˈɡɑː.drəʊ/	checked
+axilla	/ækˈsɪl.ə/	checked
+axillary	/ækˈsɪl.ə.ri/	checked
+basilic	/bəˈsɪl.ɪk/	checked
+basophil	/ˈbeɪ.sə.fɪl/	checked
+belladonna	/ˌbɛl.əˈdɒn.ə/	checked
+Bier	/bɪə/	checked
+bilirubin	/ˌbɪl.ɪˈruː.bɪn/	checked
+bosentan	/bəʊˈsɛn.tæn/	checked
+bougie	/ˈbuː.ʒi/	checked
+Bourdon	/ˈbʊə.dən/	checked
+brachial	/ˈbreɪ.ki.əl/	checked
+bradykinin	/ˌbræd.ɪˈkaɪ.nɪn/	checked
+branchial	/ˈbræŋ.ki.əl/	checked
+bromocriptine	/ˌbrəʊ.məʊˈkrɪp.tiːn/	checked
+bronchi	/ˈbrɒŋ.kaɪ/	checked
+bronchiole	/ˈbrɒŋ.ki.əʊl/	checked
+bronchus	/ˈbrɒŋ.kəs/	checked
+buccal	/ˈbʌk.əl/	checked
+calcitonin	/ˌkæl.sɪˈtəʊ.nɪn/	checked
+calyx	/ˈkeɪ.lɪks/	checked
+candela	/kænˈdiː.lə/	checked
+cannulae	/ˈkæn.jʊ.liː/	checked
+carotid	/kəˈrɒt.ɪd/	checked
+catechol	/ˈkæt.ə.kɒl/	checked
+catecholamine	/ˌkæt.əˈkɒl.ə.miːn/	checked
+caudad	/ˈkɔː.dæd/	checked
+caudal	/ˈkɔː.dəl/	checked
+caudate	/ˈkɔː.deɪt/	checked
+cava	/ˈkeɪ.və/	checked
+cavernous	/ˈkæv.ə.nəs/	checked
+cefepime	/ˈsɛf.ə.piːm/	checked
+cephalad	/ˈsɛf.ə.læd/	checked
+cerebellar	/ˌsɛr.əˈbɛl.ə/	checked
+chelate	/ˈkiː.leɪt/	checked
+chelation	/kiːˈleɪ.ʃən/	checked
+chimeric	/kaɪˈmɛr.ɪk/	checked
+chiral	/ˈkaɪ.rəl/	checked
+chirality	/kaɪˈræl.ɪ.ti/	checked
+chloramphenicol	/ˌklɔː.ræmˈfɛn.ɪ.kɒl/	checked
+choroid	/ˈkɔː.rɔɪd/	checked
+chyme	/kaɪm/	checked
+chymotrypsin	/ˌkaɪ.məʊˈtrɪp.sɪn/	checked
+cilia	/ˈsɪl.i.ə/	checked
+ciliary	/ˈsɪl.i.ə.ri/	checked
+cimetidine	/saɪˈmɛt.ɪ.diːn/	checked
+cisplatin	/sɪsˈplæt.ɪn/	checked
+clarithromycin	/kləˌrɪθ.rəʊˈmaɪ.sɪn/	checked
+clitoris	/ˈklɪt.ə.rɪs/	checked
+clozapine	/ˈkləʊ.zə.piːn/	checked
+coccygeal	/kɒkˈsɪdʒ.i.əl/	checked
+coccyx	/ˈkɒk.sɪks/	checked
+colloid	/ˈkɒl.ɔɪd/	checked
+commissure	/ˈkɒm.ɪ.sjʊə/	checked
+creatine	/ˈkriː.ə.tiːn/	checked
+cricoarytenoid	/ˌkraɪ.kəʊˌær.ɪˈtiː.nɔɪd/	checked
+cristae	/ˈkrɪs.tiː/	checked
+crural	/ˈkrʊə.rəl/	checked
+cuneiform	/ˈkjuː.nɪ.fɔːm/	checked
+curare	/kjʊˈrɑː.ri/	checked
+cutaneous	/kjuːˈteɪ.ni.əs/	checked
+cyclophosphamide	/ˌsaɪ.kləʊˈfɒs.fə.maɪd/	checked
+cysteine	/ˈsɪs.tiː.iːn/	checked
+cytochrome	/ˈsaɪ.tə.krəʊm/	checked
+cytokine	/ˈsaɪ.təʊ.kaɪn/	checked
+deaminase	/diːˈæm.ɪ.neɪz/	checked
+deamination	/diːˌæm.ɪˈneɪ.ʃən/	checked
+decarboxylase	/ˌdiː.kɑːˈbɒk.sɪ.leɪz/	checked
+dehiscence	/dɪˈhɪs.əns/	checked
+dehydrogenase	/ˌdiː.haɪˈdrɒdʒ.ə.neɪz/	checked
+demyelinating	/diːˈmaɪ.ə.lɪ.neɪ.tɪŋ/	checked
+deuterium	/djuːˈtɪə.ri.əm/	checked
+dialysate	/daɪˈæl.ɪ.seɪt/	checked
+diaphoresis	/ˌdaɪ.ə.fəˈriː.sɪs/	checked
+diastole	/daɪˈæs.tə.li/	checked
+diastolic	/ˌdaɪ.əˈstɒl.ɪk/	checked
+dicrotic	/daɪˈkrɒt.ɪk/	checked
+diphenhydramine	/ˌdaɪ.fɛnˈhaɪ.drə.miːn/	checked
+diplopia	/dɪˈpləʊ.pi.ə/	checked
+disulfiram	/daɪˈsʌl.fɪ.ræm/	checked
+diuresis	/ˌdaɪ.jʊˈriː.sɪs/	checked
+doxepin	/ˈdɒk.sə.pɪn/	checked
+duodenal	/ˌdjuː.əʊˈdiː.nəl/	checked
+dura	/ˈdjʊə.rə/	checked
+dural	/ˈdjʊə.rəl/	checked
+dysgeusia	/dɪsˈɡjuː.zi.ə/	checked
+dysphonia	/dɪsˈfəʊ.ni.ə/	checked
+dysphoria	/dɪsˈfɔː.ri.ə/	checked
+dystonia	/dɪsˈtəʊ.ni.ə/	checked
+echinacea	/ˌɛk.ɪˈneɪ.ʃə/	checked
+eclampsia	/ɪˈklæmp.si.ə/	checked
+effector	/ɪˈfɛk.tə/	checked
+efferent	/ˈɛf.ə.rənt/	checked
+emesis	/ˈɛm.ə.sɪs/	checked
+emetic	/ɪˈmɛt.ɪk/	checked
+emphysema	/ˌɛm.fɪˈsiː.mə/	checked
+encephalopathy	/ɛnˌsɛf.əˈlɒp.ə.θi/	checked
+endocytosis	/ˌɛn.dəʊ.saɪˈtəʊ.sɪs/	checked
+eosinophil	/ˌiː.əˈsɪn.ə.fɪl/	checked
+epistaxis	/ˌɛp.ɪˈstæk.sɪs/	checked
+equilibria	/ˌiː.kwɪˈlɪb.ri.ə/	checked
+erythromycin	/ɪˌrɪθ.rəʊˈmaɪ.sɪn/	checked
+escherichia	/ˌɛʃ.əˈrɪk.i.ə/	checked
+esterase	/ˈɛs.tə.reɪz/	checked
+ethosuximide	/ˌɛθ.əʊˈsʌk.sɪ.maɪd/	checked
+ethyl	/ˈiː.θaɪl/	checked
+ethylene	/ˈɛθ.ɪ.liːn/	checked
+Eustachian	/juːˈsteɪ.ʃən/	checked
+excipient	/ɪkˈsɪp.i.ənt/	checked
+falciform	/ˈfæl.sɪ.fɔːm/	checked
+fascia	/ˈfæʃ.ə/	checked
+fascicle	/ˈfæs.ɪ.kəl/	checked
+febrile	/ˈfiː.braɪl/	checked
+fluconazole	/fluːˈkɒn.ə.zəʊl/	checked
+fluorouracil	/ˌflʊə.rəʊˈjʊə.rə.sɪl/	checked
+fluoxetine	/fluːˈɒk.sə.tiːn/	checked
+foramina	/fəˈræm.ɪ.nə/	checked
+fossa	/ˈfɒs.ə/	checked
+Fourier	/ˈfʊr.i.eɪ/	checked
+fungi	/ˈfʌŋ.ɡaɪ/	checked
+fusidic	/fjuːˈsɪd.ɪk/	checked
+gadolinium	/ˌɡæd.əˈlɪn.i.əm/	checked
+ginkgo	/ˈɡɪŋ.kəʊ/	checked
+glaucoma	/ɡlɔːˈkəʊ.mə/	checked
+glial	/ˈɡliː.əl/	checked
+glottis	/ˈɡlɒt.ɪs/	checked
+glutamate	/ˈɡluː.tə.meɪt/	checked
+glutamine	/ˈɡluː.tə.miːn/	checked
+glutathione	/ˌɡluː.təˈθaɪ.əʊn/	checked
+glycerol	/ˈɡlɪs.ə.rɒl/	checked
+glycine	/ˈɡlaɪ.siːn/	checked
+glycolysis	/ɡlaɪˈkɒl.ə.sɪs/	checked
+glycoside	/ˈɡlaɪ.kə.saɪd/	checked
+glymphatic	/ɡlɪmˈfæt.ɪk/	checked
+goitre	/ˈɡɔɪ.tə/	checked
+haem	/hiːm/	checked
+Henle	/ˈhɛn.li/	checked
+hippocampus	/ˌhɪp.əˈkæm.pəs/	checked
+histidine	/ˈhɪs.tɪ.diːn/	checked
+homeostasis	/ˌhəʊ.mi.əʊˈsteɪ.sɪs/	checked
+hydrolase	/ˈhaɪ.drə.leɪz/	checked
+hydrolysis	/haɪˈdrɒl.ə.sɪs/	checked
+hygrometer	/haɪˈɡrɒm.ɪ.tə/	checked
+hyoid	/ˈhaɪ.ɔɪd/	checked
+hyoscyamine	/ˌhaɪ.əˈsaɪ.ə.miːn/	checked
+hyperalgesia	/ˌhaɪ.pər.ælˈdʒiː.zi.ə/	checked
+hypoglossal	/ˌhaɪ.pəʊˈɡlɒs.əl/	checked
+hypotonic	/ˌhaɪ.pəʊˈtɒn.ɪk/	checked
+ileus	/ˈɪl.i.əs/	checked
+iliacus	/ɪˈlaɪ.ə.kəs/	checked
+indometacin	/ˌɪn.dəʊˈmɛt.ə.sɪn/	checked
+indomethacin	/ˌɪn.dəʊˈmɛθ.ə.sɪn/	checked
+inguinal	/ˈɪŋ.ɡwɪ.nəl/	checked
+innominate	/ɪˈnɒm.ɪ.nət/	checked
+interstitial	/ˌɪn.təˈstɪʃ.əl/	checked
+ipsilateral	/ˌɪp.sɪˈlæt.ə.rəl/	checked
+ischial	/ˈɪs.ki.əl/	checked
+isoniazid	/ˌaɪ.səʊˈnaɪ.ə.zɪd/	checked
+jejunum	/dʒɪˈdʒuː.nəm/	checked
+kaolin	/ˈkeɪ.ə.lɪn/	checked
+keto	/ˈkiː.təʊ/	checked
+ketone	/ˈkiː.təʊn/	checked
+kinase	/ˈkaɪ.neɪz/	checked
+labia	/ˈleɪ.bi.ə/	checked
+labile	/ˈleɪ.baɪl/	checked
+lactam	/ˈlæk.tæm/	checked
+lamina	/ˈlæm.ɪ.nə/	checked
+laparoscopy	/ˌlæp.əˈrɒs.kə.pi/	checked
+larynx	/ˈlær.ɪŋks/	checked
+Leiden	/ˈlaɪ.dən/	checked
+leucine	/ˈluː.siːn/	checked
+levator	/lɪˈveɪ.tə/	checked
+levodopa	/ˌliː.vəʊˈdəʊ.pə/	checked
+linezolid	/lɪˈnɛz.ə.lɪd/	checked
+lipase	/ˈlaɪ.peɪz/	checked
+loratadine	/ləˈræt.ə.diːn/	checked
+lysine	/ˈlaɪ.siːn/	checked
+lysozyme	/ˈlaɪ.sə.zaɪm/	checked
+meatus	/miˈeɪ.təs/	checked
+medulla	/mɪˈdʌl.ə/	checked
+medullary	/mɪˈdʌl.ə.ri/	checked
+mesna	/ˈmɛz.nə/	checked
+metabolite	/mɪˈtæb.ə.laɪt/	checked
+metformin	/mɛtˈfɔː.mɪn/	checked
+methicillin	/ˌmɛθ.ɪˈsɪl.ɪn/	checked
+methionine	/mɪˈθaɪ.ə.niːn/	checked
+methohexital	/ˌmɛθ.əʊˈhɛk.sɪ.təl/	checked
+methyl	/ˈmiː.θaɪl/	checked
+methyldopa	/ˌmiː.θaɪlˈdəʊ.pə/	checked
+methylene	/ˈmɛθ.ɪ.liːn/	checked
+micelle	/maɪˈsɛl/	checked
+mitochondria	/ˌmaɪ.təˈkɒn.dri.ə/	checked
+mitochondrial	/ˌmaɪ.təˈkɒn.dri.əl/	checked
+mitochondrion	/ˌmaɪ.təˈkɒn.dri.ən/	checked
+mitral	/ˈmaɪ.trəl/	checked
+myoclonus	/maɪˈɒk.lə.nəs/	checked
+myogenic	/ˌmaɪ.əˈdʒɛn.ɪk/	checked
+myometrium	/ˌmaɪ.əʊˈmiː.tri.əm/	checked
+nadir	/ˈneɪ.dɪə/	checked
+nalbuphine	/ˈnæl.bjuː.fiːn/	checked
+naproxen	/nəˈprɒk.sən/	checked
+natriuresis	/ˌneɪ.tri.jʊˈriː.sɪs/	checked
+neonate	/ˈniː.əʊ.neɪt/	checked
+nephron	/ˈnɛf.rɒn/	checked
+neprilysin	/ˌnɛp.rɪˈlaɪ.sɪn/	checked
+Nernst	/nɜːnst/	checked
+niacin	/ˈnaɪ.ə.sɪn/	checked
+nifedipine	/naɪˈfɛd.ɪ.piːn/	checked
+nizatidine	/naɪˈzæt.ɪ.diːn/	checked
+nociceptive	/ˌnəʊ.sɪˈsɛp.tɪv/	checked
+nystagmus	/nɪˈstæɡ.məs/	checked
+obtund	/ɒbˈtʌnd/	checked
+occiput	/ˈɒk.sɪ.pʌt/	checked
+oculomotor	/ˌɒk.jʊ.ləʊˈməʊ.tə/	checked
+oestradiol	/ˌiː.strəˈdaɪ.ɒl/	checked
+omeprazole	/əʊˈmɛp.rə.zəʊl/	checked
+opsonin	/ˈɒp.sə.nɪn/	checked
+osmolarity	/ˌɒz.məʊˈlær.ɪ.ti/	checked
+ossicle	/ˈɒs.ɪ.kəl/	checked
+oxazepam	/ɒkˈsæz.ə.pæm/	checked
+palatoglossus	/ˌpæl.ə.təʊˈɡlɒs.əs/	checked
+paracrine	/ˈpær.ə.kraɪn/	checked
+parenchyma	/pəˈrɛŋ.kɪ.mə/	checked
+parietal	/pəˈraɪ.ə.təl/	checked
+paroxetine	/pəˈrɒk.sə.tiːn/	checked
+patency	/ˈpeɪ.tən.si/	checked
+pentazocine	/pɛnˈtæz.ə.siːn/	checked
+penumbra	/pəˈnʌm.brə/	checked
+pepsin	/ˈpɛp.sɪn/	checked
+percutaneous	/ˌpɜː.kjuːˈteɪ.ni.əs/	checked
+perineal	/ˌpɛr.ɪˈniː.əl/	checked
+perineum	/ˌpɛr.ɪˈniː.əm/	checked
+peristalsis	/ˌpɛr.ɪˈstæl.sɪs/	checked
+peritoneal	/ˌpɛr.ɪ.təˈniː.əl/	checked
+peritoneum	/ˌpɛr.ɪ.təˈniː.əm/	checked
+pertussis	/pəˈtʌs.ɪs/	checked
+pharmacokinetic	/ˌfɑː.mə.kəʊ.kɪˈnɛt.ɪk/	checked
+pharynx	/ˈfær.ɪŋks/	checked
+phencyclidine	/fɛnˈsaɪ.klɪ.diːn/	checked
+phenol	/ˈfiː.nɒl/	checked
+phentolamine	/fɛnˈtɒl.ə.miːn/	checked
+phlebitis	/flɪˈbaɪ.tɪs/	checked
+pindolol	/ˈpɪn.də.lɒl/	checked
+piperazine	/pɪˈpɛr.ə.ziːn/	checked
+piriform	/ˈpɪr.ɪ.fɔːm/	checked
+Planck	/plæŋk/	checked
+pleural	/ˈplʊə.rəl/	checked
+popliteal	/ˌpɒp.lɪˈtiː.əl/	checked
+porphyria	/pɔːˈfɪr.i.ə/	checked
+porphyrin	/ˈpɔː.fɪ.rɪn/	checked
+pralidoxime	/ˌpræl.ɪˈdɒk.siːm/	checked
+pramipexole	/ˌpræm.ɪˈpɛk.səʊl/	checked
+prednisolone	/prɛdˈnɪs.ə.ləʊn/	checked
+prednisone	/ˈprɛd.nɪ.səʊn/	checked
+primidone	/ˈprɪm.ɪ.dəʊn/	checked
+procainamide	/prəʊˈkeɪ.nə.maɪd/	checked
+procaine	/ˈprəʊ.keɪn/	checked
+proline	/ˈprəʊ.liːn/	checked
+promethazine	/prəʊˈmɛθ.ə.ziːn/	checked
+propafenone	/prəʊˈpæf.ə.nəʊn/	checked
+propranolol	/prəʊˈpræn.ə.lɒl/	checked
+propylthiouracil	/ˌprəʊ.paɪlˌθaɪ.əʊˈjʊə.rə.sɪl/	checked
+prostaglandin	/ˌprɒs.təˈɡlæn.dɪn/	checked
+protease	/ˈprəʊ.ti.eɪz/	checked
+psoas	/ˈsəʊ.əs/	checked
+pterygoid	/ˈtɛr.ɪ.ɡɔɪd/	checked
+pterygopalatine	/ˌtɛr.ɪ.ɡəʊˈpæl.ə.taɪn/	checked
+ptosis	/ˈtəʊ.sɪs/	checked
+pudendal	/pjuːˈdɛn.dəl/	checked
+purine	/ˈpjʊə.riːn/	checked
+pyruvate	/paɪˈruː.veɪt/	checked
+quadratus	/kwɒˈdreɪ.təs/	checked
+quinidine	/ˈkwɪn.ɪ.diːn/	checked
+racemate	/ˈræs.ə.meɪt/	checked
+ramus	/ˈreɪ.məs/	checked
+raphe	/ˈreɪ.fi/	checked
+redox	/ˈriː.dɒks/	checked
+reductase	/rɪˈdʌk.teɪz/	checked
+renin	/ˈriː.nɪn/	checked
+reserpine	/rɪˈsɜː.piːn/	checked
+rhinitis	/raɪˈnaɪ.tɪs/	checked
+rifampicin	/rɪˈfæm.pɪ.sɪn/	checked
+rima	/ˈraɪ.mə/	checked
+ritodrine	/ˈrɪt.ə.driːn/	checked
+roxithromycin	/rɒkˌsɪθ.rəʊˈmaɪ.sɪn/	checked
+ryanodine	/raɪˈæn.ə.diːn/	checked
+saccule	/ˈsæk.juːl/	checked
+saphenous	/səˈfiː.nəs/	checked
+sarcomere	/ˈsɑː.kə.mɪə/	checked
+sartorius	/sɑːˈtɔː.ri.əs/	checked
+scalene	/ˈskeɪ.liːn/	checked
+sciatic	/saɪˈæt.ɪk/	checked
+secretagogue	/sɪˈkriː.tə.ɡɒɡ/	checked
+sequelae	/sɪˈkwiː.liː/	checked
+sildenafil	/sɪlˈdɛn.ə.fɪl/	checked
+soleus	/ˈsəʊ.li.əs/	checked
+somatostatin	/ˌsəʊ.mə.təˈstæt.ɪn/	checked
+splanchnic	/ˈsplæŋk.nɪk/	checked
+staphylococcus	/ˌstæf.ɪ.ləˈkɒk.əs/	checked
+stasis	/ˈsteɪ.sɪs/	checked
+stellate	/ˈstɛl.eɪt/	checked
+sternocleidomastoid	/ˌstɜː.nəʊˌklaɪ.dəʊˈmæs.tɔɪd/	checked
+stoichiometry	/ˌstɔɪ.kiˈɒm.ə.tri/	checked
+streptokinase	/ˌstrɛp.təʊˈkaɪ.neɪz/	checked
+subarachnoid	/ˌsʌb.əˈræk.nɔɪd/	checked
+sucralfate	/ˈsuː.krəl.feɪt/	checked
+supraclavicular	/ˌsuː.prə.kləˈvɪk.jʊ.lə/	checked
+symphysis	/ˈsɪm.fɪ.sɪs/	checked
+syndecan	/ˈsɪn.dɪ.kæn/	checked
+systole	/ˈsɪs.tə.li/	checked
+tachyphylaxis	/ˌtæk.ɪ.fɪˈlæk.sɪs/	checked
+tamponade	/ˌtæm.pəˈneɪd/	checked
+taurine	/ˈtɔː.riːn/	checked
+temazepam	/təˈmæz.ə.pæm/	checked
+teres	/ˈtɛr.iːz/	checked
+terfenadine	/tɜːˈfɛn.ə.diːn/	checked
+tetany	/ˈtɛt.ə.ni/	checked
+tetracycline	/ˌtɛ.trəˈsaɪ.kliːn/	checked
+thalamus	/ˈθæl.ə.məs/	checked
+theca	/ˈθiː.kə/	checked
+thiazide	/ˈθaɪ.ə.zaɪd/	checked
+thiol	/ˈθaɪ.ɒl/	checked
+thiosulphate	/ˌθaɪ.əʊˈsʌl.feɪt/	checked
+thymol	/ˈθaɪ.mɒl/	checked
+thyroxine	/θaɪˈrɒk.siːn/	checked
+timolol	/ˈtɪm.ə.lɒl/	checked
+titrate	/ˈtaɪ.treɪt/	checked
+tourniquet	/ˈtɔː.nɪ.keɪ/	checked
+trachea	/trəˈkiː.ə/	checked
+transaminase	/trænzˈæm.ɪ.neɪz/	checked
+triglyceride	/traɪˈɡlɪs.ə.raɪd/	checked
+trimethoprim	/traɪˈmɛθ.ə.prɪm/	checked
+trocar	/ˈtrəʊ.kɑː/	checked
+trochlear	/ˈtrɒk.li.ə/	checked
+tryptophan	/ˈtrɪp.tə.fæn/	checked
+tubercle	/ˈtjuː.bə.kəl/	checked
+tuberosity	/ˌtjuː.bəˈrɒs.ɪ.ti/	checked
+tubule	/ˈtjuː.bjuːl/	checked
+tyramine	/ˈtaɪ.rə.miːn/	checked
+umbilicus	/ʌmˈbɪl.ɪ.kəs/	checked
+urticaria	/ˌɜː.tɪˈkɛə.ri.ə/	checked
+utricle	/ˈjuː.trɪ.kəl/	checked
+vagal	/ˈveɪ.ɡəl/	checked
+vasoconstriction	/ˌveɪ.zəʊ.kənˈstrɪk.ʃən/	checked
+venous	/ˈviː.nəs/	checked
+vincristine	/vɪnˈkrɪs.tiːn/	checked
+viscera	/ˈvɪs.ə.rə/	checked
+visceral	/ˈvɪs.ə.rəl/	checked
+xanthine	/ˈzæn.θiːn/	checked
+xiphoid	/ˈzɪf.ɔɪd/	checked
+
+# Primary exam deck, December 2026: hand-written
+abciximab	/æbˈsɪk.sɪ.mæb/
+acarbose	/ˈæk.ɑː.bəʊs/
+acetoacetate	/əˌsiː.təʊˈæs.ɪ.teɪt/
+acetylcholine	/ˌæs.ɪ.taɪlˈkəʊ.liːn/
+acetylcholinesterase	/ˌæs.ɪ.taɪlˌkəʊ.lɪnˈɛs.tə.reɪz/
+acinar	/ˈæs.ɪ.nə/
+actomyosin	/ˌæk.təʊˈmaɪ.ə.sɪn/
+Adamkiewicz	/əˌdæmˈkeɪ.vɪtʃ/
+adenylate	/əˈdɛn.ɪ.leɪt/
+adenylyl	/ˈæd.ə.nɪ.lɪl/
+adrenergic	/ˌæd.rəˈnɜː.dʒɪk/
+adrenoceptor	/əˌdriː.nəʊˈsɛp.tə/
+aeruginosa	/ɪəˌruː.dʒɪˈnəʊ.sə/
+algogenic	/ˌæl.ɡəʊˈdʒɛn.ɪk/
+allele	/əˈliːl/
+allodynia	/ˌæl.əʊˈdɪn.i.ə/
+allosteric	/ˌæl.əʊˈstɛr.ɪk/
+alprostadil	/ælˈprɒs.tə.dɪl/
+althesin	/ˈæl.θə.sɪn/
+alvimopan	/ælˈvɪm.əʊ.pæn/
+amantadine	/əˈmæn.tə.diːn/
+ambiguus	/æmˈbɪɡ.ju.əs/
+aminocaproic	/əˌmiː.nəʊ.kəˈprəʊ.ɪk/
+aminoglycoside	/əˌmiː.nəʊˈɡlaɪ.kə.saɪd/
+aminosteroid	/əˌmiː.nəʊˈstɪə.rɔɪd/
+amlodipine	/æmˈlɒd.ɪ.piːn/
+amobarbitone	/ˌæm.əʊˈbɑː.bɪ.təʊn/
+amoeboid	/əˈmiː.bɔɪd/
+amoxycillin	/əˌmɒk.sɪˈsɪl.ɪn/
+amphotericin	/ˌæm.fəˈtɛr.ɪ.sɪn/
+anaemic	/əˈniː.mɪk/
+anaesthesia	/ˌæn.əsˈθiː.zi.ə/
+anaesthetise	/əˈniːs.θə.taɪz/
+anaesthetised	/əˈniːs.θə.taɪzd/
+anamnestic	/ˌæn.æmˈnɛs.tɪk/
+anaphylactoid	/ˌæn.ə.fɪˈlæk.tɔɪd/
+anastomoses	/əˌnæs.təˈməʊ.siːz/
+andexanet	/ænˈdɛk.sə.nɛt/
+angina	/ænˈdʒaɪ.nə/
+angioedema	/ˌæn.dʒi.əʊ.ɪˈdiː.mə/
+angiotensin	/ˌæn.dʒi.əʊˈtɛn.sɪn/
+angiotensinogen	/ˌæn.dʒi.əʊ.tɛnˈsɪn.ə.dʒən/
+anhidrosis	/ˌæn.hɪˈdrəʊ.sɪs/
+anhydrase	/ænˈhaɪ.dreɪz/
+anhydrous	/ænˈhaɪ.drəs/
+anionic	/ˌæn.aɪˈɒn.ɪk/
+Anrep	/ˈæn.rɛp/
+antiarrhythmic	/ˌæn.ti.əˈrɪð.mɪk/
+anticholinergic	/ˌæn.ti.kəʊ.lɪˈnɜː.dʒɪk/
+anticholinesterase	/ˌæn.tiˌkəʊ.lɪnˈɛs.tə.reɪz/
+antidromic	/ˌæn.tiˈdrɒm.ɪk/
+antifibrinolytic	/ˌæn.tiˌfaɪ.brɪ.nəʊˈlɪt.ɪk/
+antimuscarinic	/ˌæn.tiˌmʌs.kəˈrɪn.ɪk/
+antinociception	/ˌæn.tiˌnəʊ.sɪˈsɛp.ʃən/
+antipruritic	/ˌæn.ti.prʊəˈrɪt.ɪk/
+antipyrine	/ˌæn.tiˈpaɪ.riːn/
+antisialagogue	/ˌæn.ti.saɪˈæl.ə.ɡɒɡ/
+antitrypsin	/ˌæn.tiˈtrɪp.sɪn/
+anuria	/əˈnjʊə.ri.ə/
+anxiolysis	/ˌæŋ.ziˈɒl.ə.sɪs/
+anxiolytic	/ˌæŋ.zi.əˈlɪt.ɪk/
+aortocaval	/eɪˌɔː.təʊˈkeɪ.vəl/
+Apfel	/ˈæp.fəl/
+apheresis	/ˌæf.əˈriː.sɪs/
+apneustic	/æpˈnjuː.stɪk/
+apnoeic	/æpˈniː.ɪk/
+apoferritin	/ˌæp.əʊˈfɛr.ɪ.tɪn/
+aponeurosis	/ˌæp.əʊ.njʊəˈrəʊ.sɪs/
+apoptosis	/ˌæp.əpˈtəʊ.sɪs/
+aprotinin	/əˈprəʊ.tɪ.nɪn/
+aquaporin	/ˌæk.wəˈpɔː.rɪn/
+aquaresis	/ˌæk.wəˈriː.sɪs/
+arcuate	/ˈɑː.kju.ət/
+argatroban	/ɑːˈɡæt.rə.bæn/
+Arrhenius	/əˈriː.ni.əs/
+arrhythmogenic	/əˌrɪð.məˈdʒɛn.ɪk/
+arteriolar	/ɑːˌtɪə.riˈəʊ.lə/
+arteriole	/ɑːˈtɪə.ri.əʊl/
+arteriosus	/ɑːˌtɪə.riˈəʊ.səs/
+arteriovenous	/ɑːˌtɪə.ri.əʊˈviː.nəs/
+aryepiglottic	/ˌær.i.ɛp.ɪˈɡlɒt.ɪk/
+astemizole	/əˈstɛm.ɪ.zəʊl/
+asterixis	/ˌæs.təˈrɪk.sɪs/
+astrocyte	/ˈæs.trəʊ.saɪt/
+asystole	/əˈsɪs.tə.li/
+atelectatic	/ˌæt.ɪ.lɛkˈtæt.ɪk/
+atelectotrauma	/ˌæt.ɪˌlɛk.təʊˈtrɔː.mə/
+atezolizumab	/ˌæt.ɪ.zəʊˈlɪz.juː.mæb/
+atomoxetine	/ˌæt.əˈmɒk.sə.tiːn/
+atonia	/əˈtəʊ.ni.ə/
+atosiban	/əˈtəʊ.sɪ.bæn/
+atria	/ˈeɪ.tri.ə/
+Auerbach	/ˈaʊ.ə.bɑːk/
+autoclave	/ˈɔː.təʊ.kleɪv/
+autocrine	/ˈɔː.təʊ.kraɪn/
+autologous	/ɔːˈtɒl.ə.ɡəs/
+automaticity	/ˌɔː.tə.məˈtɪs.ɪ.ti/
+avelumab	/əˈvɛl.juː.mæb/
+axillae	/ækˈsɪl.iː/
+axoplasm	/ˈæk.səʊ.plæz.əm/
+Ayre	/ɛə/
+azithromycin	/əˌzɪθ.rəʊˈmaɪ.sɪn/
+azole	/ˈeɪ.zəʊl/
+azygos	/ˈæz.ɪ.ɡɒs/
+Bachmann	/ˈbɑːk.mən/
+bacilli	/bəˈsɪl.aɪ/
+baclofen	/ˈbæk.ləʊ.fɛn/
+bacteriostatic	/bækˌtɪə.ri.əʊˈstæt.ɪk/
+bacteroides	/ˌbæk.təˈrɔɪ.diːz/
+barbotage	/ˈbɑː.bə.tɑːʒ/
+baricity	/bəˈrɪs.ɪ.ti/
+baroreceptor	/ˈbær.əʊ.rɪ.sɛp.tə/
+baroreflex	/ˌbær.əʊˈriː.flɛks/
+barotrauma	/ˌbær.əʊˈtrɔː.mə/
+basolateral	/ˌbeɪ.səʊˈlæt.ə.rəl/
+bathmotropy	/bæθˈmɒt.rə.pi/
+Bayliss	/ˈbeɪ.lɪs/
+Bazett	/ˈbæz.ɪt/
+beclomethasone	/ˌbɛk.ləʊˈmɛθ.ə.zəʊn/
+benserazide	/bɛnˈsɛr.ə.zaɪd/
+benzalkonium	/ˌbɛn.zælˈkəʊ.ni.əm/
+benzethonium	/ˌbɛn.zɪˈθəʊ.ni.əm/
+benzocaine	/ˈbɛn.zəʊ.keɪn/
+benzodiazepine	/ˌbɛn.zəʊ.daɪˈæz.ə.piːn/
+benzoylecgonine	/ˌbɛn.zəʊ.ɪlˈɛk.ɡə.niːn/
+benztropine	/ˈbɛnz.trəʊ.piːn/
+benzylisoquinolinium	/ˌbɛn.zaɪlˌaɪ.səʊ.kwɪn.əˈlɪn.i.əm/
+benzylpenicillin	/ˌbɛn.zaɪl.pɛn.ɪˈsɪl.ɪn/
+betamethasone	/ˌbiː.təˈmɛθ.ə.səʊn/
+bevacizumab	/ˌbɛv.əˈsɪz.juː.mæb/
+Bezold	/ˈbeɪ.tsɒlt/
+bifid	/ˈbaɪ.fɪd/
+biguanide	/baɪˈɡwɑː.naɪd/
+bilayer	/ˈbaɪ.leɪ.ə/
+biliverdin	/ˌbɪl.ɪˈvɜː.dɪn/
+bioassay	/ˌbaɪ.əʊˈæs.eɪ/
+bisoprolol	/bɪˈsɒp.rə.lɒl/
+bisquaternary	/ˌbɪs.kwəˈtɜː.nə.ri/
+bivalirudin	/baɪˌvæl.ɪˈruː.dɪn/
+bleomycin	/ˌbliː.əʊˈmaɪ.sɪn/
+Bowditch	/ˈbaʊ.dɪtʃ/
+brachialis	/ˌbreɪ.kiˈeɪ.lɪs/
+brachiocephalic	/ˌbreɪ.ki.əʊ.səˈfæl.ɪk/
+brachioradialis	/ˌbreɪ.ki.əʊ.reɪ.diˈeɪ.lɪs/
+bradykinesia	/ˌbræd.ɪ.kɪˈniː.zi.ə/
+bretylium	/brəˈtɪl.i.əm/
+Breuer	/ˈbrɔɪ.ə/
+Broca	/ˈbrəʊ.kə/
+bronchial	/ˈbrɒŋ.ki.əl/
+bronchoconstriction	/ˌbrɒŋ.kəʊ.kənˈstrɪk.ʃən/
+bronchodilatation	/ˌbrɒŋ.kəʊ.daɪ.ləˈteɪ.ʃən/
+bronchodilation	/ˌbrɒŋ.kəʊ.daɪˈleɪ.ʃən/
+bronchodilator	/ˌbrɒŋ.kəʊ.daɪˈleɪ.tə/
+Brønsted	/ˈbrɜːn.stɛd/
+budesonide	/bjuːˈdɛs.ə.naɪd/
+bumetanide	/bjuːˈmɛt.ə.naɪd/
+bungarotoxin	/ˌbʌŋ.ɡə.rəʊˈtɒk.sɪn/
+busulphan	/bjuːˈsʌl.fæn/
+butorphanol	/bjuːˈtɔː.fə.nɒl/
+butyrophenone	/ˌbjuː.tɪ.rəʊˈfiː.nəʊn/
+butyryl	/ˈbjuː.tɪ.rɪl/
+butyrylcholinesterase	/ˌbjuː.tɪ.rɪlˌkəʊ.lɪnˈɛs.tə.reɪz/
+Bötzinger	/ˈbɜːt.sɪŋ.ə/
+caeruloplasmin	/səˌruː.ləʊˈplæz.mɪn/
+Cajal	/kəˈhɑːl/
+calbindin	/kælˈbɪn.dɪn/
+calcitriol	/ˌkæl.sɪˈtraɪ.ɒl/
+calmodulin	/kælˈmɒd.jʊ.lɪn/
+calorimetry	/ˌkæl.əˈrɪm.ə.tri/
+Calot	/kæˈləʊ/
+calsequestrin	/ˌkæl.sɪˈkwɛs.trɪn/
+canaliculi	/ˌkæn.əˈlɪk.jʊ.laɪ/
+canaliculus	/ˌkæn.əˈlɪk.jʊ.ləs/
+candesartan	/ˌkæn.dɪˈsɑː.tæn/
+cangrelor	/ˈkæŋ.ɡrə.lɔː/
+canrenone	/ˈkæn.rə.nəʊn/
+capnogram	/ˈkæp.nə.ɡræm/
+capnograph	/ˈkæp.nə.ɡrɑːf/
+capnography	/kæpˈnɒɡ.rə.fi/
+capsaicin	/kæpˈseɪ.ɪ.sɪn/
+captopril	/ˈkæp.tə.prɪl/
+carbamate	/ˈkɑː.bə.meɪt/
+carbamazepine	/ˌkɑː.bəˈmæz.ə.piːn/
+carbamino	/kɑːˈbæm.ɪ.nəʊ/
+carbapenem	/ˌkɑː.bəˈpɛn.əm/
+carbetocin	/ˌkɑː.bəˈtəʊ.sɪn/
+carbidopa	/ˌkɑː.bɪˈdəʊ.pə/
+carbimazole	/kɑːˈbɪm.ə.zəʊl/
+carboxyhaemoglobin	/kɑːˌbɒk.si.hiː.məˈɡləʊ.bɪn/
+carboxylase	/kɑːˈbɒk.sɪ.leɪz/
+carboxylesterase	/kɑːˌbɒk.sɪlˈɛs.tə.reɪz/
+carpi	/ˈkɑː.paɪ/
+carvedilol	/kɑːˈvɛd.ɪ.lɒl/
+caspase	/ˈkæs.peɪz/
+cationic	/ˌkæt.aɪˈɒn.ɪk/
+cauda	/ˈkɔː.də/
+caval	/ˈkeɪ.vəl/
+caveolae	/ˌkæv.iˈəʊ.liː/
+cefaclor	/ˈsɛf.ə.klɔː/
+cefotetan	/ˈsɛf.əʊ.tiː.tæn/
+cefoxitin	/sɪˈfɒk.sɪ.tɪn/
+ceftaroline	/sɛfˈtær.ə.liːn/
+ceftobiprole	/ˌsɛf.təʊˈbaɪ.prəʊl/
+ceftriaxone	/ˌsɛf.traɪˈæk.səʊn/
+cefuroxime	/ˌsɛf.jʊəˈrɒk.siːm/
+cephalic	/səˈfæl.ɪk/
+cephalosporin	/ˌsɛf.ə.ləʊˈspɔː.rɪn/
+cetirizine	/səˈtɪr.ɪ.ziːn/
+Chaikoff	/ˈtʃaɪ.kɒf/
+Chassaignac	/ˌʃæs.eɪˈnjæk/
+chelating	/ˈkiː.leɪ.tɪŋ/
+chelator	/ˈkiː.leɪ.tə/
+chemokine	/ˈkiː.məʊ.kaɪn/
+chemotactic	/ˌkiː.məʊˈtæk.tɪk/
+chemotaxis	/ˌkiː.məʊˈtæk.sɪs/
+Cheyne	/ˈtʃeɪ.ni/
+chlorhexidine	/klɔːˈhɛk.sɪ.diːn/
+chlorobutanol	/ˌklɔː.rəʊˈbjuː.tə.nɒl/
+chloroprocaine	/ˌklɔː.rəʊˈprəʊ.keɪn/
+chlorpheniramine	/ˌklɔː.fɛˈnɪr.ə.miːn/
+chlorpromazine	/klɔːˈprɒm.ə.ziːn/
+chlorthalidone	/klɔːˈθæl.ɪ.dəʊn/
+cholecalciferol	/ˌkɒl.ɪ.kælˈsɪf.ə.rɒl/
+cholecystokinin	/ˌkɒl.ɪˌsɪs.təˈkaɪ.nɪn/
+cholestasis	/ˌkɒl.ɪˈsteɪ.sɪs/
+cholestyramine	/kəˈlɛs.tɪ.rə.miːn/
+cholic	/ˈkəʊ.lɪk/
+choline	/ˈkəʊ.liːn/
+cholinesterase	/ˌkəʊ.lɪnˈɛs.tə.reɪz/
+chondroitin	/kɒnˈdrəʊ.ɪ.tɪn/
+chorda	/ˈkɔː.də/
+chorionic	/ˌkɔː.riˈɒn.ɪk/
+chromaffin	/ˈkrəʊ.mə.fɪn/
+chronotrope	/ˈkrɒn.ə.trəʊp/
+chronotropy	/krəˈnɒt.rə.pi/
+chylomicron	/ˌkaɪ.ləʊˈmaɪ.krɒn/
+chylothorax	/ˌkaɪ.ləʊˈθɔː.ræks/
+ciclesonide	/sɪˈklɛs.ə.naɪd/
+cilastatin	/ˌsaɪ.ləˈstæt.ɪn/
+ciprofloxacin	/ˌsɪp.rəʊˈflɒk.sə.sɪn/
+circadian	/sɜːˈkeɪ.di.ən/
+cirrhosis	/sɪˈrəʊ.sɪs/
+cisapride	/ˈsɪs.ə.praɪd/
+cisterna	/sɪˈstɜː.nə/
+cisternae	/sɪˈstɜː.niː/
+citrulline	/ˈsɪt.rə.liːn/
+claudin	/ˈklɔː.dɪn/
+clavulanate	/ˈklæv.jʊ.lə.neɪt/
+clonus	/ˈkləʊ.nəs/
+clostridia	/klɒˈstrɪd.i.ə/
+clostridioides	/klɒˌstrɪd.iˈɔɪ.diːz/
+coagulopathy	/kəʊˌæɡ.jʊˈlɒp.ə.θi/
+Coanda	/kəʊˈæn.də/
+coaxial	/kəʊˈæk.si.əl/
+cocci	/ˈkɒk.saɪ/
+coeruleus	/sɪˈruː.li.əs/
+coli	/ˈkəʊ.laɪ/
+colistin	/kəˈlɪs.tɪn/
+communicantes	/kəˌmjuː.nɪˈkæn.tiːz/
+Coombs	/kuːmz/
+Cori	/ˈkɔː.ri/
+corniculate	/kɔːˈnɪk.jʊ.lət/
+cornua	/ˈkɔː.nju.ə/
+corticotropin	/ˌkɔː.tɪ.kəʊˈtrəʊ.pɪn/
+cotrimoxazole	/ˌkəʊ.traɪˈmɒk.sə.zəʊl/
+coude	/kuːˈdeɪ/
+Couinaud	/kwiːˈnəʊ/
+creatinine	/kriˈæt.ɪ.niːn/
+cremophor	/ˈkrɛm.ə.fɔː/
+Creutzfeldt	/ˈkrɔɪts.fɛlt/
+cricopharyngeus	/ˌkraɪ.kəʊ.fəˈrɪn.dʒi.əs/
+cricothyroidotomy	/ˌkraɪ.kəʊˌθaɪ.rɔɪˈdɒt.ə.mi/
+cricotracheal	/ˌkraɪ.kəʊ.trəˈkiː.əl/
+cromoglicate	/ˌkrəʊ.məʊˈɡlaɪ.keɪt/
+crura	/ˈkrʊə.rə/
+cryoprecipitate	/ˌkraɪ.əʊ.prɪˈsɪp.ɪ.tət/
+cyanocobalamin	/ˌsaɪ.ə.nəʊ.kəʊˈbæl.ə.mɪn/
+cyanomethaemoglobin	/ˌsaɪ.ə.nəʊ.mɛtˌhiː.məˈɡləʊ.bɪn/
+cyanosis	/ˌsaɪ.əˈnəʊ.sɪs/
+cyclase	/ˈsaɪ.kleɪz/
+cyclodextrin	/ˌsaɪ.kləʊˈdɛk.strɪn/
+cyclooxygenase	/ˌsaɪ.kləʊˈɒk.sɪ.dʒə.neɪz/
+cyclopropane	/ˌsaɪ.kləʊˈprəʊ.peɪn/
+cyproheptadine	/ˌsaɪ.prəʊˈhɛp.tə.diːn/
+cystatin	/ˈsɪs.tə.tɪn/
+cysteinyl	/ˈsɪs.tiː.ɪ.nɪl/
+cytarabine	/saɪˈtær.ə.biːn/
+cytosol	/ˈsaɪ.tə.sɒl/
+cytotrophoblast	/ˌsaɪ.təʊˈtrɒf.əʊ.blæst/
+danaparoid	/dəˈnæp.ə.rɔɪd/
+decussate	/ˈdɛk.ə.seɪt/
+demyelination	/diːˌmaɪ.ə.lɪˈneɪ.ʃən/
+deoxyhaemoglobin	/diːˌɒk.siˌhiː.məˈɡləʊ.bɪn/
+dermatome	/ˈdɜː.mə.təʊm/
+desferrioxamine	/ˌdɛs.fɛr.iˈɒk.sə.miːn/
+desipramine	/dɪˈsɪp.rə.miːn/
+desloratadine	/ˌdɛs.lɔːˈræt.ə.diːn/
+desmethyldiazepam	/ˌdɛs.miː.θaɪl.daɪˈæz.ə.pæm/
+desmopressin	/ˌdɛz.məʊˈprɛs.ɪn/
+deutetrabenazine	/ˌdjuː.tɛ.trəˈbɛn.ə.ziːn/
+dexrazoxane	/ˌdɛks.reɪˈzɒk.seɪn/
+dextran	/ˈdɛk.stræn/
+dextrorotatory	/ˌdɛk.strəʊ.rəʊˈteɪ.tə.ri/
+diacylglycerol	/daɪˌæs.aɪlˈɡlɪs.ə.rɒl/
+diapedesis	/ˌdaɪ.ə.pɪˈdiː.sɪs/
+diaphragmatic	/ˌdaɪ.ə.fræɡˈmæt.ɪk/
+diarrhoea	/ˌdaɪ.əˈrɪə/
+diastasis	/daɪˈæs.tə.sɪs/
+diastereomer	/ˌdaɪ.əˈstɛr.i.əʊ.mə/
+diathermy	/ˈdaɪ.ə.θɜː.mi/
+dibucaine	/ˈdaɪ.bjuː.keɪn/
+difficile	/ˌdɪf.ɪˈsiːl/
+dihydrocodeine	/daɪˌhaɪ.drəʊˈkəʊ.diːn/
+dihydropyridine	/daɪˌhaɪ.drəʊˈpɪr.ɪ.diːn/
+dimenhydrinate	/ˌdaɪ.mɛnˈhaɪ.drɪ.neɪt/
+diphosphoglycerate	/daɪˌfɒs.fəʊˈɡlɪs.ə.reɪt/
+dipyridamole	/ˌdaɪ.pɪˈrɪd.ə.məʊl/
+diuretic	/ˌdaɪ.jʊˈrɛt.ɪk/
+dolasetron	/dəʊˈlæs.ə.trɒn/
+domperidone	/dɒmˈpɛr.ɪ.dəʊn/
+Donnan	/ˈdɒn.ən/
+dopaminergic	/ˌdəʊ.pə.mɪˈnɜː.dʒɪk/
+dorsalis	/dɔːˈseɪ.lɪs/
+dorsi	/ˈdɔː.saɪ/
+doxorubicin	/ˌdɒk.səˈruː.bɪ.sɪn/
+dromotropy	/drɒˈmɒt.rə.pi/
+dronedarone	/drəʊˈnɛd.ə.rəʊn/
+Duchenne	/duːˈʃɛn/
+duloxetine	/djʊˈlɒk.sə.tiːn/
+durvalumab	/dɜːˈvæl.juː.mæb/
+dynorphin	/daɪˈnɔː.fɪn/
+dyskinesia	/ˌdɪs.kɪˈniː.zi.ə/
+dyslipidaemia	/dɪsˌlɪp.ɪˈdiː.mi.ə/
+dysrhythmia	/dɪsˈrɪð.mi.ə/
+Ebstein	/ˈɛb.staɪn/
+ecarin	/ˈɛk.ə.rɪn/
+edetate	/ˈɛd.ɪ.teɪt/
+Edinger	/ˈɛd.ɪŋ.ə/
+Einthoven	/ˈaɪnt.həʊ.vən/
+elastance	/ɪˈlæs.təns/
+Eleveld	/ˈɛl.ə.vɛlt/
+embolectomy	/ˌɛm.bəˈlɛk.tə.mi/
+emboli	/ˈɛm.bə.laɪ/
+enalapril	/ɪˈnæl.ə.prɪl/
+enalaprilat	/ɪˈnæl.ə.prɪ.læt/
+endogenous	/ɛnˈdɒdʒ.ə.nəs/
+endothelial	/ˌɛn.dəʊˈθiː.li.əl/
+endothelin	/ˌɛn.dəʊˈθiː.lɪn/
+endothelium	/ˌɛn.dəʊˈθiː.li.əm/
+endotracheal	/ˌɛn.dəʊ.trəˈkiː.əl/
+Enghoff	/ˈɛŋ.hɒf/
+enkephalin	/ɛnˈkɛf.ə.lɪn/
+enoximone	/ɛˈnɒk.sɪ.məʊn/
+entacapone	/ɛnˈtæk.ə.pəʊn/
+enteral	/ˈɛn.tə.rəl/
+enterochromaffin	/ˌɛn.tə.rəʊˈkrəʊ.mə.fɪn/
+enterococci	/ˌɛn.tə.rəʊˈkɒk.saɪ/
+ephaptic	/ɪˈfæp.tɪk/
+epiphyseal	/ˌɛp.ɪˈfɪz.i.əl/
+eplerenone	/ɛˈplɛr.ə.nəʊn/
+epoprostenol	/ˌɛp.əʊˈprɒs.tə.nɒl/
+epoxide	/ɪˈpɒk.saɪd/
+eptifibatide	/ˌɛp.tɪˈfɪb.ə.taɪd/
+equina	/ɪˈkwaɪ.nə/
+erenumab	/ɛˈrɛn.juː.mæb/
+Erlanger	/ˈɜː.læŋ.ə/
+ertapenem	/ˌɜː.təˈpɛn.əm/
+erythropoietin	/ɪˌrɪθ.rəʊˈpɔɪ.ɪ.tɪn/
+esketamine	/ɛsˈkɛt.ə.miːn/
+esomeprazole	/ˌɛs.əʊˈmɛp.rə.zəʊl/
+esteratic	/ˌɛs.təˈræt.ɪk/
+etexilate	/ɛˈtɛk.sɪ.leɪt/
+ethacrynic	/ˌɛθ.əˈkrɪn.ɪk/
+euglycaemic	/ˌjuː.ɡlaɪˈsiː.mɪk/
+eutectic	/juːˈtɛk.tɪk/
+exocytosis	/ˌɛk.səʊ.saɪˈtəʊ.sɪs/
+exogenous	/ɛkˈsɒdʒ.ə.nəs/
+faecal	/ˈfiː.kəl/
+faeces	/ˈfiː.siːz/
+Faget	/fæˈʒeɪ/
+famotidine	/fəˈmɒt.ɪ.diːn/
+fascicular	/fəˈsɪk.jʊ.lə/
+fasciculata	/fəˌsɪk.jʊˈleɪ.tə/
+fasciculation	/fəˌsɪk.jʊˈleɪ.ʃən/
+femoris	/ˈfɛm.ə.rɪs/
+fenestrated	/ˈfɛn.ə.streɪ.tɪd/
+fenestration	/ˌfɛn.əˈstreɪ.ʃən/
+fenfluramine	/fɛnˈflʊə.rə.miːn/
+fenoldopam	/fɛˈnɒl.də.pæm/
+ferritin	/ˈfɛr.ɪ.tɪn/
+fexofenadine	/ˌfɛk.səʊˈfɛn.ə.diːn/
+fibrinogen	/faɪˈbrɪn.ə.dʒən/
+fibrinolysis	/ˌfaɪ.brɪˈnɒl.ə.sɪs/
+fibrinolytic	/ˌfaɪ.brɪ.nəʊˈlɪt.ɪk/
+flavum	/ˈfleɪ.vəm/
+flecainide	/ˈflɛk.ə.naɪd/
+Fleisch	/flaɪʃ/
+flucloxacillin	/fluːˌklɒk.səˈsɪl.ɪn/
+fludrocortisone	/ˌfluː.drəʊˈkɔː.tɪ.zəʊn/
+fluoroquinolone	/ˌflʊə.rəʊˈkwɪn.ə.ləʊn/
+fluticasone	/fluːˈtɪk.ə.səʊn/
+foetal	/ˈfiː.təl/
+foetus	/ˈfiː.təs/
+fondaparinux	/ˌfɒn.dəˈpær.ɪ.nʌks/
+fontanelle	/ˌfɒn.təˈnɛl/
+formoterol	/fɔːˈmɒt.ə.rɒl/
+fospropofol	/fɒsˈprəʊ.pə.fɒl/
+fremanezumab	/ˌfrɛm.əˈnɛz.juː.mæb/
+gabapentinoid	/ˌɡæb.əˈpɛn.tɪ.nɔɪd/
+galactorrhoea	/ɡəˌlæk.təˈrɪə/
+Ganong	/ˈɡæn.ɒŋ/
+Ganz	/ɡænz/
+Ganzoni	/ɡænˈzəʊ.ni/
+gastrocnemius	/ˌɡæs.trɒkˈniː.mi.əs/
+gastroparesis	/ˌɡæs.trəʊ.pəˈriː.sɪs/
+gelofusine	/ˈdʒɛl.əʊ.fjuː.siːn/
+genioglossus	/ˌdʒiː.ni.əʊˈɡlɒs.əs/
+Gerota	/ɡəˈrəʊ.tə/
+Glanzmann	/ˈɡlænts.mən/
+glargine	/ˈɡlɑː.dʒiːn/
+glibenclamide	/ɡlaɪˈbɛŋ.klə.maɪd/
+gliclazide	/ˈɡlɪk.lə.zaɪd/
+glomerular	/ɡləˈmɛr.jʊ.lə/
+glomeruli	/ɡləˈmɛr.jʊ.laɪ/
+glomerulonephritis	/ɡləˌmɛr.jʊ.ləʊ.nɪˈfraɪ.tɪs/
+glomerulosa	/ɡləˌmɛr.jʊˈləʊ.sə/
+glomerulus	/ɡləˈmɛr.jʊ.ləs/
+glomus	/ˈɡləʊ.məs/
+glottic	/ˈɡlɒt.ɪk/
+glottidis	/ˈɡlɒt.ɪ.dɪs/
+gluconeogenesis	/ˌɡluː.kəʊˌniː.əʊˈdʒɛn.ə.sɪs/
+glucuronic	/ˌɡluː.kjʊəˈrɒn.ɪk/
+glucuronidated	/ɡluːˈkjʊə.rə.nɪ.deɪ.tɪd/
+glucuronidation	/ɡluːˌkjʊə.rə.nɪˈdeɪ.ʃən/
+glucuronide	/ɡluːˈkjʊə.rə.naɪd/
+glucuronosyltransferase	/ˌɡluː.kjʊəˌrɒn.ə.sɪlˈtræns.fə.reɪz/
+glucuronyl	/ɡluːˈkjʊə.rə.nɪl/
+glutaraldehyde	/ˌɡluː.təˈræl.də.haɪd/
+gluteal	/ˈɡluː.ti.əl/
+glyburide	/ˈɡlaɪ.bjʊ.raɪd/
+glyceryl	/ˈɡlɪs.ə.rɪl/
+glycinergic	/ˌɡlaɪ.sɪˈnɜː.dʒɪk/
+glycocalyx	/ˌɡlaɪ.kəʊˈkeɪ.lɪks/
+glycogen	/ˈɡlaɪ.kə.dʒən/
+glycogenolysis	/ˌɡlaɪ.kəʊ.dʒəˈnɒl.ə.sɪs/
+Golgi	/ˈɡɒl.dʒi/
+gonadotrophin	/ˌɡəʊ.nə.dəʊˈtrəʊ.fɪn/
+gonadotropin	/ˌɡəʊ.nə.dəʊˈtrəʊ.pɪn/
+granisetron	/ɡræˈnɪs.ə.trɒn/
+granulocyte	/ˈɡræn.jʊ.lə.saɪt/
+guanethidine	/ɡwɒˈnɛθ.ɪ.diːn/
+guanylate	/ˈɡwɑː.nə.leɪt/
+guanylyl	/ˈɡwɑː.nə.lɪl/
+gynaecomastia	/ˌɡaɪ.nə.kəʊˈmæs.ti.ə/
+gyrase	/ˈdʒaɪ.reɪz/
+gyrus	/ˈdʒaɪ.rəs/
+haematocrit	/ˈhiː.mə.təʊ.krɪt/
+haematoma	/ˌhiː.məˈtəʊ.mə/
+haematopoietic	/ˌhiː.mə.təʊ.pɔɪˈɛt.ɪk/
+haemodialysis	/ˌhiː.məʊ.daɪˈæl.ə.sɪs/
+haemodilution	/ˌhiː.məʊ.daɪˈluː.ʃən/
+haemodynamic	/ˌhiː.məʊ.daɪˈnæm.ɪk/
+haemofiltration	/ˌhiː.məʊ.fɪlˈtreɪ.ʃən/
+haemoglobinuria	/ˌhiː.məˌɡləʊ.bɪˈnjʊə.ri.ə/
+haemolysis	/hiːˈmɒl.ə.sɪs/
+haemolytic	/ˌhiː.məˈlɪt.ɪk/
+haemophilia	/ˌhiː.məˈfɪl.i.ə/
+haemophilus	/hiːˈmɒf.ɪ.ləs/
+haemorrhagic	/ˌhɛm.əˈrædʒ.ɪk/
+haemostasis	/ˌhiː.məʊˈsteɪ.sɪs/
+haemostatic	/ˌhiː.məʊˈstæt.ɪk/
+haemothorax	/ˌhiː.məʊˈθɔː.ræks/
+Hageman	/ˈhɑː.ɡə.mən/
+haptoglobin	/ˌhæp.təʊˈɡləʊ.bɪn/
+heliox	/ˈhiː.li.ɒks/
+hemianopia	/ˌhɛm.i.əˈnəʊ.pi.ə/
+hemiazygos	/ˌhɛm.iˈæz.ɪ.ɡɒs/
+hemicholinium	/ˌhɛm.i.kəʊˈlɪn.i.əm/
+hepatocyte	/ˈhɛp.ə.təʊ.saɪt/
+hepcidin	/ˈhɛp.sɪ.dɪn/
+Hering	/ˈhɛr.ɪŋ/
+hexamethonium	/ˌhɛk.sə.mɪˈθəʊ.ni.əm/
+hexokinase	/ˌhɛk.səʊˈkaɪ.neɪz/
+hiatus	/haɪˈeɪ.təs/
+hirudin	/hɪˈruː.dɪn/
+Hodgkin	/ˈhɒdʒ.kɪn/
+Hofmann	/ˈhɒf.mən/
+homocysteine	/ˌhəʊ.məʊˈsɪs.tiː.iːn/
+Hufner	/ˈhuːf.nə/
+hyaluronidase	/ˌhaɪ.ə.ljʊˈrɒn.ɪ.deɪz/
+hydrochlorothiazide	/ˌhaɪ.drəʊ.klɔː.rəʊˈθaɪ.ə.zaɪd/
+hydrocodone	/ˌhaɪ.drəʊˈkəʊ.dəʊn/
+hydrodolasetron	/ˌhaɪ.drəʊ.dəʊˈlæs.ə.trɒn/
+hydrolyse	/ˈhaɪ.drə.laɪz/
+hydrolysed	/ˈhaɪ.drə.laɪzd/
+hydroxocobalamin	/haɪˌdrɒk.səʊ.kəʊˈbæl.ə.mɪn/
+hydroxylase	/haɪˈdrɒk.sɪ.leɪz/
+hydroxylation	/haɪˌdrɒk.sɪˈleɪ.ʃən/
+hydroxyzine	/haɪˈdrɒk.sɪ.ziːn/
+hyperaemia	/ˌhaɪ.pəˈriː.mi.ə/
+hyperammonaemia	/ˌhaɪ.pərˌæm.əˈniː.mi.ə/
+hyperbaric	/ˌhaɪ.pəˈbær.ɪk/
+hyperbilirubinaemia	/ˌhaɪ.pə.bɪl.ɪ.ruː.bɪˈniː.mi.ə/
+hypercalcaemia	/ˌhaɪ.pə.kælˈsiː.mi.ə/
+hypercapnia	/ˌhaɪ.pəˈkæp.ni.ə/
+hyperchloraemia	/ˌhaɪ.pə.klɔːˈriː.mi.ə/
+hyperchloraemic	/ˌhaɪ.pə.klɔːˈriː.mɪk/
+hyperglycaemia	/ˌhaɪ.pə.ɡlaɪˈsiː.mi.ə/
+hyperkalaemic	/ˌhaɪ.pə.kəˈliː.mɪk/
+hyperlactataemia	/ˌhaɪ.pəˌlæk.təˈtiː.mi.ə/
+hypermagnesaemia	/ˌhaɪ.pəˌmæɡ.nəˈziː.mi.ə/
+hypernatraemia	/ˌhaɪ.pə.nəˈtriː.mi.ə/
+hyperosmolality	/ˌhaɪ.pərˌɒz.məʊˈlæl.ɪ.ti/
+hyperosmolar	/ˌhaɪ.pər.ɒzˈməʊ.lə/
+hyperoxaemia	/ˌhaɪ.pər.ɒkˈsiː.mi.ə/
+hyperphosphataemia	/ˌhaɪ.pəˌfɒs.fəˈtiː.mi.ə/
+hyperpnoea	/ˌhaɪ.pəpˈniː.ə/
+hyperprolactinaemia	/ˌhaɪ.pə.prəʊˌlæk.tɪˈniː.mi.ə/
+hypertriglyceridaemia	/ˌhaɪ.pə.traɪˌɡlɪs.ə.raɪˈdiː.mi.ə/
+hypervolaemia	/ˌhaɪ.pə.vɒˈliː.mi.ə/
+hypoalbuminaemia	/ˌhaɪ.pəʊ.ælˌbjuː.mɪˈniː.mi.ə/
+hypobaric	/ˌhaɪ.pəʊˈbær.ɪk/
+hypocapnia	/ˌhaɪ.pəʊˈkæp.ni.ə/
+hypochloraemic	/ˌhaɪ.pəʊ.klɔːˈriː.mɪk/
+hypofibrinogenaemia	/ˌhaɪ.pəʊ.faɪˌbrɪn.ə.dʒəˈniː.mi.ə/
+hypogastric	/ˌhaɪ.pəʊˈɡæs.trɪk/
+hypoglycaemia	/ˌhaɪ.pəʊ.ɡlaɪˈsiː.mi.ə/
+hypoglycaemic	/ˌhaɪ.pəʊ.ɡlaɪˈsiː.mɪk/
+hypokalaemic	/ˌhaɪ.pəʊ.kəˈliː.mɪk/
+hypomagnesaemia	/ˌhaɪ.pəʊˌmæɡ.nəˈziː.mi.ə/
+hypopharynx	/ˌhaɪ.pəʊˈfær.ɪŋks/
+hypophosphataemia	/ˌhaɪ.pəʊˌfɒs.fəˈtiː.mi.ə/
+hypophyseal	/ˌhaɪ.pəʊˈfɪz.i.əl/
+hypopnoea	/haɪˈpɒp.ni.ə/
+hypothalamic	/ˌhaɪ.pəʊ.θəˈlæm.ɪk/
+hypothalamus	/ˌhaɪ.pəʊˈθæl.ə.məs/
+hypovolaemia	/ˌhaɪ.pəʊ.vɒˈliː.mi.ə/
+hypovolaemic	/ˌhaɪ.pəʊ.vɒˈliː.mɪk/
+hypoxaemia	/ˌhaɪ.pɒkˈsiː.mi.ə/
+hypoxanthine	/ˌhaɪ.pəʊˈzæn.θiːn/
+Hüfner	/ˈhuːf.nə/
+iatrogenic	/aɪˌæt.rəʊˈdʒɛn.ɪk/
+idiopathic	/ˌɪd.i.əˈpæθ.ɪk/
+ifosfamide	/aɪˈfɒs.fə.maɪd/
+ileum	/ˈɪl.i.əm/
+iliohypogastric	/ˌɪl.i.əʊˌhaɪ.pəʊˈɡæs.trɪk/
+iliopsoas	/ˌɪl.i.əʊˈsəʊ.əs/
+iloprost	/ˈaɪ.ləʊ.prɒst/
+imidazole	/ˌɪm.ɪˈdæz.əʊl/
+imidazoline	/ˌɪm.ɪˈdæz.ə.liːn/
+imipenem	/ˌɪm.ɪˈpɛn.əm/
+indapamide	/ɪnˈdæp.ə.maɪd/
+indocyanine	/ˌɪn.dəʊˈsaɪ.ə.niːn/
+infraclavicular	/ˌɪn.frə.kləˈvɪk.jʊ.lə/
+inion	/ˈɪn.i.ən/
+inodilator	/ˈaɪ.nəʊ.daɪ.leɪ.tə/
+inosine	/ˈaɪ.nə.siːn/
+inositol	/ɪˈnəʊ.sɪ.tɒl/
+inotrope	/ˈaɪ.nə.trəʊp/
+inotropy	/aɪˈnɒt.rə.pi/
+insufflation	/ˌɪn.səˈfleɪ.ʃən/
+integrin	/ˈɪn.tə.ɡrɪn/
+interatrial	/ˌɪn.tərˈeɪ.tri.əl/
+interneurone	/ˌɪn.təˈnjʊə.rəʊn/
+interscalene	/ˌɪn.təˈskeɪ.liːn/
+interstitium	/ˌɪn.təˈstɪʃ.i.əm/
+intralipid	/ˌɪn.trəˈlɪp.ɪd/
+intraosseous	/ˌɪn.trəˈɒs.i.əs/
+intrathecal	/ˌɪn.trəˈθiː.kəl/
+intrathoracic	/ˌɪn.trə.θɔːˈræs.ɪk/
+inulin	/ˈɪn.jʊ.lɪn/
+iodide	/ˈaɪ.ə.daɪd/
+ionotropic	/aɪˌɒn.əˈtrɒp.ɪk/
+ioxaglate	/ˌaɪ.ɒkˈsæɡ.leɪt/
+ipilimumab	/ˌɪp.ɪˈlɪm.juː.mæb/
+irbesartan	/ˌɜː.bəˈsɑː.tæn/
+ischaemic	/ɪˈskiː.mɪk/
+isobaric	/ˌaɪ.səʊˈbær.ɪk/
+isobologram	/ˌaɪ.səʊˈbɒl.ə.ɡræm/
+isocarboxazid	/ˌaɪ.səʊ.kɑːˈbɒk.sə.zɪd/
+isohydric	/ˌaɪ.səʊˈhaɪ.drɪk/
+isomerism	/aɪˈsɒm.ə.rɪz.əm/
+isosorbide	/ˌaɪ.səʊˈsɔː.baɪd/
+isotonic	/ˌaɪ.səʊˈtɒn.ɪk/
+isovolaemic	/ˌaɪ.səʊ.vɒˈliː.mɪk/
+ivabradine	/ɪˈvæb.rə.diːn/
+Jakob	/ˈjæk.ɒb/
+Jarisch	/ˈjɑː.rɪʃ/
+jejunal	/dʒɪˈdʒuː.nəl/
+juxtaglomerular	/ˌdʒʌk.stə.ɡləˈmɛr.jʊ.lə/
+kainate	/ˈkaɪ.neɪt/
+kallikrein	/ˌkæl.ɪˈkriː.ɪn/
+Kataria	/kəˈtɑː.ri.ə/
+Katzung	/ˈkæt.sʌŋ/
+ketanserin	/kɪˈtæn.sə.rɪn/
+ketoacidosis	/ˌkiː.təʊˌæs.ɪˈdəʊ.sɪs/
+ketoconazole	/ˌkiː.təʊˈkɒn.ə.zəʊl/
+kinin	/ˈkaɪ.nɪn/
+kininogen	/kaɪˈnɪn.ə.dʒən/
+klebsiella	/ˌklɛb.ziˈɛl.ə/
+Krebs	/krɛbz/
+Kupffer	/ˈkʊp.fə/
+lacosamide	/ləˈkəʊ.sə.maɪd/
+lacrimation	/ˌlæk.rɪˈmeɪ.ʃən/
+lactamase	/ˈlæk.tə.meɪz/
+laevo	/ˈliː.vəʊ/
+laminae	/ˈlæm.ɪ.niː/
+lamotrigine	/ləˈmɒt.rɪ.dʒiːn/
+Langerhans	/ˈlæŋ.ə.hænz/
+laryngeal	/ləˈrɪn.dʒi.əl/
+laryngopharynx	/ləˌrɪŋ.ɡəʊˈfær.ɪŋks/
+laryngoscope	/ləˈrɪŋ.ɡə.skəʊp/
+laryngoscopy	/ˌlær.ɪŋˈɡɒs.kə.pi/
+lasmiditan	/læzˈmɪd.ɪ.tæn/
+latissimus	/ləˈtɪs.ɪ.məs/
+laudanosine	/lɔːˈdæn.ə.siːn/
+Leber	/ˈleɪ.bə/
+legionella	/ˌliː.dʒəˈnɛl.ə/
+leucocyte	/ˈluː.kə.saɪt/
+leukotriene	/ˌluː.kəʊˈtraɪ.iːn/
+levalbuterol	/ˌlɛv.ælˈbjuː.tə.rɒl/
+levothyroxine	/ˌliː.vəʊ.θaɪˈrɒk.siːn/
+Lewy	/ˈluː.i/
+Liebermeister	/ˈliː.bə.maɪ.stə/
+ligamentum	/ˌlɪɡ.əˈmɛn.təm/
+liothyronine	/ˌlaɪ.əʊˈθaɪ.rə.niːn/
+lipolysis	/lɪˈpɒl.ə.sɪs/
+lipophilic	/ˌlɪp.əʊˈfɪl.ɪk/
+lipoxygenase	/lɪˈpɒk.sɪ.dʒə.neɪz/
+lisinopril	/laɪˈsɪn.ə.prɪl/
+lispro	/ˈlɪs.prəʊ/
+Lugol	/ˈluː.ɡɒl/
+lumborum	/lʌmˈbɔː.rəm/
+Luschka	/ˈlʊʃ.kə/
+lusitropy	/luːˈsɪt.rə.pi/
+Lussac	/ˈluː.sæk/
+lymphocyte	/ˈlɪm.fə.saɪt/
+lysosome	/ˈlaɪ.sə.səʊm/
+macrophage	/ˈmæk.rə.feɪdʒ/
+macula	/ˈmæk.jʊ.lə/
+Magendie	/məˈʒɒn.di/
+malleoli	/məˈliː.ə.laɪ/
+malleolus	/məˈliː.ə.ləs/
+manubriosternal	/məˌnjuː.bri.əʊˈstɜː.nəl/
+masseter	/məˈsiː.tə/
+mecamylamine	/ˌmɛk.əˈmɪl.ə.miːn/
+medetomidine	/ˌmɛd.əˈtɒm.ɪ.diːn/
+mediastinal	/ˌmiː.di.əˈstaɪ.nəl/
+mefenamic	/ˌmɛf.əˈnæm.ɪk/
+megakaryocyte	/ˌmɛɡ.əˈkær.i.ə.saɪt/
+Meissner	/ˈmaɪs.nə/
+melanocyte	/ˈmɛl.ə.nəʊ.saɪt/
+meloxicam	/mɛˈlɒk.sɪ.kæm/
+memantine	/ˈmɛm.ən.tiːn/
+meningitidis	/ˌmɛn.ɪnˈdʒɪt.ɪ.dɪs/
+mesenteric	/ˌmɛs.ənˈtɛr.ɪk/
+metanephrine	/ˌmɛt.əˈnɛf.rɪn/
+metarteriole	/ˌmɛt.ɑːˈtɪə.ri.əʊl/
+methaemoglobin	/ˌmɛtˌhiː.məˈɡləʊ.bɪn/
+methaemoglobinaemia	/ˌmɛtˌhiː.məˌɡləʊ.bɪˈniː.mi.ə/
+methimazole	/mɛˈθɪm.ə.zəʊl/
+methohexitone	/ˌmɛθ.əʊˈhɛk.sɪ.təʊn/
+methotrexate	/ˌmɛθ.əʊˈtrɛk.seɪt/
+methoxyflurane	/mɪˌθɒk.siˈflʊə.reɪn/
+methylnaltrexone	/ˌmiː.θaɪl.nælˈtrɛk.səʊn/
+methylparaben	/ˌmiː.θaɪlˈpær.ə.bɛn/
+methylphenidate	/ˌmiː.θaɪlˈfɛn.ɪ.deɪt/
+methylxanthine	/ˌmiː.θaɪlˈzæn.θiːn/
+methysergide	/ˌmɛθ.ɪˈsɜː.dʒaɪd/
+metolazone	/mɛˈtɒl.ə.zəʊn/
+mexiletine	/mɛkˈsɪl.ə.tiːn/
+Michaelis	/ˌmɪk.eɪˈliː.ɪs/
+microglia	/ˌmaɪ.krəʊˈɡliː.ə/
+midodrine	/ˈmɪd.əʊ.driːn/
+miosis	/maɪˈəʊ.sɪs/
+mirtazapine	/mɜːˈtæz.ə.piːn/
+mitomycin	/ˌmaɪ.təʊˈmaɪ.sɪn/
+moclobemide	/məʊˈkləʊ.bə.maɪd/
+monoamine	/ˌmɒn.əʊˈæm.iːn/
+Monro	/mənˈrəʊ/
+montelukast	/ˌmɒn.tɪˈluː.kæst/
+motoneurone	/ˌməʊ.təʊˈnjʊə.rəʊn/
+moxifloxacin	/ˌmɒk.sɪˈflɒk.sə.sɪn/
+moxonidine	/mɒkˈsɒn.ɪ.diːn/
+muscarinic	/ˌmʌs.kəˈrɪn.ɪk/
+myalgia	/maɪˈæl.dʒi.ə/
+myasthenic	/ˌmaɪ.əsˈθɛn.ɪk/
+mydriasis	/mɪˈdraɪ.ə.sɪs/
+myelinated	/ˈmaɪ.ə.lɪ.neɪ.tɪd/
+myenteric	/ˌmaɪ.ənˈtɛr.ɪk/
+myocardial	/ˌmaɪ.əˈkɑː.di.əl/
+myocarditis	/ˌmaɪ.əʊ.kɑːˈdaɪ.tɪs/
+myocyte	/ˈmaɪ.ə.saɪt/
+myoglobin	/ˌmaɪ.əˈɡləʊ.bɪn/
+myopathy	/maɪˈɒp.ə.θi/
+myosin	/ˈmaɪ.ə.sɪn/
+myotonic	/ˌmaɪ.əˈtɒn.ɪk/
+nabilone	/ˈnæb.ɪ.ləʊn/
+nalmefene	/ˈnæl.mə.fiːn/
+naloxegol	/næˈlɒk.sə.ɡɒl/
+nares	/ˈnɛə.riːz/
+nasopharyngeal	/ˌneɪ.zəʊ.fəˈrɪn.dʒi.əl/
+nasopharynx	/ˌneɪ.zəʊˈfær.ɪŋks/
+natriuretic	/ˌneɪ.tri.jʊˈrɛt.ɪk/
+nebivolol	/nəˈbɪv.ə.lɒl/
+neuralgia	/njʊəˈræl.dʒi.ə/
+neuraxial	/njʊəˈræk.si.əl/
+neurokinin	/ˌnjʊə.rəʊˈkaɪ.nɪn/
+neurone	/ˈnjʊə.rəʊn/
+neuropeptide	/ˌnjʊə.rəʊˈpɛp.taɪd/
+nicotinic	/ˌnɪk.əˈtɪn.ɪk/
+nigra	/ˈnaɪ.ɡrə/
+nitroglycerin	/ˌnaɪ.trəʊˈɡlɪs.ə.rɪn/
+nivolumab	/naɪˈvɒl.juː.mæb/
+nociceptin	/ˌnəʊ.sɪˈsɛp.tɪn/
+nociception	/ˌnəʊ.sɪˈsɛp.ʃən/
+nociceptor	/ˌnəʊ.sɪˈsɛp.tə/
+nociplastic	/ˌnəʊ.sɪˈplæs.tɪk/
+nodose	/ˈnəʊ.dəʊs/
+noradrenergic	/ˌnɔːr.æd.rəˈnɜː.dʒɪk/
+norbuprenorphine	/ˌnɔː.bjuː.prəˈnɔː.fiːn/
+nordiazepam	/ˌnɔː.daɪˈæz.ə.pæm/
+norfentanyl	/nɔːˈfɛn.tə.nɪl/
+norketamine	/nɔːˈkɛt.ə.miːn/
+normeperidine	/ˌnɔː.məˈpɛr.ɪ.diːn/
+normetanephrine	/ˌnɔːˌmɛt.əˈnɛf.rɪn/
+normorphine	/nɔːˈmɔː.fiːn/
+normovolaemic	/ˌnɔː.məʊ.vɒˈliː.mɪk/
+norpethidine	/nɔːˈpɛθ.ɪ.diːn/
+Nyquist	/ˈnaɪ.kwɪst/
+obtunded	/ɒbˈtʌn.dɪd/
+octopamine	/ɒkˈtəʊ.pə.miːn/
+octreotide	/ɒkˈtriː.əʊ.taɪd/
+Oddi	/ˈɒd.i/
+oedematous	/ɪˈdɛm.ə.təs/
+oesophagogastric	/iːˌsɒf.ə.ɡəʊˈɡæs.trɪk/
+oestrogen	/ˈiː.strə.dʒən/
+oligohydramnios	/ˌɒl.ɪ.ɡəʊ.haɪˈdræm.ni.ɒs/
+oliguria	/ˌɒl.ɪˈɡjʊə.ri.ə/
+omalizumab	/ˌəʊ.məˈlɪz.juː.mæb/
+omentum	/əʊˈmɛn.təm/
+oncotic	/ɒŋˈkɒt.ɪk/
+opioidergic	/ˌəʊ.pi.ɔɪˈdɜː.dʒɪk/
+opsonisation	/ˌɒp.sə.naɪˈzeɪ.ʃən/
+orexigenic	/ɒˌrɛk.sɪˈdʒɛn.ɪk/
+organelle	/ˌɔː.ɡəˈnɛl/
+organophosphate	/ɔːˌɡæn.əʊˈfɒs.feɪt/
+oropharynx	/ˌɔː.rəʊˈfær.ɪŋks/
+osmolality	/ˌɒz.məʊˈlæl.ɪ.ti/
+osmole	/ˈɒz.məʊl/
+ovale	/əʊˈvɑː.leɪ/
+oxcarbazepine	/ˌɒks.kɑːˈbæz.ə.piːn/
+oxidase	/ˈɒk.sɪ.deɪz/
+oxyhaemoglobin	/ˌɒk.siˌhiː.məˈɡləʊ.bɪn/
+oxymorphone	/ˌɒk.siˈmɔː.fəʊn/
+oxyntic	/ɒkˈsɪn.tɪk/
+paediatric	/ˌpiː.diˈæt.rɪk/
+palatini	/ˌpæl.əˈtaɪ.naɪ/
+palonosetron	/ˌpæl.əˈnɒs.ə.trɒn/
+pantoprazole	/pænˈtɒp.rə.zəʊl/
+paraesthesiae	/ˌpær.əsˈθiː.zi.iː/
+parenchymal	/pəˈrɛŋ.kɪ.məl/
+parenteral	/pəˈrɛn.tə.rəl/
+parturient	/pɑːˈtjʊə.ri.ənt/
+Passavant	/ˈpæs.ə.vɒn/
+pectoralis	/ˌpɛk.təˈreɪ.lɪs/
+pembrolizumab	/ˌpɛm.brəʊˈlɪz.juː.mæb/
+pendelluft	/ˈpɛn.dəl.lʊft/
+pentobarbital	/ˌpɛn.təˈbɑː.bɪ.təl/
+pentobarbitone	/ˌpɛn.təˈbɑː.bɪ.təʊn/
+peptidase	/ˈpɛp.tɪ.deɪz/
+perampanel	/pəˈræm.pə.nɛl/
+pericardial	/ˌpɛr.ɪˈkɑː.di.əl/
+perindopril	/pəˈrɪn.də.prɪl/
+peroneal	/ˌpɛr.əˈniː.əl/
+peroxidase	/pəˈrɒk.sɪ.deɪz/
+pertuzumab	/pɜːˈtʌz.juː.mæb/
+phagocyte	/ˈfæɡ.ə.saɪt/
+phagocytosis	/ˌfæɡ.ə.saɪˈtəʊ.sɪs/
+pharmacodynamic	/ˌfɑː.mə.kəʊ.daɪˈnæm.ɪk/
+pharyngeal	/fəˈrɪn.dʒi.əl/
+phenanthrene	/fɪˈnæn.θriːn/
+phenelzine	/ˈfɛn.əl.ziːn/
+phenobarbitone	/ˌfiː.nəʊˈbɑː.bɪ.təʊn/
+phenothiazine	/ˌfiː.nəʊˈθaɪ.ə.ziːn/
+phenoxybenzamine	/fɪˌnɒk.siˈbɛn.zə.miːn/
+phenylbutazone	/ˌfiː.naɪlˈbjuː.tə.zəʊn/
+phenylpiperidine	/ˌfiː.naɪl.pɪˈpɛr.ɪ.diːn/
+pholcodine	/ˈfɒl.kə.diːn/
+phonation	/fəˈneɪ.ʃən/
+phosgene	/ˈfɒz.dʒiːn/
+phosphatase	/ˈfɒs.fə.teɪz/
+phosphatidylinositol	/ˌfɒs.fə.taɪ.dɪl.ɪˈnəʊ.sɪ.tɒl/
+phosphodiesterase	/ˌfɒs.fəʊ.daɪˈɛs.tə.reɪz/
+phospholamban	/ˌfɒs.fəʊˈlæm.bæn/
+phospholipase	/ˌfɒs.fəʊˈlaɪ.peɪz/
+phosphorylase	/fɒsˈfɒr.ɪ.leɪz/
+phosphorylate	/fɒsˈfɒr.ɪ.leɪt/
+phosphorylated	/fɒsˈfɒr.ɪ.leɪ.tɪd/
+phosphorylation	/ˌfɒs.fɒr.ɪˈleɪ.ʃən/
+physicochemical	/ˌfɪz.ɪ.kəʊˈkɛm.ɪ.kəl/
+pia	/ˈpiː.ə/
+piezoelectric	/piˌeɪt.səʊ.ɪˈlɛk.trɪk/
+piloerection	/ˌpaɪ.ləʊ.ɪˈrɛk.ʃən/
+pimavanserin	/ˌpɪm.əˈvæn.sə.rɪn/
+piperacillin	/paɪˌpɛr.əˈsɪl.ɪn/
+piperidine	/pɪˈpɛr.ɪ.diːn/
+pirenzepine	/pɪˈrɛn.zə.piːn/
+piroxicam	/pɪˈrɒk.sɪ.kæm/
+pitolisant	/pɪˈtɒl.ɪ.sənt/
+Pitot	/ˈpiː.təʊ/
+plasmin	/ˈplæz.mɪn/
+plasminogen	/plæzˈmɪn.ə.dʒən/
+plethysmography	/ˌplɛθ.ɪzˈmɒɡ.rə.fi/
+pneumocyte	/ˈnjuː.mə.saɪt/
+pneumoperitoneum	/ˌnjuː.məʊˌpɛr.ɪ.təˈniː.əm/
+pneumotachograph	/ˌnjuː.məʊˈtæk.ə.ɡrɑːf/
+pneumotaxic	/ˌnjuː.məʊˈtæk.sɪk/
+podocyte	/ˈpɒd.ə.saɪt/
+pointes	/pwɑːnt/
+pollicis	/ˈpɒl.ɪ.sɪs/
+polymyxin	/ˌpɒl.iˈmɪk.sɪn/
+polyuria	/ˌpɒl.iˈjʊə.ri.ə/
+porcine	/ˈpɔː.saɪn/
+postrema	/pɒstˈriː.mə/
+povidone	/ˈpɒv.ɪ.dəʊn/
+prazosin	/ˈpræz.ə.sɪn/
+prekallikrein	/ˌpriː.kæl.ɪˈkriː.ɪn/
+preoptic	/priːˈɒp.tɪk/
+probenecid	/prəˈbɛn.ə.sɪd/
+propacetamol	/ˌprəʊ.pəˈsiː.tə.mɒl/
+propanidid	/prəʊˈpæn.ɪ.dɪd/
+prophylactic	/ˌprɒf.ɪˈlæk.tɪk/
+prophylaxis	/ˌprɒf.ɪˈlæk.sɪs/
+propionic	/ˌprəʊ.piˈɒn.ɪk/
+propylene	/ˈprəʊ.pɪ.liːn/
+prostacyclin	/ˌprɒs.təˈsaɪ.klɪn/
+prostanoid	/ˈprɒs.tə.nɔɪd/
+proteolysis	/ˌprəʊ.tiˈɒl.ə.sɪs/
+prothrombin	/prəʊˈθrɒm.bɪn/
+pruritus	/prʊəˈraɪ.təs/
+pseudocholinesterase	/ˌsjuː.dəʊˌkəʊ.lɪnˈɛs.tə.reɪz/
+pseudohyponatraemia	/ˌsjuː.dəʊˌhaɪ.pəʊ.nəˈtriː.mi.ə/
+pseudomonas	/ˌsjuː.dəˈməʊ.nəs/
+pyloric	/paɪˈlɒr.ɪk/
+pylorus	/paɪˈlɔː.rəs/
+pyridoxal	/ˌpɪr.ɪˈdɒk.səl/
+pyrogen	/ˈpaɪ.rə.dʒən/
+pyrophosphate	/ˌpaɪ.rəʊˈfɒs.feɪt/
+quetiapine	/kwɪˈtaɪ.ə.piːn/
+rabeprazole	/rəˈbɛp.rə.zəʊl/
+rami	/ˈreɪ.maɪ/
+ramipril	/ˈræm.ɪ.prɪl/
+ranitidine	/rəˈnɪt.ɪ.diːn/
+Ranvier	/ˈrɒn.vi.eɪ/
+rasagiline	/rəˈsædʒ.ɪ.liːn/
+Regnault	/rəˈnjəʊ/
+reteplase	/ˈrɛt.ə.pleɪz/
+reticulum	/rɪˈtɪk.jʊ.ləm/
+retroperitoneal	/ˌrɛt.rəʊˌpɛr.ɪ.təˈniː.əl/
+rheological	/ˌriː.əˈlɒdʒ.ɪ.kəl/
+rhodanese	/ˈrəʊ.də.niːz/
+ritanserin	/rɪˈtæn.sə.rɪn/
+ritonavir	/rɪˈtɒn.ə.vɪə/
+Rocci	/ˈrɒtʃ.i/
+rotameter	/ˈrəʊ.tə.miː.tə/
+sacrococcygeal	/ˌseɪ.krəʊ.kɒkˈsɪdʒ.i.əl/
+sacroiliac	/ˌseɪ.krəʊˈɪl.i.æk/
+sacubitril	/səˈkjuː.bɪ.trɪl/
+sagittal	/ˈsædʒ.ɪ.təl/
+salicylate	/səˈlɪs.ɪ.leɪt/
+salmeterol	/sælˈmɛt.ə.rɒl/
+sarcolemma	/ˌsɑː.kəʊˈlɛm.ə/
+sarcoplasmic	/ˌsɑː.kəʊˈplæz.mɪk/
+scalenus	/skeɪˈliː.nəs/
+scapula	/ˈskæp.jʊ.lə/
+Schild	/ʃɪlt/
+Schnider	/ˈʃnaɪ.də/
+Schrader	/ˈʃreɪ.də/
+Schwann	/ʃwɒn/
+Seebeck	/ˈziː.bɛk/
+selegiline	/sɛˈlɛdʒ.ɪ.liːn/
+serine	/ˈsɛr.iːn/
+serotonergic	/ˌsɛr.ə.təˈnɜː.dʒɪk/
+Severinghaus	/ˈsɛv.ə.rɪŋ.haʊs/
+sitagliptin	/ˌsɪt.əˈɡlɪp.tɪn/
+solitarius	/ˌsɒl.ɪˈtɛə.ri.əs/
+sotalol	/ˈsəʊ.tə.lɒl/
+sphincter	/ˈsfɪŋk.tə/
+sphingomyelin	/ˌsfɪŋ.ɡəʊˈmaɪ.ə.lɪn/
+spinothalamic	/ˌspaɪ.nəʊ.θəˈlæm.ɪk/
+stenosis	/stəˈnəʊ.sɪs/
+Stoelting	/ˈstɛl.tɪŋ/
+stoichiometric	/ˌstɔɪ.ki.əˈmɛt.rɪk/
+streptococci	/ˌstrɛp.təˈkɒk.saɪ/
+striatum	/straɪˈeɪ.təm/
+stridor	/ˈstraɪ.dɔː/
+subclavian	/sʌbˈkleɪ.vi.ən/
+succinate	/ˈsʌk.sɪ.neɪt/
+succinic	/səkˈsɪn.ɪk/
+sulfamethoxazole	/ˌsʌl.fə.mɛˈθɒk.sə.zəʊl/
+sulfonylurea	/ˌsʌl.fə.naɪl.jʊˈriː.ə/
+sulindac	/səˈlɪn.dæk/
+suprachiasmatic	/ˌsuː.prə.kaɪ.æzˈmæt.ɪk/
+Sylvius	/ˈsɪl.vi.əs/
+synaptobrevin	/sɪˌnæp.təʊˈbrɛv.ɪn/
+synaptotagmin	/sɪˌnæp.təʊˈtæɡ.mɪn/
+syncytiotrophoblast	/sɪnˌsɪt.i.əʊˈtrɒf.əʊ.blæst/
+syncytium	/sɪnˈsɪt.i.əm/
+syntaxin	/sɪnˈtæk.sɪn/
+synthase	/ˈsɪn.θeɪz/
+synthetase	/ˈsɪn.θə.teɪz/
+syntometrine	/sɪnˈtɒm.ə.triːn/
+systolic	/sɪˈstɒl.ɪk/
+tachykinin	/ˌtæk.ɪˈkaɪ.nɪn/
+tachypnoeic	/ˌtæk.ɪpˈniː.ɪk/
+tautomer	/ˈtɔː.tə.mə/
+tautomerism	/tɔːˈtɒm.ə.rɪz.əm/
+tazobactam	/ˌtæz.əʊˈbæk.tæm/
+teicoplanin	/ˌtaɪ.kəʊˈpleɪ.nɪn/
+telmisartan	/ˌtɛl.mɪˈsɑː.tæn/
+tenase	/ˈtɛn.eɪz/
+tenecteplase	/tɛˈnɛk.tə.pleɪz/
+teratogen	/təˈræt.ə.dʒən/
+teratogenic	/ˌtɛr.ə.təˈdʒɛn.ɪk/
+terlipressin	/ˌtɜː.lɪˈprɛs.ɪn/
+terminalis	/ˌtɜː.mɪˈneɪ.lɪs/
+tetrodotoxin	/tɛˌtrəʊ.dəˈtɒk.sɪn/
+thalamic	/θəˈlæm.ɪk/
+thalassaemia	/ˌθæl.əˈsiː.mi.ə/
+thebaine	/ˈθiː.beɪ.iːn/
+theophylline	/θiˈɒf.ɪ.liːn/
+thermistor	/θɜːˈmɪs.tə/
+thiocyanate	/ˌθaɪ.əʊˈsaɪ.ə.neɪt/
+thiosulfate	/ˌθaɪ.əʊˈsʌl.feɪt/
+thiothixene	/ˌθaɪ.əʊˈθɪk.siːn/
+thrombocytopenia	/ˌθrɒm.bəʊˌsaɪ.təˈpiː.ni.ə/
+thromboplastin	/ˌθrɒm.bəʊˈplæs.tɪn/
+thromboxane	/θrɒmˈbɒk.seɪn/
+thyroglobulin	/ˌθaɪ.rəʊˈɡlɒb.jʊ.lɪn/
+thyrohyoid	/ˌθaɪ.rəʊˈhaɪ.ɔɪd/
+thyroidectomy	/ˌθaɪ.rɔɪˈdɛk.tə.mi/
+thyrotropin	/ˌθaɪ.rəʊˈtrəʊ.pɪn/
+tiagabine	/taɪˈæɡ.ə.biːn/
+tibialis	/ˌtɪb.iˈeɪ.lɪs/
+ticlopidine	/taɪˈklɒp.ɪ.diːn/
+tiotropium	/ˌtaɪ.əˈtrəʊ.pi.əm/
+tirofiban	/ˌtaɪ.rəʊˈfaɪ.bæn/
+titratable	/taɪˈtreɪ.tə.bəl/
+titration	/taɪˈtreɪ.ʃən/
+tocainide	/ˈtəʊ.keɪ.naɪd/
+tocilizumab	/ˌtɒs.ɪˈlɪz.juː.mæb/
+tocolysis	/təˈkɒl.ə.sɪs/
+tocolytic	/ˌtɒk.əˈlɪt.ɪk/
+toluidine	/təˈljuː.ɪ.diːn/
+tolvaptan	/tɒlˈvæp.tæn/
+topiramate	/təˈpɪr.ə.meɪt/
+topoisomerase	/ˌtəʊ.pəʊ.aɪˈsɒm.ə.reɪz/
+torasemide	/təˈræs.ə.maɪd/
+toremifene	/tɔːˈrɛm.ɪ.fiːn/
+torsades	/tɔːˈsɑːd/
+tracheal	/trəˈkiː.əl/
+trachealis	/ˌtreɪ.kiˈeɪ.lɪs/
+tracheobronchial	/ˌtreɪ.ki.əʊˈbrɒŋ.ki.əl/
+tracheostomy	/ˌtræk.iˈɒs.tə.mi/
+tranexamic	/ˌtræn.ɛkˈsæm.ɪk/
+transferase	/ˈtræns.fə.reɪz/
+transferrin	/trænsˈfɛr.ɪn/
+tranylcypromine	/ˌtræn.ɪlˈsaɪ.prə.miːn/
+trastuzumab	/træsˈtuːz.juː.mæb/
+triamterene	/traɪˈæm.tə.riːn/
+trigeminal	/traɪˈdʒɛm.ɪ.nəl/
+triiodothyronine	/traɪˌaɪ.ə.dəʊˈθaɪ.rə.niːn/
+trimetazidine	/ˌtraɪ.məˈtæz.ɪ.diːn/
+trimethaphan	/traɪˈmɛθ.ə.fæn/
+tritiated	/ˈtrɪt.i.eɪ.tɪd/
+tropisetron	/trəʊˈpɪs.ə.trɒn/
+tropomyosin	/ˌtrɒp.əˈmaɪ.ə.sɪn/
+troponin	/ˈtrɒp.ə.nɪn/
+tryptase	/ˈtrɪp.teɪz/
+tuberoinfundibular	/ˌtjuː.bə.rəʊˌɪn.fʌnˈdɪb.jʊ.lə/
+tubocurarine	/ˌtjuː.bəʊ.kjʊəˈrɑː.riːn/
+tubuloglomerular	/ˌtjuː.bjʊ.ləʊ.ɡləˈmɛr.jʊ.lə/
+Tuffier	/ˈtuː.fi.eɪ/
+turbinate	/ˈtɜː.bɪ.nət/
+tyrosine	/ˈtaɪ.rə.siːn/
+unmyelinated	/ʌnˈmaɪ.ə.lɪ.neɪ.tɪd/
+uraemia	/jʊˈriː.mi.ə/
+uraemic	/jʊˈriː.mɪk/
+ureter	/jʊˈriː.tə/
+ureteric	/ˌjʊə.rɪˈtɛr.ɪk/
+urethral	/jʊˈriː.θrəl/
+urokinase	/ˌjʊə.rəʊˈkaɪ.neɪz/
+uteroplacental	/ˌjuː.tə.rəʊ.pləˈsɛn.təl/
+uterotonic	/ˌjuː.tə.rəʊˈtɒn.ɪk/
+vagolysis	/veɪˈɡɒl.ə.sɪs/
+vagotomy	/veɪˈɡɒt.ə.mi/
+valbenazine	/vælˈbɛn.ə.ziːn/
+valdecoxib	/ˌvæl.dəˈkɒk.sɪb/
+Valsalva	/vælˈsæl.və/
+valsartan	/vælˈsɑː.tæn/
+vasa	/ˈveɪ.sə/
+vasoactive	/ˌveɪ.zəʊˈæk.tɪv/
+vasoconstrictor	/ˌveɪ.zəʊ.kənˈstrɪk.tə/
+vasodilatation	/ˌveɪ.zəʊ.daɪ.ləˈteɪ.ʃən/
+vasodilation	/ˌveɪ.zəʊ.daɪˈleɪ.ʃən/
+vasodilator	/ˌveɪ.zəʊ.daɪˈleɪ.tə/
+vasomotor	/ˌveɪ.zəʊˈməʊ.tə/
+vasoplegia	/ˌveɪ.zəʊˈpliː.dʒi.ə/
+vasopressor	/ˌveɪ.zəʊˈprɛs.ə/
+vasospasm	/ˈveɪ.zəʊ.spæz.əm/
+vena	/ˈviː.nə/
+venlafaxine	/ˌvɛn.ləˈfæk.siːn/
+venoconstriction	/ˌviː.nəʊ.kənˈstrɪk.ʃən/
+venodilation	/ˌviː.nəʊ.daɪˈleɪ.ʃən/
+venule	/ˈvɛn.juːl/
+vertebrae	/ˈvɜː.tɪ.breɪ/
+vesamicol	/vəˈsæm.ɪ.kɒl/
+vigabatrin	/vɪˈɡæb.ə.trɪn/
+villi	/ˈvɪl.aɪ/
+vorapaxar	/ˌvɔː.rəˈpæk.sɑː/
+Weibel	/ˈwaɪ.bəl/
+Wernicke	/ˈvɜː.nɪ.kə/
+Westphal	/ˈvɛst.fɑːl/
+Willebrand	/ˈvɪl.ə.brænd/
+Windkessel	/ˈvɪnt.kɛs.əl/
+xiphisternum	/ˌzɪf.ɪˈstɜː.nəm/
+ziprasidone	/zɪˈpræs.ɪ.dəʊn/
+zona	/ˈzəʊ.nə/
+zonula	/ˈzɒn.jʊ.lə/
+zymogen	/ˈzaɪ.mə.dʒən/
+
+# Primary exam deck, December 2026: plurals and possessives
+acetazolamide's	/əˌsiː.təˈzɒl.əm.ʌɪdz/	derived
+adductors	/əˈdʌk.təz/	derived
+adenosine's	/əˈdɛnəʊsiːnz/	derived
+adrenaline's	/əˈdɹɛnəlɪnz/	derived
+adrenoceptors	/əˌdriː.nəʊˈsɛp.təz/	derived
+afferents	/ˈæf.ə.rənts/	derived
+aldosterone's	/ælˈdɒs.tə.rəʊnz/	derived
+alfentanil's	/ælˈfɛn.təˌnɪlz/	derived
+alleles	/əˈliːlz/	derived
+alteplase's	/ˈæl.tɪ.pleɪzɪz/	derived
+amiloride's	/əˈmɪl.ə.raɪdz/	derived
+amines	/ˈæm.iːnz/	derived
+aminoglycosides	/əˌmiː.nəʊˈɡlaɪ.kə.saɪdz/	derived
+aminosteroids	/əˌmiː.nəʊˈstɪə.rɔɪdz/	derived
+amiodarone's	/əˈmi.əd.əˌɹoʊnz/	derived
+antiarrhythmics	/ˌæn.ti.əˈrɪð.mɪks/	derived
+anticholinergics	/ˌæn.ti.kəʊ.lɪˈnɜː.dʒɪks/	derived
+anticholinesterases	/ˌæn.tiˌkəʊ.lɪnˈɛs.tə.reɪzɪz/	derived
+antiemetics	/ˌæn.ti.ɪˈmɛt.ɪks/	derived
+antimuscarinics	/ˌæn.tiˌmʌs.kəˈrɪn.ɪks/	derived
+antisialagogues	/ˌæn.ti.saɪˈæl.ə.ɡɒɡz/	derived
+apixaban's	/əˈpɪk.sə.bænz/	derived
+apnoeas	/ˈæp.ni.əz/	derived
+aprepitant's	/əˈpɹɛp.ɪt.ənts/	derived
+aquaporins	/ˌæk.wəˈpɔː.rɪnz/	derived
+argatroban's	/ɑːˈɡæt.rə.bænz/	derived
+arginines	/ˈɑː.dʒɪ.niːnz/	derived
+arrhythmias	/əˈɹɪð.mi.əz/	derived
+arterioles	/ɑːˈtɪə.ri.əʊlz/	derived
+arytenoids	/ˌaɹ.ɪˈtiː.nɔɪdz/	derived
+atosiban's	/əˈtəʊ.sɪ.bænz/	derived
+atracurium's	/ˌæ.tɹəˈkjʊɹ.i.əmz/	derived
+atropine's	/ˈa.tɹə.piːnz/	derived
+Auerbach's	/ˈaʊ.ə.bɑːks/	derived
+Avogadro's	/ˌæv.əˈɡɑː.drəʊz/	derived
+Ayre's	/ɛəz/	derived
+Bachmann's	/ˈbɑːk.mənz/	derived
+baroreceptors	/ˈbær.əʊ.rɪ.sɛp.təz/	derived
+basophils	/ˈbeɪ.sə.fɪlz/	derived
+Bazett's	/ˈbæz.ɪts/	derived
+benzodiazepines	/ˌbɛn.zəʊ.daɪˈæz.ə.piːnz/	derived
+benzylisoquinoliniums	/ˌbɛn.zaɪlˌaɪ.səʊ.kwɪn.əˈlɪn.i.əmz/	derived
+Bier's	/bɪəz/	derived
+biguanides	/baɪˈɡwɑː.naɪdz/	derived
+bivalirudin's	/baɪˌvæl.ɪˈruː.dɪnz/	derived
+Broca's	/ˈbrəʊ.kəz/	derived
+bronchioles	/ˈbrɒŋ.ki.əʊlz/	derived
+bronchodilators	/ˌbrɒŋ.kəʊ.daɪˈleɪ.təz/	derived
+bumetanide's	/bjuːˈmɛt.ə.naɪdz/	derived
+bupivacaine's	/bjuˈpɪv.əˌkeɪnz/	derived
+buprenorphine's	/ˌbju.pɹəˈnɔɹˌfinz/	derived
+butorphanol's	/bjuːˈtɔː.fə.nɒlz/	derived
+calcitonin's	/ˌkæl.sɪˈtəʊ.nɪnz/	derived
+calmodulin's	/kælˈmɒd.jʊ.lɪnz/	derived
+carbamates	/ˈkɑː.bə.meɪts/	derived
+carbamazepine's	/ˌkɑː.bəˈmæz.ə.piːnz/	derived
+carbapenems	/ˌkɑː.bəˈpɛn.əmz/	derived
+carbetocin's	/ˌkɑː.bəˈtəʊ.sɪnz/	derived
+carboxylesterases	/kɑːˌbɒk.sɪlˈɛs.tə.reɪzɪz/	derived
+caspases	/ˈkæs.peɪzɪz/	derived
+catecholamines	/ˌkæt.əˈkɒl.ə.miːnz/	derived
+cephalosporins	/ˌsɛf.ə.ləʊˈspɔː.rɪnz/	derived
+Chassaignac's	/ˌʃæs.eɪˈnjæks/	derived
+chelates	/ˈkiː.leɪts/	derived
+chelators	/ˈkiː.leɪ.təz/	derived
+chloroprocaine's	/ˌklɔː.rəʊˈprəʊ.keɪnz/	derived
+chronotropes	/ˈkrɒn.ə.trəʊps/	derived
+chylomicrons	/ˌkaɪ.ləʊˈmaɪ.krɒnz/	derived
+claudins	/ˈklɔː.dɪnz/	derived
+clopidogrel's	/kləʊˈpɪd.əɡ.ɹɛlz/	derived
+corniculates	/kɔːˈnɪk.jʊ.ləts/	derived
+cricoarytenoids	/ˌkraɪ.kəʊˌær.ɪˈtiː.nɔɪdz/	derived
+cuneiforms	/ˈkjuː.nɪ.fɔːmz/	derived
+cyclodextrins	/ˌsaɪ.kləʊˈdɛk.strɪnz/	derived
+cytochromes	/ˈsaɪ.tə.krəʊmz/	derived
+cytokines	/ˈsaɪ.təʊ.kaɪnz/	derived
+dabigatran's	/dəˈbɪɡ.əˌtɹænz/	derived
+danaparoid's	/dəˈnæp.ə.rɔɪdz/	derived
+decussates	/ˈdɛk.ə.seɪts/	derived
+dermatomes	/ˈdɜː.mə.təʊmz/	derived
+desmopressin's	/ˌdɛz.məʊˈprɛs.ɪnz/	derived
+diastereomers	/ˌdaɪ.əˈstɛr.i.əʊ.məz/	derived
+digoxin's	/dɪˈdʒɒk.sɪnz/	derived
+dihydropyridines	/daɪˌhaɪ.drəʊˈpɪr.ɪ.diːnz/	derived
+diuretics	/ˌdaɪ.jʊˈrɛt.ɪks/	derived
+dobutamine's	/doʊˈbjuː.təˌmiːnz/	derived
+dopamine's	/ˈdəʊ.pə.miːnz/	derived
+droperidol's	/dɹəʊˈpɛɹ.ɪ.dɒlz/	derived
+dynorphins	/daɪˈnɔː.fɪnz/	derived
+dyskinesias	/ˌdɪs.kɪˈniː.zi.əz/	derived
+dysrhythmias	/dɪsˈrɪð.mi.əz/	derived
+Ebstein's	/ˈɛb.staɪnz/	derived
+edrophonium's	/ˌɛ.dɹəˈfoʊ.ni.əmz/	derived
+effectors	/ɪˈfɛk.təz/	derived
+efferents	/ˈɛf.ə.rənts/	derived
+Einthoven's	/ˈaɪnt.həʊ.vənz/	derived
+enantiomers	/ɛˈnænti.əməɹz/	derived
+endothelins	/ˌɛn.dəʊˈθiː.lɪnz/	derived
+enkephalins	/ɛnˈkɛf.ə.lɪnz/	derived
+eosinophils	/ˌiː.əˈsɪn.ə.fɪlz/	derived
+ephedrine's	/ˈɛf.ə.dɹiːnz/	derived
+eplerenone's	/ɛˈplɛr.ə.nəʊnz/	derived
+esmolol's	/ˈɛz.məˌlɔlz/	derived
+esterases	/ˈɛs.tə.reɪzɪz/	derived
+excipients	/ɪkˈsɪp.i.ənts/	derived
+Faget's	/fæˈʒeɪz/	derived
+fascicles	/ˈfæs.ɪ.kəlz/	derived
+fasciculations	/fəˌsɪk.jʊˈleɪ.ʃənz/	derived
+fenestrations	/ˌfɛn.əˈstreɪ.ʃənz/	derived
+fentanyl's	/ˈfɛn.tə.nɪlz/	derived
+fibrinolytics	/ˌfaɪ.brɪ.nəʊˈlɪt.ɪks/	derived
+Fick's	/fɪks/	derived
+fludrocortisone's	/ˌfluː.drəʊˈkɔː.tɪ.zəʊnz/	derived
+fluoroquinolones	/ˌflʊə.rəʊˈkwɪn.ə.ləʊnz/	derived
+fondaparinux's	/ˌfɒn.dəˈpær.ɪ.nʌksɪz/	derived
+fontanelles	/ˌfɒn.təˈnɛlz/	derived
+frusemide's	/ˈfɹuː.sə.maɪdz/	derived
+gabapentinoids	/ˌɡæb.əˈpɛn.tɪ.nɔɪdz/	derived
+Gerota's	/ɡəˈrəʊ.təz/	derived
+glucuronides	/ɡluːˈkjʊə.rə.naɪdz/	derived
+glucuronosyltransferases	/ˌɡluː.kjʊəˌrɒn.ə.sɪlˈtræns.fə.reɪzɪz/	derived
+glycosides	/ˈɡlaɪ.kə.saɪdz/	derived
+gonadotrophins	/ˌɡəʊ.nə.dəʊˈtrəʊ.fɪnz/	derived
+granulocytes	/ˈɡræn.jʊ.lə.saɪts/	derived
+Guedel's	/ˈɡɛd.əlz/	derived
+haemoglobin's	/ˌhiːməʊˈɡləʊbɪnz/	derived
+haloperidol's	/ˌhæ.ləʊˈpɛ.ɹɪ.dɒlz/	derived
+heparin's	/ˈhɛp.ə.ɹɪnz/	derived
+hepatocytes	/ˈhɛp.ə.təʊ.saɪts/	derived
+Hering's	/ˈhɛr.ɪŋz/	derived
+Horner's	/ˈhɔː.nəz/	derived
+hydrochlorothiazide's	/ˌhaɪ.drəʊ.klɔː.rəʊˈθaɪ.ə.zaɪdz/	derived
+hydrolases	/ˈhaɪ.drə.leɪzɪz/	derived
+hydrolyses	/ˈhaɪ.drə.laɪzɪz/	derived
+Hüfner's	/ˈhuːf.nəz/	derived
+indapamide's	/ɪnˈdæp.ə.maɪdz/	derived
+inodilators	/ˈaɪ.nəʊ.daɪ.leɪ.təz/	derived
+inotropes	/ˈaɪ.nə.trəʊps/	derived
+integrins	/ˈɪn.tə.ɡrɪnz/	derived
+interneurones	/ˌɪn.təˈnjʊə.rəʊnz/	derived
+isoflurane's	/ˌaɪ.səˈflʊɹˌeɪnz/	derived
+isoprenaline's	/ˌʌɪ.səʊˈpɹɛn.ə.liːnz/	derived
+ketamine's	/ˈkɛt.ə.mɪnz/	derived
+ketones	/ˈkiː.təʊnz/	derived
+kinases	/ˈkaɪ.neɪzɪz/	derived
+kininogens	/kaɪˈnɪn.ə.dʒənz/	derived
+kinins	/ˈkaɪ.nɪnz/	derived
+labetalol's	/ləˈbiː.təl.ɒlz/	derived
+lactamases	/ˈlæk.tə.meɪzɪz/	derived
+lactams	/ˈlæk.tæmz/	derived
+Laplace's	/ləˈplɑsɪz/	derived
+laudanosine's	/lɔːˈdæn.ə.siːnz/	derived
+leucocytes	/ˈluː.kə.saɪts/	derived
+leukotrienes	/ˌluː.kəʊˈtraɪ.iːnz/	derived
+levobupivacaine's	/ˌli.voʊ.bjuˈpɪv.əˌkeɪnz/	derived
+levodopa's	/ˌliː.vəʊˈdəʊ.pəz/	derived
+levosimendan's	/ˌliː.voʊ.sɪˈmɛnˌdænz/	derived
+Liebermeister's	/ˈliː.bə.maɪ.stəz/	derived
+lignocaine's	/ˈlɪɡ.nəʊ.keɪnz/	derived
+Lugol's	/ˈluː.ɡɒlz/	derived
+Lussac's	/ˈluː.sæks/	derived
+lymphocytes	/ˈlɪm.fə.saɪts/	derived
+lysosomes	/ˈlaɪ.sə.səʊmz/	derived
+macrophage's	/ˈmæk.rə.feɪdʒɪz/	derived
+macrophages	/ˈmæk.rə.feɪdʒɪz/	derived
+mannitol's	/ˈmæn.ɪ.tɒlz/	derived
+Meissner's	/ˈmaɪs.nəz/	derived
+metabolites	/mɪˈtæb.ə.laɪts/	derived
+metaraminol's	/ˌmɛt.əˈɹæm.ɪ.nɒlz/	derived
+metarterioles	/ˌmɛt.ɑːˈtɪə.ri.əʊlz/	derived
+metformin's	/mɛtˈfɔː.mɪnz/	derived
+methadone's	/ˈmɛθ.əd.əʊnz/	derived
+methyldopa's	/ˌmiː.θaɪlˈdəʊ.pəz/	derived
+methylxanthines	/ˌmiː.θaɪlˈzæn.θiːnz/	derived
+metoclopramide's	/ˌmɛt.əˈkləʊ.pɹə.mʌɪdz/	derived
+micelles	/maɪˈsɛlz/	derived
+midazolam's	/mʌɪˈdeɪ.zəʊ.lamz/	derived
+milrinone's	/ˈmɪl.ɹəˌnoʊnz/	derived
+morphine's	/ˈmoː.fiːnz/	derived
+motoneurones	/ˌməʊ.təʊˈnjʊə.rəʊnz/	derived
+myasthenics	/ˌmaɪ.əsˈθɛn.ɪks/	derived
+myocytes	/ˈmaɪ.ə.saɪts/	derived
+nalbuphine's	/ˈnæl.bjuː.fiːnz/	derived
+naloxone's	/nəˈlɒk.səʊnz/	derived
+naltrexone's	/nælˈtɹɛk.səʊnz/	derived
+neonate's	/ˈniː.əʊ.neɪts/	derived
+neonates	/ˈniː.əʊ.neɪts/	derived
+neostigmine's	/ˌniː.əˈstɪɡ.miːnz/	derived
+nephrons	/ˈnɛf.rɒnz/	derived
+neurones	/ˈnjʊə.rəʊnz/	derived
+neuropeptides	/ˌnjʊə.rəʊˈpɛp.taɪdz/	derived
+nociceptor's	/ˌnəʊ.sɪˈsɛp.təz/	derived
+nociceptors	/ˌnəʊ.sɪˈsɛp.təz/	derived
+noradrenaline's	/nɔːɹəˈdɹɛnəlɪnz/	derived
+obtunds	/ɒbˈtʌndz/	derived
+oestrogens	/ˈiː.strə.dʒənz/	derived
+ondansetron's	/ɒnˈdæn.sə.tɹɒnz/	derived
+organophosphates	/ɔːˌɡæn.əʊˈfɒs.feɪts/	derived
+osmoles	/ˈɒz.məʊlz/	derived
+oxytocin's	/ɑksiˈtoʊsɪnz/	derived
+paediatrics	/ˌpiː.diˈæt.rɪks/	derived
+pancuronium's	/ˌpæŋ.kjʊˈɹəʊ.ni.əmz/	derived
+paracetamol's	/ˌpæ.ɹəˈsɛt.əm.ɒlz/	derived
+parturients	/pɑːˈtjʊə.ri.ənts/	derived
+peptidases	/ˈpɛp.tɪ.deɪzɪz/	derived
+pethidine's	/ˈpɛθ.ɪ.diːnz/	derived
+phagocytes	/ˈfæɡ.ə.saɪts/	derived
+phenanthrenes	/fɪˈnæn.θriːnz/	derived
+phenothiazines	/ˌfiː.nəʊˈθaɪ.ə.ziːnz/	derived
+phenoxybenzamine's	/fɪˌnɒk.siˈbɛn.zə.miːnz/	derived
+phentolamine's	/fɛnˈtɒl.ə.miːnz/	derived
+phenylephrine's	/ˌfiː.nʌɪlˈɛf.ɹɪnz/	derived
+phenylpiperidines	/ˌfiː.naɪl.pɪˈpɛr.ɪ.diːnz/	derived
+phosphorylates	/fɒsˈfɒr.ɪ.leɪts/	derived
+plasminogen's	/plæzˈmɪn.ə.dʒənz/	derived
+pneumocytes	/ˈnjuː.mə.saɪts/	derived
+podocytes	/ˈpɒd.ə.saɪts/	derived
+Poiseuille's	/pwɑːˈzɜː.iz/	derived
+polymyxins	/ˌpɒl.iˈmɪk.sɪnz/	derived
+prasugrel's	/ˈpɹæs.ʊ.ɡɹɛlz/	derived
+prazosin's	/ˈpræz.ə.sɪnz/	derived
+propofol's	/ˈpɹəʊ.pəf.ɒlz/	derived
+propranolol's	/prəʊˈpræn.ə.lɒlz/	derived
+prostaglandins	/ˌprɒs.təˈɡlæn.dɪnz/	derived
+prostanoids	/ˈprɒs.tə.nɔɪdz/	derived
+proteases	/ˈprəʊ.ti.eɪzɪz/	derived
+pyrogens	/ˈpaɪ.rə.dʒənz/	derived
+pyruvates	/paɪˈruː.veɪts/	derived
+Raynaud's	/ˈɹeɪ.nəʊz/	derived
+Regnault's	/rəˈnjəʊz/	derived
+remifentanil's	/ˌɹɛm.ɪˈfɛn.təˌnɪlz/	derived
+rivaroxaban's	/ˌɹɪv.əˈɹɑk.səˌbænz/	derived
+Rocci's	/ˈrɒtʃ.iz/	derived
+rocuronium's	/ˌɹɑk.jəˈɹoʊ.ni.əmz/	derived
+ropivacaine's	/ɹoʊˈpɪv.əˌkeɪnz/	derived
+salicylates	/səˈlɪs.ɪ.leɪts/	derived
+scalenes	/ˈskeɪ.liːnz/	derived
+secretagogues	/sɪˈkriː.tə.ɡɒɡz/	derived
+sotalol's	/ˈsəʊ.tə.lɒlz/	derived
+sphincters	/ˈsfɪŋk.təz/	derived
+spironolactone's	/ˌspʌɪ.ɹən.əʊˈlæk.təʊnz/	derived
+sternocleidomastoids	/ˌstɜː.nəʊˌklaɪ.dəʊˈmæs.tɔɪdz/	derived
+streptokinase's	/ˌstrɛp.təʊˈkaɪ.neɪzɪz/	derived
+sucralfate's	/ˈsuː.krəl.feɪts/	derived
+sufentanil's	/suˈfɛn.təˌnɪlz/	derived
+sugammadex's	/suːˈɡæm.ə.dɛksɪz/	derived
+sulfonylureas	/ˌsʌl.fə.naɪl.jʊˈriː.əz/	derived
+suxamethonium's	/ˌsʌk.sə.mɪˈθəʊ.ni.əmz/	derived
+syndecans	/ˈsɪn.dɪ.kænz/	derived
+tapentadol's	/təˈpɛn.tə.dɒlz/	derived
+tautomers	/ˈtɔː.tə.məz/	derived
+teratogens	/təˈræt.ə.dʒənz/	derived
+tetracyclines	/ˌtɛ.trəˈsaɪ.kliːnz/	derived
+thiazides	/ˈθaɪ.ə.zaɪdz/	derived
+thiopentone's	/ˌθaɪ.əʊˈpɛn.təʊnz/	derived
+thromboxanes	/θrɒmˈbɒk.seɪnz/	derived
+tolvaptan's	/tɒlˈvæp.tænz/	derived
+tramadol's	/ˈtɹæm.əˌdɔlz/	derived
+transaminases	/trænzˈæm.ɪ.neɪzɪz/	derived
+triglycerides	/traɪˈɡlɪs.ə.raɪdz/	derived
+tubercles	/ˈtjuː.bə.kəlz/	derived
+tubules	/ˈtjuː.bjuːlz/	derived
+Tuffier's	/ˈtuː.fi.eɪz/	derived
+turbinates	/ˈtɜː.bɪ.nəts/	derived
+tyrosines	/ˈtaɪ.rə.siːnz/	derived
+uterotonics	/ˌjuː.tə.rəʊˈtɒn.ɪks/	derived
+vasodilators	/ˌveɪ.zəʊ.daɪˈleɪ.təz/	derived
+vasopressors	/ˌveɪ.zəʊˈprɛs.əz/	derived
+vecuronium's	/ˌvɛk.jəˈɹoʊ.ni.əmz/	derived
+venules	/ˈvɛn.juːlz/	derived
+Virchow's	/ˈfɪə.kəʊz/	derived
+warfarin's	/ˈwɔː.fə.ɹɪnz/	derived
+Wernicke's	/ˈvɜː.nɪ.kəz/	derived
+zymogens	/ˈzaɪ.mə.dʒənz/	derived
