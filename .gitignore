@@ -9,3 +9,12 @@ local.properties
 .DS_Store
 captures/
 .cxx/
+.kotlin/
+*.aab
+
+# Private or large local files: signing keys, Anki decks, old builds
+*.keystore
+*.jks
+keystore.properties
+*.apkg
+/apk/
