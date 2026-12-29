@@ -51,6 +51,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getString(KEY_LEXICON_MODE, "off") ?: "off"
         set(value) = prefs.edit().putString(KEY_LEXICON_MODE, value).apply()
 
+    /** What the error log records; a [com.ankidrive.app.log.LogLevel] value. */
+    var logLevel: String
+        get() = prefs.getString(KEY_LOG_LEVEL, "errors") ?: "errors"
+        set(value) = prefs.edit().putString(KEY_LOG_LEVEL, value).apply()
+
     /** Set by Close; cleared by an explicit deck start. Survives process death so a later
      *  Bluetooth/steering-wheel Play can't silently restart the last deck. */
     var sessionClosed: Boolean
@@ -81,6 +86,7 @@ class AppPrefs(context: Context) {
         private const val KEY_SESSION_CLOSED = "session_closed"
         private const val KEY_PRONUNCIATIONS = "pronunciations"
         private const val KEY_LEXICON_MODE = "lexicon_mode"
+        private const val KEY_LOG_LEVEL = "log_level"
         private const val KEY_LAST_DECK_ID = "last_deck_id"
         private const val KEY_LAST_DECK_NAME = "last_deck_name"
     }

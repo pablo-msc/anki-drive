@@ -36,7 +36,9 @@
     <string name="test_speech_hint">Type text to hear it</string>
     <string name="speak_test">Speak</string>
     <string name="settings_error_log_header">Error log</string>
-    <string name="error_log_empty">No errors recorded.</string>
+    <string name="log_level_label">Log level</string>
+    <string name="log_level_help">Each level also records the levels above it in the list. Off: nothing. Errors: errors, crashes and hangs. Warnings: also slow AnkiDroid calls and speech faults. Info: also start, pause, grade, skip and bury. Debug: also each button press, AnkiDroid call and speech start or stop. The event lines hold card numbers, not card text. The oldest lines are removed when the log is full.</string>
+    <string name="error_log_empty">Nothing recorded.</string>
     <string name="copy_error_log">Copy log</string>
     <string name="clear_error_log">Clear log</string>
 </resources>

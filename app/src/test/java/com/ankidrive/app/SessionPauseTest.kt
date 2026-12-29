@@ -13,7 +13,10 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.support.v4.media.session.MediaSessionCompat
 import com.ankidrive.app.anki.AnkiContract
+import com.ankidrive.app.log.EventLog
+import com.ankidrive.app.log.LogLevel
 import com.ankidrive.app.service.AnkiDriveService
+import com.ankidrive.app.session.AppPrefs
 import com.ankidrive.app.session.CardSide
 import com.ankidrive.app.session.DriveSessionState
 import com.ankidrive.app.session.SessionStateStore
@@ -202,6 +205,19 @@ class SessionPauseTest {
         waitUntil("deck complete") { !state.isActive }
         assertNull(tts().lastSpokenText)
         assertTrue(state.statusMessage.startsWith("Deck complete"))
+    }
+
+    @Test
+    fun debugLogShowsTheSessionWithoutCardText() {
+        val app = RuntimeEnvironment.getApplication()
+        EventLog.clear(app)
+        AppPrefs(app).logLevel = LogLevel.DEBUG.prefValue
+        gradeAndHoldNextCard()
+        loadNextCard()
+        val log = EventLog.read(app).joinToString("\n")
+        assertTrue(log, log.contains("INFO grade ease=3 note=1"))
+        assertTrue(log, log.contains("DEBUG input"))
+        for (text in listOf("arterial", "plasma", "nmol")) assertFalse(log, log.contains(text))
     }
 
     private fun gradeAndHoldNextCard() {

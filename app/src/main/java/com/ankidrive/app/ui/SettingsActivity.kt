@@ -24,6 +24,8 @@ import com.ankidrive.app.R
 import com.ankidrive.app.anki.BundledLexicon
 import com.ankidrive.app.anki.PronunciationDictionary
 import androidx.core.widget.doAfterTextChanged
+import com.ankidrive.app.log.EventLog
+import com.ankidrive.app.log.LogLevel
 import com.ankidrive.app.databinding.ActivitySettingsBinding
 import com.ankidrive.app.service.AnkiDriveService
 import com.ankidrive.app.session.AppPrefs
@@ -444,34 +446,70 @@ class SettingsActivity : AppCompatActivity() {
     // ---- Error log -------------------------------------------------------------------------
 
     private fun setupErrorLog() {
+        val levels = LogLevel.entries
+        val labels = levels.map {
+            when (it) {
+                LogLevel.OFF -> "Off"
+                LogLevel.ERRORS -> "Errors (default)"
+                LogLevel.WARNINGS -> "Warnings"
+                LogLevel.INFO -> "Info"
+                LogLevel.DEBUG -> "Debug"
+            }
+        }
+        binding.spinnerLogLevel.adapter =
+            ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        binding.spinnerLogLevel.setSelection(levels.indexOf(LogLevel.fromPref(prefs.logLevel)), false)
+        binding.spinnerLogLevel.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                levels.getOrNull(position)?.let { prefs.logLevel = it.prefValue }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+
         binding.tvErrorLog.setOnClickListener {
             // Tap to expand / collapse the full log.
             val expanded = binding.tvErrorLog.maxLines == Int.MAX_VALUE
             binding.tvErrorLog.maxLines = if (expanded) COLLAPSED_LOG_LINES else Int.MAX_VALUE
         }
         binding.btnCopyError.setOnClickListener {
-            val log = AnkiDriveApp.getLastCrash(this)
-            if (log.isNullOrBlank()) return@setOnClickListener
+            val log = logText(EventLog.read(this))
+            if (log.isBlank()) return@setOnClickListener
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("AnkiDrive Error", log))
             Toast.makeText(this, "Error log copied to clipboard", Toast.LENGTH_SHORT).show()
         }
         binding.btnClearError.setOnClickListener {
             AnkiDriveApp.clearLastCrash(this)
+            EventLog.clear(this)
             renderErrorLog()
             Toast.makeText(this, "Error log cleared", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun renderErrorLog() {
-        val log = AnkiDriveApp.getLastCrash(this)
-        val hasLog = !log.isNullOrBlank()
+        val events = EventLog.read(this)
+        val shown = events.take(MAX_SHOWN_EVENTS)
+        val more = events.size - shown.size
+        val log = logText(shown) + if (more > 0) "\n… $more older events: use Copy log." else ""
+        val hasLog = log.isNotBlank()
         binding.tvErrorLog.text = if (hasLog) log else getString(R.string.error_log_empty)
         binding.btnCopyError.isEnabled = hasLog
         binding.btnClearError.isEnabled = hasLog
     }
 
+    /** The errors, then [events], each newest first. */
+    private fun logText(events: List<String>): String {
+        val errors = AnkiDriveApp.getLastCrash(this)?.takeIf { it.isNotBlank() }
+        val eventText = events.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "EVENTS (newest first)\n")
+        return listOfNotNull(errors, eventText).joinToString("\n\n==========\n\n")
+    }
+
     private companion object {
+        /** The rest is only in "Copy log": a very long text makes the screen slow. */
+        const val MAX_SHOWN_EVENTS = 200
         const val COLLAPSED_LOG_LINES = 12
     }
 }

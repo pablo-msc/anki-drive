@@ -19,7 +19,7 @@
 - **Close Button:** Ends the session in the app or on the Android Auto screen so it can't be restarted by an accidental button press (see below).
 - **Phone Backup Screen:** Mirrors the live card Question/Answer (scrollable for long cards), the number of cards reviewed, remaining and skipped, and full controls (plus keyboard/clicker shortcuts: `Space`/`Enter`, `1`–`4`, `R`, `S`, `B`).
 - **Settings Screen (⚙ on the main screen):** TTS speed (`0.7x`–`1.5x`), the bracket-voice switch, voices, bracket pitch (`0.70`–`1.30`, drag the slider or tap the number to type an exact value), image and equation skip, keep screen on, and the error log.
-- **Error Log:** Errors, crashes, hangs and unexpected app shutdowns are saved with timestamps under **Settings → Error log**, with **Copy log** and **Clear log** buttons for troubleshooting.
+- **Error Log:** Errors, crashes, hangs and unexpected app shutdowns are saved with timestamps under **Settings → Error log**, with **Copy log** and **Clear log** buttons for troubleshooting. **Log level** sets how much is recorded: **Off**, **Errors** (the default), **Warnings**, **Info** or **Debug**. The size is limited, and event lines hold card numbers, not card text.
 - **Stability Safeguards:** Grades are saved even if another card becomes due while you listen (no repeated cards), a card whose grade can't be saved is buried until tomorrow, AnkiDroid calls time out instead of hanging the session, TTS reconnects if the speech engine dies, and audio focus is handled for calls and navigation prompts.
 - **Restricted Control:** Only Anki Drive itself and known media surfaces (Android Auto, system media controls, Bluetooth, Google Assistant) can browse or control the session.
 

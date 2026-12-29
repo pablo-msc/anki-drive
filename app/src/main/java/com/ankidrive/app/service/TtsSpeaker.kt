@@ -7,8 +7,8 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
-import android.util.Log
 import com.ankidrive.app.AnkiDriveApp
+import com.ankidrive.app.log.EventLog
 import com.ankidrive.app.anki.PhoneticMarkup
 import com.ankidrive.app.anki.SpeechSegmenter
 import java.util.Locale
@@ -80,7 +80,7 @@ class TtsSpeaker(context: Context) {
     }
 
     private fun onEngineInit(engine: TextToSpeech?, status: Int) {
-        Log.i(LOG_TAG, "TTS init status=$status engine=${engine?.defaultEngine}")
+        EventLog.info(appContext, LOG_TAG, "TTS init status=$status engine=${engine?.defaultEngine}")
         if (isShutdown || engine == null || engine !== tts) return
         if (status == TextToSpeech.SUCCESS) {
             setupEngine(engine)
@@ -116,24 +116,24 @@ class TtsSpeaker(context: Context) {
             engine.setAudioAttributes(attrs)
             engine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                 override fun onStart(utteranceId: String?) {
-                    if (utteranceId?.startsWith("anki_speech") == true) Log.i(LOG_TAG, "speak start $utteranceId")
+                    if (utteranceId?.startsWith("anki_speech") == true) EventLog.debug(appContext, LOG_TAG, "speak start $utteranceId")
                 }
 
                 override fun onDone(utteranceId: String?) {
-                    if (utteranceId?.startsWith("anki_speech") == true) Log.i(LOG_TAG, "speak done $utteranceId")
+                    if (utteranceId?.startsWith("anki_speech") == true) EventLog.debug(appContext, LOG_TAG, "speak done $utteranceId")
                 }
 
                 override fun onStop(utteranceId: String?, interrupted: Boolean) {
-                    if (utteranceId?.startsWith("anki_speech") == true) Log.i(LOG_TAG, "speak stopped $utteranceId")
+                    if (utteranceId?.startsWith("anki_speech") == true) EventLog.debug(appContext, LOG_TAG, "speak stopped $utteranceId")
                 }
 
                 @Deprecated("Deprecated in Java")
                 override fun onError(utteranceId: String?) {
-                    Log.w(LOG_TAG, "speak ERROR $utteranceId")
+                    EventLog.warn(appContext, LOG_TAG, "speak ERROR $utteranceId")
                 }
 
                 override fun onError(utteranceId: String?, errorCode: Int) {
-                    Log.w(LOG_TAG, "speak ERROR $utteranceId code=$errorCode")
+                    EventLog.warn(appContext, LOG_TAG, "speak ERROR $utteranceId code=$errorCode")
                 }
             })
 

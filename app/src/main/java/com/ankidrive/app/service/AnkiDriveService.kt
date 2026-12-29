@@ -37,6 +37,7 @@ import com.ankidrive.app.anki.BundledLexicon
 import com.ankidrive.app.anki.MedicalTextCleaner
 import com.ankidrive.app.anki.PhoneticMarkup
 import com.ankidrive.app.anki.PronunciationDictionary
+import com.ankidrive.app.log.EventLog
 import com.ankidrive.app.session.AppPrefs
 import com.ankidrive.app.session.CardSide
 import com.ankidrive.app.session.SessionStateStore
@@ -155,7 +156,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     }
 
     override fun onDestroy() {
-        Log.w(LOG_TAG, "onDestroy (session active=${SessionStateStore.state.value.isActive})")
+        info("onDestroy (session active=${SessionStateStore.state.value.isActive})")
         serviceScope.cancel()
         ankiIoScope.cancel()
         keepAlive.stop()
@@ -245,7 +246,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         rootHints: Bundle?
     ): BrowserRoot? {
         if (!isAllowedBrowserClient(clientPackageName, clientUid)) {
-            Log.w(LOG_TAG, "Refused media browser connection from $clientPackageName (uid $clientUid)")
+            warn("Refused media browser connection from $clientPackageName (uid $clientUid)")
             return null
         }
         return BrowserRoot(ROOT_ID, null)
@@ -367,9 +368,10 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         cardOpJob = serviceScope.launch(block = block)
     }
 
-    private fun trace(msg: String) {
-        Log.i(LOG_TAG, msg)
-    }
+    // For the error log in Settings. Note numbers only, never card text.
+    private fun warn(msg: String) = EventLog.warn(this, LOG_TAG, msg)
+    private fun info(msg: String) = EventLog.info(this, LOG_TAG, msg)
+    private fun trace(msg: String) = EventLog.debug(this, LOG_TAG, msg)
 
     /**
      * Runs a blocking AnkiDroid ContentProvider call off the main thread with a hard timeout.
@@ -392,7 +394,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 IllegalStateException("$name did not return within ${timeoutMs}ms")
             )
         } else if (took > SLOW_CALL_LOG_MS) {
-            Log.w(LOG_TAG, "$name slow: ${took}ms")
+            warn("$name slow: ${took}ms")
         } else {
             trace("$name ok in ${took}ms")
         }
@@ -558,6 +560,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             return
         }
 
+        info("start deck=$deckId")
         val reopening = SessionStateStore.state.value.isClosed || prefs.sessionClosed
         if (reopening) reopenSession()
 
@@ -596,7 +599,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
      * (across restarts too) until a deck is explicitly picked again.
      */
     private fun closeSession() {
-        trace("closeSession")
+        info("closeSession")
         cardOpJob?.cancel()
         cardOpJob = null
         pendingDeckStart = false
@@ -640,7 +643,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
     /** Undo [closeSession] for an explicit deck start. */
     private fun reopenSession() {
-        trace("reopenSession")
+        info("reopenSession")
         prefs.sessionClosed = false
         SessionStateStore.update { it.copy(isClosed = false) }
         try {
@@ -695,7 +698,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     }
 
     private fun pauseSession() {
-        trace("pauseSession")
+        info("pauseSession")
         if (isCardOpInFlight()) pauseRequestedDuringCardOp = true
         tts.stop()
         keepAlive.stop()
@@ -777,7 +780,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         tts.stop()
 
         launchCardOp {
-            trace("grade ease=$safeEase note=${card.noteId} ord=${card.cardOrd}")
+            info("grade ease=$safeEase note=${card.noteId} ord=${card.cardOrd}")
             val result = ankiCall("answerCard") {
                 repository.saveGrade(card.deckId, card.noteId, card.cardOrd, safeEase, elapsed)
             }
@@ -787,7 +790,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 failToPaused("AnkiDroid stopped responding while saving the grade. Tap Play to continue.")
                 return@launchCardOp
             }
-            trace("answer result=$result")
+            info("answer result=$result")
             if (result == AnswerResult.FAILED) {
                 SessionStateStore.update {
                     it.copy(lastError = "Failed to save grade to AnkiDroid, and could not bury the card.")
@@ -816,7 +819,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         // AnkiDroid only accepts answers for the top card, so a skipped card can't simply stay in
         // the queue ahead of the others: fetchNextCard buries it (back tomorrow, or via Unbury).
         skippedKeys.add(card.noteId to card.cardOrd)
-        trace("skip note=${card.noteId} ord=${card.cardOrd}")
+        info("skip note=${card.noteId} ord=${card.cardOrd}")
         SessionStateStore.update {
             it.copy(
                 skippedCount = skippedKeys.size,
@@ -833,7 +836,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         tts.stop()
 
         launchCardOp {
-            trace("bury note=${card.noteId} ord=${card.cardOrd}")
+            info("bury note=${card.noteId} ord=${card.cardOrd}")
             val ok = ankiCall("buryCard") {
                 repository.buryCard(card.noteId, card.cardOrd)
             }
@@ -915,11 +918,11 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             val res = ankiCall("fetchNextCard") {
                 repository.fetchNextCard(deckId, skippedKeys, skipImages, skipEquations)
             } ?: FetchResult.Error("AnkiDroid stopped responding while loading the next card. Tap Play to retry.")
-            trace(
+            info(
                 "fetchNextCard -> " + when (res) {
                     is FetchResult.Card -> "Card note=${res.card.noteId} ord=${res.card.cardOrd} buried=${res.newlySkippedCount}"
                     is FetchResult.DeckComplete -> "DeckComplete buried=${res.newlySkippedCount}"
-                    is FetchResult.Error -> "Error: ${res.message}"
+                    is FetchResult.Error -> "Error: ${res.message.substringBefore(": ")}"
                 }
             )
             when (res) {
@@ -1006,7 +1009,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
      * it a second time. Resuming reloads from AnkiDroid instead.
      */
     private fun failToPaused(message: String) {
-        Log.w(LOG_TAG, "failToPaused: $message")
+        warn("failToPaused: ${message.substringBefore(": ")}") // The rest can be exception text.
         keepAlive.stop()
         SessionStateStore.update {
             it.copy(

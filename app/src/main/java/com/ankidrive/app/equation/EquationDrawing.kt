@@ -8,10 +8,10 @@ import android.graphics.Paint
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ReplacementSpan
-import android.util.Log
 import com.ankidrive.app.anki.DisplayText
 import com.ankidrive.app.anki.math.Equation
 import com.ankidrive.app.anki.math.EquationLines
+import com.ankidrive.app.log.EventLog
 import io.ratex.RaTeXEngine
 import io.ratex.RaTeXFontLoader
 import io.ratex.RaTeXRenderer
@@ -37,7 +37,8 @@ object EquationDrawing {
                 .takeIf { it.widthPx >= 1f && it.totalHeightPx >= 1f }
         } catch (t: Throwable) {
             // Throwable: a missing native library is an Error, and must not stop the session.
-            Log.w(LOG_TAG, "Cannot draw equation: ${t.message}")
+            // Not the message: it can hold the equation, and the log must not hold card text.
+            EventLog.warn(context, LOG_TAG, "Cannot draw equation: ${t.javaClass.simpleName}")
             null
         }
 
