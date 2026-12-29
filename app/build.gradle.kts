@@ -10,8 +10,8 @@ android {
         applicationId = "com.ankidrive.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.0.3"
+        versionCode = 8
+        versionName = "1.0.8"
     }
 
     buildTypes {

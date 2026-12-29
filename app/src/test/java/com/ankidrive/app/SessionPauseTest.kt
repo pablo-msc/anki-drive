@@ -9,6 +9,7 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.media.AudioManager
 import android.net.Uri
+import android.os.Bundle
 import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.support.v4.media.session.MediaSessionCompat
@@ -41,7 +42,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Runs the real service against a simulated AnkiDroid: a pause during a load must stay a pause. */
+/** Runs the real service against a simulated AnkiDroid: pauses during a load, and repeated presses. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = AnkiDriveApp::class)
 class SessionPauseTest {
@@ -239,6 +240,64 @@ class SessionPauseTest {
         for (text in listOf("arterial", "plasma", "nmol")) assertFalse(log, log.contains(text))
     }
 
+    @Test
+    fun doublePressShowsTheAnswerButDoesNotGradeIt() {
+        press { onSkipToNext() }
+        pressAfter(500) { onSkipToNext() }
+        // Another control, and the phone's Good button, are ignored too.
+        pressAfter(500) { onSkipToPrevious() }
+        pressAfter(400) { onCustomAction(AnkiDriveService.ACTION_GRADE, Bundle().apply { putInt(AnkiDriveService.EXTRA_EASE, 3) }) }
+        assertEquals(CardSide.ANSWER, state.side)
+        assertEquals(emptyList<String>(), FakeAnkiDroid.changes.toList())
+
+        // 1.5 seconds after the first press: the ignored presses did not make the time longer.
+        pressAfter(100) { onSkipToNext() }
+        waitUntil("next card") { state.currentCard?.noteId == 2L }
+        assertEquals(listOf("grade 1"), FakeAnkiDroid.changes.toList())
+    }
+
+    @Test
+    fun theSettingChangesTheTimeAtOnce() {
+        AppPrefs(service).repeatPressMs = 3000
+        press { onSkipToNext() }
+        assertEquals("2 seconds after the start press", CardSide.QUESTION, state.side)
+        pressAfter(1000) { onSkipToNext() }
+        assertEquals(CardSide.ANSWER, state.side)
+
+        AppPrefs(service).repeatPressMs = 400
+        pressAfter(399) { onSkipToNext() }
+        assertEquals(emptyList<String>(), FakeAnkiDroid.changes.toList())
+        pressAfter(1) { onSkipToNext() }
+        waitUntil("next card") { state.currentCard?.noteId == 2L }
+    }
+
+    @Test
+    fun pauseAndCloseAreNeverIgnored() {
+        press { onSkipToNext() }
+        pressAfter(10) { onCustomAction(AnkiDriveService.ACTION_STOP_SESSION, null) }
+        assertTrue(state.isPaused)
+        // The phone's Pause button becomes Resume: its second press must not resume.
+        pressAfter(300) { onPlay() }
+        assertTrue(state.isPaused)
+        press { onPlay() }
+        assertFalse(state.isPaused)
+        pressAfter(10) { onStop() }
+        assertTrue(state.isPaused)
+        pressAfter(10) { onCustomAction(AnkiDriveService.ACTION_CLOSE, null) }
+        assertTrue(state.isClosed)
+    }
+
+    @Test
+    fun ignoredPressIsInTheDebugLog() {
+        val app = RuntimeEnvironment.getApplication()
+        EventLog.clear(app)
+        AppPrefs(app).logLevel = LogLevel.DEBUG.prefValue
+        press { onSkipToNext() }
+        pressAfter(500) { onSkipToNext() }
+        val log = EventLog.read(app).joinToString("\n")
+        assertTrue(log, log.contains("input 'next' IGNORED: 500ms after the last press, minimum 1500ms"))
+    }
+
     private fun gradeAndHoldNextCard() {
         press { onSkipToNext() }
         FakeAnkiDroid.gate = CountDownLatch(1)
@@ -254,7 +313,11 @@ class SessionPauseTest {
     private fun pause() = press { onCustomAction(AnkiDriveService.ACTION_STOP_SESSION, null) }
 
     private fun press(control: MediaSessionCompat.Callback.() -> Unit) {
-        ShadowSystemClock.advanceBy(Duration.ofSeconds(1)) // past the double-press filter
+        pressAfter(2000, control) // past the double-press filter
+    }
+
+    private fun pressAfter(ms: Long, control: MediaSessionCompat.Callback.() -> Unit) {
+        ShadowSystemClock.advanceBy(Duration.ofMillis(ms))
         controls.control()
         shadowOf(Looper.getMainLooper()).idle()
     }

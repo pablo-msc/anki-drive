@@ -420,6 +420,29 @@ class SettingsActivity : AppCompatActivity() {
             applyKeepScreenOn(isChecked)
             pushSettingsToStore()
         }
+
+        val choices = AppPrefs.REPEAT_PRESS_CHOICES_MS
+        val labels = choices.map { ms ->
+            val seconds = if (ms % 1000 == 0) "${ms / 1000}" else String.format(Locale.US, "%.1f", ms / 1000f)
+            val unit = if (ms == 1000) "second" else "seconds"
+            "$seconds $unit" + when (ms) {
+                AppPrefs.DEFAULT_REPEAT_PRESS_MS -> " (default)"
+                AppPrefs.MIN_REPEAT_PRESS_MS -> " (minimum)"
+                else -> ""
+            }
+        }
+        binding.spinnerRepeatPress.adapter =
+            ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
+                setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+            }
+        binding.spinnerRepeatPress.setSelection(choices.indexOf(prefs.repeatPressMs).coerceAtLeast(0), false)
+        binding.spinnerRepeatPress.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                choices.getOrNull(position)?.let { prefs.repeatPressMs = it }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
     }
 
     private fun applyKeepScreenOn(enabled: Boolean) {

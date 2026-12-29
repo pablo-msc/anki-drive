@@ -324,6 +324,27 @@
                         android:checked="false"
                         android:text="@string/keep_screen_on_label"
                         android:textSize="14sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/repeat_press_label"
+                        android:textSize="14sp" />
+
+                    <Spinner
+                        android:id="@+id/spinnerRepeatPress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:contentDescription="@string/repeat_press_label"
+                        android:minHeight="44dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:alpha="0.8"
+                        android:text="@string/repeat_press_help"
+                        android:textSize="13sp" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

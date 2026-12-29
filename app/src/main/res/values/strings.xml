@@ -24,6 +24,8 @@
     <string name="bracket_pitch_label">Bracket pitch</string>
     <string name="bracket_pitch_edit_hint">Bracket pitch value, tap to type an exact number</string>
     <string name="keep_screen_on_label">Keep phone screen on</string>
+    <string name="repeat_press_label">Ignore repeated presses within</string>
+    <string name="repeat_press_help">Prevents an accidental double press from showing the answer and grading it immediately. Applies to the car, headphone and phone controls for a card. Pause and Close always work immediately.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_speech_header">Speech</string>
     <string name="settings_review_header">Review</string>
