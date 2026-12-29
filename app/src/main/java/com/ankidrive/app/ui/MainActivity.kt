@@ -286,7 +286,7 @@ class MainActivity : AppCompatActivity() {
                 binding.tvStatusBanner.text = state.lastError
             }
 
-            binding.tvSessionStats.text = "Reviewed: ${state.reviewedCount} | Skipped: ${state.skippedCount}"
+            binding.tvSessionStats.text = state.phoneStats
             binding.tvDeckProgress.text = if (state.deckName.isNotBlank()) {
                 "${state.deckName} • ${state.statusMessage}"
             } else {

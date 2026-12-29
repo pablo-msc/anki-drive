@@ -130,7 +130,7 @@
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:gravity="end"
-                    android:text="Reviewed: 0 | Skipped: 0"
+                    android:text="Reviewed: 0 | Remaining: –\nSkipped: 0"
                     android:textSize="12sp" />
             </LinearLayout>
 

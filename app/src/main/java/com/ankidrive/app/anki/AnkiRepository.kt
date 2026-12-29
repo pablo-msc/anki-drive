@@ -94,22 +94,8 @@ class AnkiRepository(private val context: Context) {
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idIdx)
                     val name = cursor.getString(nameIdx) ?: "Deck $id"
-                    var learn = 0
-                    var review = 0
-                    var newCnt = 0
-                    if (countsIdx >= 0) {
-                        val rawCounts = cursor.getString(countsIdx)
-                        if (!rawCounts.isNullOrBlank()) {
-                            try {
-                                val arr = JSONArray(rawCounts)
-                                learn = arr.optInt(0, 0)
-                                review = arr.optInt(1, 0)
-                                newCnt = arr.optInt(2, 0)
-                            } catch (_: Throwable) {
-                            }
-                        }
-                    }
-                    decks.add(DeckInfo(id, name, learn, review, newCnt))
+                    val counts = parseCounts(if (countsIdx >= 0) cursor.getString(countsIdx) else null)
+                    decks.add(DeckInfo(id, name, counts?.get(0) ?: 0, counts?.get(1) ?: 0, counts?.get(2) ?: 0))
                 }
             } ?: return Result.failure(
                 IllegalStateException("Could not query AnkiDroid. Enable 'AnkiDroid API' in AnkiDroid > Settings > Advanced.")
@@ -131,6 +117,43 @@ class AnkiRepository(private val context: Context) {
                     t
                 )
             )
+        }
+    }
+
+    /** AnkiDroid's learning, review and new counts, in that order; null if they can't be read. */
+    private fun parseCounts(raw: String?): List<Int>? {
+        if (raw.isNullOrBlank()) return null
+        return try {
+            val arr = JSONArray(raw)
+            List(3) { arr.optInt(it, 0) }
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
+    /**
+     * Cards still due today in [deckId] and its subdecks (learning + review + new), the same as
+     * AnkiDroid's deck list. Returns -1 if AnkiDroid gives no count.
+     */
+    fun countRemaining(deckId: Long): Int {
+        return try {
+            context.contentResolver.query(
+                AnkiContract.DECK_ALL_URI,
+                arrayOf(AnkiContract.Deck.DECK_ID, AnkiContract.Deck.DECK_COUNTS),
+                null,
+                null,
+                null
+            )?.use { cursor ->
+                val idIdx = cursor.getColumnIndexOrThrow(AnkiContract.Deck.DECK_ID)
+                val countsIdx = cursor.getColumnIndexOrThrow(AnkiContract.Deck.DECK_COUNTS)
+                while (cursor.moveToNext()) {
+                    if (cursor.getLong(idIdx) == deckId) return parseCounts(cursor.getString(countsIdx))?.sum() ?: -1
+                }
+                -1
+            } ?: -1
+        } catch (t: Throwable) {
+            AnkiDriveApp.saveError(context, "CountRemaining", t)
+            -1
         }
     }
 

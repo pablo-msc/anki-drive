@@ -20,7 +20,8 @@ data class DriveSessionState(
     val side: CardSide = CardSide.QUESTION,
     val reviewedCount: Int = 0,
     val skippedCount: Int = 0,
-    val dueEstimate: Int = 0,
+    /** Cards still due today in the deck, with the current card; null while not known. */
+    val remainingCount: Int? = null,
     val statusMessage: String = "Select a deck and tap Start (or pick a deck in Android Auto).",
     val ttsSpeed: Float = 1.1f,
     val skipImages: Boolean = true,
@@ -29,7 +30,24 @@ data class DriveSessionState(
     val lastError: String? = null,
     /** The user pressed Close: nothing but an explicit deck start may begin a session. */
     val isClosed: Boolean = false
-)
+) {
+    /** The counts on the phone screen. Skipped is on its own line so that long counts fit. */
+    val phoneStats: String
+        get() = "Reviewed: $reviewedCount | Remaining: ${remainingCount ?: "\u2013"}\nSkipped: $skippedCount"
+
+    /** The counts on the small line of the car screen. */
+    val carStats: String
+        get() = "$reviewedCount done" + (remainingCount?.let { " \u2022 $it left" } ?: "")
+
+    /** One card left the queue. AnkiDroid's own count replaces this when the next card loads. */
+    fun remainingAfterCard(): Int? = remainingCount?.let { (it - 1).coerceAtLeast(0) }
+
+    /**
+     * The count to show with a card on screen: [counted] from AnkiDroid, or the last known count if
+     * AnkiDroid gave none. The card on screen is always one of the remaining cards.
+     */
+    fun remainingWithCard(counted: Int?): Int? = (counted ?: remainingCount)?.coerceAtLeast(1)
+}
 
 object SessionStateStore {
     private val _state = MutableStateFlow(DriveSessionState())

@@ -372,16 +372,16 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
      * later button press. Running it in a separate scope lets us give up and recover; the stray
      * call finishes (or not) in the background. Returns null on timeout.
      */
-    private suspend fun <T : Any> ankiCall(name: String, block: () -> T): T? {
+    private suspend fun <T : Any> ankiCall(name: String, timeoutMs: Long = ANKI_CALL_TIMEOUT_MS, block: () -> T): T? {
         val start = SystemClock.elapsedRealtime()
         val deferred = ankiIoScope.async { block() }
-        val result = withTimeoutOrNull(ANKI_CALL_TIMEOUT_MS) { deferred.await() }
+        val result = withTimeoutOrNull(timeoutMs) { deferred.await() }
         val took = SystemClock.elapsedRealtime() - start
         if (result == null) {
             Log.w(LOG_TAG, "$name TIMED OUT after ${took}ms")
             AnkiDriveApp.saveError(
                 this, "AnkiDroidTimeout",
-                IllegalStateException("$name did not return within ${ANKI_CALL_TIMEOUT_MS}ms")
+                IllegalStateException("$name did not return within ${timeoutMs}ms")
             )
         } else if (took > SLOW_CALL_LOG_MS) {
             Log.w(LOG_TAG, "$name slow: ${took}ms")
@@ -504,7 +504,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             val lastId = if (st.deckId != -1L) st.deckId else prefs.lastDeckId
             if (lastId != -1L) {
                 val name = st.deckName.ifBlank { prefs.lastDeckName.ifBlank { "Anki Deck" } }
-                startDeckSession(lastId, name, st.dueEstimate)
+                startDeckSession(lastId, name, st.remainingCount)
             } else {
                 tts.speak("Pick a deck in Android Auto or on your phone to start.", prefs.ttsSpeed)
             }
@@ -539,7 +539,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         }
     }
 
-    private fun startDeckSession(deckId: Long, deckName: String, dueEstimate: Int) {
+    private fun startDeckSession(deckId: Long, deckName: String, remainingCount: Int?) {
         if (!requestAudioFocus()) {
             SessionStateStore.update { it.copy(lastError = "Could not gain audio focus (is a call in progress?).") }
             tts.speak("Could not start. Another app is using audio.", prefs.ttsSpeed)
@@ -561,7 +561,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 isPaused = false,
                 deckId = deckId,
                 deckName = deckName,
-                dueEstimate = dueEstimate,
+                remainingCount = remainingCount,
                 reviewedCount = if (it.deckId == deckId && !reopening) it.reviewedCount else 0,
                 skippedCount = skippedKeys.size,
                 lastError = null,
@@ -652,7 +652,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         val card = st.currentCard
         if (card == null) {
             if (st.deckId != -1L) {
-                startDeckSession(st.deckId, st.deckName, st.dueEstimate)
+                startDeckSession(st.deckId, st.deckName, st.remainingCount)
             }
             return
         }
@@ -770,7 +770,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             SessionStateStore.update {
                 it.copy(
                     reviewedCount = it.reviewedCount + if (result == AnswerResult.SAVED) 1 else 0,
-                    dueEstimate = (it.dueEstimate - 1).coerceAtLeast(0),
+                    remainingCount = it.remainingAfterCard(),
                     lastError = null
                 )
             }
@@ -819,7 +819,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             }
             SessionStateStore.update {
                 it.copy(
-                    dueEstimate = (it.dueEstimate - 1).coerceAtLeast(0),
+                    remainingCount = it.remainingAfterCard(),
                     statusMessage = "Card buried until tomorrow."
                 )
             }
@@ -896,6 +896,10 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             when (res) {
                 is FetchResult.Card -> {
                     val card = res.card
+                    // Count again for each card: learning cards come back, and skipped or buried
+                    // cards leave the queue. No count must never stop the card.
+                    val counted = ankiCall("countRemaining", COUNT_TIMEOUT_MS) { repository.countRemaining(deckId) }
+                        ?.takeIf { it >= 0 }
                     // Skip/bury may have been pressed while paused, in which case focus and the
                     // keep-alive were released; re-acquire before we start talking.
                     requestAudioFocus()
@@ -906,6 +910,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                             isActive = true,
                             isPaused = false,
                             currentCard = card,
+                            remainingCount = it.remainingWithCard(counted),
                             side = CardSide.QUESTION,
                             skippedCount = skippedKeys.size,
                             lastError = null,
@@ -930,6 +935,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                             isActive = false,
                             isPaused = false,
                             currentCard = null,
+                            remainingCount = 0,
                             skippedCount = skippedTotal,
                             statusMessage = msg
                         )
@@ -1106,7 +1112,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 st.side == CardSide.QUESTION -> "QUESTION"
                 else -> "ANSWER"
             }
-            val album = "$sideLabel • ${st.deckName} • ${st.reviewedCount} done"
+            val album = "$sideLabel • ${st.deckName} • ${st.carStats}"
 
             val metadata = MediaMetadataCompat.Builder()
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, lines.title)
@@ -1332,6 +1338,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         const val NOTIF_ID = 4201
         private const val TRANSPORT_DEBOUNCE_MS = 400L
         private const val ANKI_CALL_TIMEOUT_MS = 20_000L
+        private const val COUNT_TIMEOUT_MS = 3_000L
         private const val SLOW_CALL_LOG_MS = 2_000L
 
         const val ACTION_REPLAY = "com.ankidrive.app.ACTION_REPLAY"
