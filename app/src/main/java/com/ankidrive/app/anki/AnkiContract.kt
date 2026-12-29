@@ -8,6 +8,7 @@ object AnkiContract {
     const val PERMISSION = "com.ichi2.anki.permission.READ_WRITE_DATABASE"
 
     val DECK_ALL_URI: Uri = Uri.parse("content://$AUTHORITY/decks")
+    val DECK_SELECTED_URI: Uri = Uri.parse("content://$AUTHORITY/selected_deck")
     val REVIEW_INFO_URI: Uri = Uri.parse("content://$AUTHORITY/schedule")
     val NOTES_URI: Uri = Uri.parse("content://$AUTHORITY/notes")
 

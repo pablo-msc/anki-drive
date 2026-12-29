@@ -309,23 +309,53 @@ class AnkiRepository(private val context: Context) {
         return null
     }
 
-    enum class AnswerResult { SAVED, NOT_AT_TOP, FAILED }
-
-    /**
-     * Saves a grade, but only if the card is still at the top of AnkiDroid's queue. Otherwise
-     * AnkiDroid rejects the answer internally ("not at top of queue") while still reporting
-     * success, which used to make the same card come back over and over. A different card can
-     * reach the top while one is being shown, e.g. a learning card whose step timer ran out.
-     */
-    fun answerCardIfTop(deckId: Long, noteId: Long, cardOrd: Int, ease: Int, timeTakenMs: Long): AnswerResult {
-        val top = try {
-            queryTopCard(deckId)
+    /** Saves a grade for the card that was shown; see [GradeSaver]. */
+    fun saveGrade(deckId: Long, noteId: Long, cardOrd: Int, ease: Int, timeTakenMs: Long): AnswerResult {
+        return try {
+            GradeSaver(gradeQueue).save(deckId, noteId, cardOrd, ease, timeTakenMs).also {
+                if (it != AnswerResult.SAVED) {
+                    AnkiDriveApp.saveError(
+                        context, "SaveGrade",
+                        IllegalStateException("Grade $ease not saved for note $noteId card $cardOrd: $it")
+                    )
+                }
+            }
         } catch (t: Throwable) {
-            AnkiDriveApp.saveError(context, "AnswerTopCheck", t)
-            null
-        } ?: return AnswerResult.FAILED
-        if (top.noteId != noteId || top.cardOrd != cardOrd) return AnswerResult.NOT_AT_TOP
-        return if (answerCard(noteId, cardOrd, ease, timeTakenMs)) AnswerResult.SAVED else AnswerResult.FAILED
+            AnkiDriveApp.saveError(context, "SaveGrade", t)
+            AnswerResult.FAILED
+        }
+    }
+
+    private val gradeQueue = object : GradeQueue {
+        override fun topCard(deckId: Long): Pair<Long, Int>? =
+            queryTopCard(deckId)?.let { it.noteId to it.cardOrd }
+
+        override fun selectedDeck(): Long? =
+            context.contentResolver.query(AnkiContract.DECK_SELECTED_URI, null, null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use null
+                cursor.getLong(cursor.getColumnIndexOrThrow(AnkiContract.Deck.DECK_ID))
+            }
+
+        override fun selectDeck(deckId: Long): Boolean {
+            val values = ContentValues().apply { put(AnkiContract.Deck.DECK_ID, deckId) }
+            return context.contentResolver.update(AnkiContract.DECK_SELECTED_URI, values, null, null) > 0
+        }
+
+        override fun otherDeck(deckId: Long): Long? =
+            context.contentResolver.query(AnkiContract.DECK_ALL_URI, null, null, null, null)?.use { cursor ->
+                val idIdx = cursor.getColumnIndexOrThrow(AnkiContract.Deck.DECK_ID)
+                while (cursor.moveToNext()) {
+                    val id = cursor.getLong(idIdx)
+                    if (id != deckId) return@use id
+                }
+                // AnkiDroid hides the built-in Default deck from this list while it is empty.
+                DEFAULT_DECK_ID.takeIf { it != deckId }
+            }
+
+        override fun sendGrade(noteId: Long, cardOrd: Int, ease: Int, timeTakenMs: Long): Boolean =
+            answerCard(noteId, cardOrd, ease, timeTakenMs)
+
+        override fun bury(noteId: Long, cardOrd: Int): Boolean = buryCard(noteId, cardOrd)
     }
 
     fun answerCard(noteId: Long, cardOrd: Int, ease: Int, timeTakenMs: Long): Boolean {
@@ -362,5 +392,6 @@ class AnkiRepository(private val context: Context) {
     private companion object {
         val CLOZE_REGEX = Regex("""\{\{c\d+::""")
         const val MAX_AUTO_BURY_PER_FETCH = 200
+        const val DEFAULT_DECK_ID = 1L
     }
 }

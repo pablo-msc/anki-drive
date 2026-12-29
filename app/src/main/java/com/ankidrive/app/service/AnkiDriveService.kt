@@ -31,6 +31,7 @@ import com.ankidrive.app.AnkiDriveApp
 import com.ankidrive.app.R
 import com.ankidrive.app.anki.AnkiContract
 import com.ankidrive.app.anki.AnkiRepository
+import com.ankidrive.app.anki.AnswerResult
 import com.ankidrive.app.anki.FetchResult
 import com.ankidrive.app.anki.BundledLexicon
 import com.ankidrive.app.anki.MedicalTextCleaner
@@ -748,24 +749,18 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         cardOpJob = serviceScope.launch {
             trace("grade ease=$safeEase note=${card.noteId} ord=${card.cardOrd}")
             val result = ankiCall("answerCard") {
-                repository.answerCardIfTop(card.deckId, card.noteId, card.cardOrd, safeEase, elapsed)
+                repository.saveGrade(card.deckId, card.noteId, card.cardOrd, safeEase, elapsed)
             }
             if (result == null) {
+                // Not known if the grade was saved. If the card comes back, fetchNextCard buries it.
+                skippedKeys.add(card.noteId to card.cardOrd)
                 failToPaused("AnkiDroid stopped responding while saving the grade. Tap Play to continue.")
                 return@launch
             }
             trace("answer result=$result")
-            if (result == AnkiRepository.AnswerResult.NOT_AT_TOP) {
-                // Another card (typically a learning card whose timer ran out) is now first in
-                // AnkiDroid's queue, so this grade can't be saved. Show that card; this one will
-                // come back later in the session.
-                tts.speak("Another card is due first.", prefs.ttsSpeed)
-                loadNextCardInternal(card.deckId)
-                return@launch
-            }
-            if (result != AnkiRepository.AnswerResult.SAVED) {
+            if (result == AnswerResult.FAILED) {
                 SessionStateStore.update {
-                    it.copy(lastError = "Failed to save grade to AnkiDroid.")
+                    it.copy(lastError = "Failed to save grade to AnkiDroid, and could not bury the card.")
                 }
                 tts.speak("Could not save grade to AnkiDroid.", prefs.ttsSpeed)
                 return@launch
@@ -773,7 +768,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
             SessionStateStore.update {
                 it.copy(
-                    reviewedCount = it.reviewedCount + 1,
+                    reviewedCount = it.reviewedCount + if (result == AnswerResult.SAVED) 1 else 0,
                     dueEstimate = (it.dueEstimate - 1).coerceAtLeast(0),
                     lastError = null
                 )
