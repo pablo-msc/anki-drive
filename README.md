@@ -47,6 +47,15 @@
 ```
 The debug APK is generated at `app/build/outputs/apk/debug/app-debug.apk`. It is also downloadable [here](https://github.com/wilkiebear/anki-drive/releases/latest).
 
+### Release builds
+`./gradlew assembleRelease` makes `app/build/outputs/apk/release/app-release-unsigned.apk`. No key is necessary for this. To sign the APK on Windows:
+```powershell
+powershell -ExecutionPolicy Bypass -File tools\release\sign_release.ps1 -Apk app-release-unsigned.apk
+```
+The script reads the key at `%USERPROFILE%\AndroidKeys\anki-drive-release.jks` (use `-Key` for a different file) and asks for the password. Add `-UpdateFromOldKey` to let the APK update an app that has the old (debug) key, on Android 9 or later.
+
+As an alternative, Gradle can sign the APK. Set `ankiDriveKeystore`, `ankiDriveKeyAlias` and `ankiDriveKeystorePassword` in `~/.gradle/gradle.properties`, or as environment variables with the prefix `ORG_GRADLE_PROJECT_`. Never put a key or a password in this repository.
+
 ### Updating the pronunciation list
 The bundled list lives in `app/src/main/assets/pronunciations.tsv` and is generated from `tools/lexicon`:
 1. Add terms to `tools/lexicon/terms.txt` (and hand-written IPA for anything Wiktionary lacks to `tools/lexicon/manual_ipa.tsv`).
