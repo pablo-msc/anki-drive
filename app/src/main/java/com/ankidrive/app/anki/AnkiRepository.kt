@@ -9,13 +9,16 @@ import com.ankidrive.app.AnkiDriveApp
 import com.ankidrive.app.equation.EquationArtProvider
 import com.ankidrive.app.session.AppPrefs
 import org.json.JSONArray
+import java.util.concurrent.ConcurrentHashMap
 
 data class DeckInfo(
     val id: Long,
     val name: String,
     val learnCount: Int,
     val reviewCount: Int,
-    val newCount: Int
+    val newCount: Int,
+    /** [name] without its parent decks, for the car; see [shortDeckNames]. */
+    val shortName: String = name
 ) {
     val totalDue: Int get() = learnCount + reviewCount + newCount
 
@@ -27,6 +30,29 @@ data class DeckInfo(
         return "$totalDue due ($learnCount learn, $reviewCount rev, $newCount new)"
     }
 }
+
+/**
+ * The last part of each deck name: "Primary::05 Respiratory" becomes "05 Respiratory". If two decks
+ * then have the same name, they keep as many parent decks as necessary to tell them apart.
+ */
+fun shortDeckNames(names: List<String>): Map<String, String> {
+    fun endings(name: String): List<String> {
+        val levels = name.split("::")
+        return levels.indices.reversed().map { levels.drop(it).joinToString(" \u203a ") }
+    }
+    val uses = names.distinct().flatMap(::endings).groupingBy { it }.eachCount()
+    return names.associateWith { name -> endings(name).let { all -> all.firstOrNull { uses[it] == 1 } ?: all.last() } }
+}
+
+/** One text of a card that is shown and read by itself. */
+data class CardPart(
+    /** Names the text on the screen and on the button that reads it. */
+    val label: String,
+    val text: DisplayText,
+    val speech: String,
+    /** Address of a picture of the equations, for the car screen. */
+    val art: String? = null
+)
 
 data class ReviewCard(
     val noteId: Long,
@@ -43,8 +69,15 @@ data class ReviewCard(
     val answerText: DisplayText = DisplayText(answerDisplay),
     /** Address of a picture of the equations on each side, for the car screen. */
     val questionArt: String? = null,
-    val answerArt: String? = null
-)
+    val answerArt: String? = null,
+    /** Texts after the answer that are read only on request, in this order. */
+    val moreParts: List<CardPart> = emptyList()
+) {
+    val question: CardPart get() = CardPart("Question", questionText, questionSpeech, questionArt)
+
+    /** The answer, then [moreParts]. */
+    val answerParts: List<CardPart> get() = listOf(CardPart("Answer", answerText, answerSpeech, answerArt)) + moreParts
+}
 
 sealed class FetchResult {
     data class Card(val card: ReviewCard, val newlySkippedCount: Int) : FetchResult()
@@ -101,7 +134,8 @@ class AnkiRepository(private val context: Context) {
                 IllegalStateException("Could not query AnkiDroid. Enable 'AnkiDroid API' in AnkiDroid > Settings > Advanced.")
             )
 
-            val sorted = decks.sortedWith(
+            val shortNames = shortDeckNames(decks.map { it.name })
+            val sorted = decks.map { it.copy(shortName = shortNames.getValue(it.name)) }.sortedWith(
                 compareByDescending<DeckInfo> { it.totalDue > 0 }
                     .thenBy { it.name.lowercase() }
             )
@@ -191,7 +225,7 @@ class AnkiRepository(private val context: Context) {
 
                 val qa = if (synchronized(skippedKeys) { skippedKeys.contains(key) }) null
                 else loadQuestionAndAnswer(noteId, cardOrd)
-                val mustSkip = qa == null || listOf(qa.first, qa.second).any { side ->
+                val mustSkip = qa == null || listOf(qa.question, qa.answer).any { side ->
                     (skipImages && MedicalTextCleaner.hasImage(side)) ||
                         (MedicalTextCleaner.hasMath(side) && (skipEquations || !MedicalTextCleaner.canReadMath(side)))
                 }
@@ -208,8 +242,8 @@ class AnkiRepository(private val context: Context) {
                     return@repeat
                 }
 
-                val rawQ = qa!!.first
-                val rawA = qa.second
+                val rawQ = qa!!.question
+                val rawA = qa.answer
                 val qText = MedicalTextCleaner.displayText(rawQ).takeIf { it.text.isNotBlank() } ?: DisplayText("(Empty question)")
                 val aText = MedicalTextCleaner.displayText(rawA).takeIf { it.text.isNotBlank() } ?: DisplayText("(Empty answer)")
                 // Read per card, so pronunciation edits in Settings apply from the next card.
@@ -219,6 +253,15 @@ class AnkiRepository(private val context: Context) {
                 val mode = BundledLexicon.Mode.fromPref(appPrefs.lexiconMode)
                 val qSpeech = MedicalTextCleaner.cleanForSpeech(rawQ, fixes, lexicon, mode).ifBlank { "Blank question." }
                 val aSpeech = MedicalTextCleaner.cleanForSpeech(rawA, fixes, lexicon, mode).ifBlank { "Blank answer." }
+                // An Extra that can't be read only has no button: it is no reason to bury the card.
+                val extra = qa.extra?.takeUnless {
+                    MedicalTextCleaner.hasMath(it) && (skipEquations || !MedicalTextCleaner.canReadMath(it))
+                }?.let { raw ->
+                    val text = MedicalTextCleaner.displayText(raw)
+                    val speech = MedicalTextCleaner.cleanForSpeech(raw, fixes, lexicon, mode)
+                    if (speech.none { it.isLetterOrDigit() }) null
+                    else CardPart(EXTRA_FIELD, text, speech, EquationArtProvider.save(context, text.equations.map { it.equation }))
+                }
 
                 return FetchResult.Card(
                     card = ReviewCard(
@@ -235,7 +278,8 @@ class AnkiRepository(private val context: Context) {
                         questionText = qText,
                         answerText = aText,
                         questionArt = EquationArtProvider.save(context, qText.equations.map { it.equation }),
-                        answerArt = EquationArtProvider.save(context, aText.equations.map { it.equation })
+                        answerArt = EquationArtProvider.save(context, aText.equations.map { it.equation }),
+                        moreParts = listOfNotNull(extra)
                     ),
                     newlySkippedCount = newlyBuried
                 )
@@ -279,15 +323,37 @@ class AnkiRepository(private val context: Context) {
         }
     }
 
-    private fun loadQuestionAndAnswer(noteId: Long, cardOrd: Int): Pair<String, String>? {
+    /** The HTML of a card. [extra] is null if there is nothing to read. */
+    private data class CardHtml(val question: String, val answer: String, val extra: String? = null)
+
+    /** Field names of the note types that were already used. */
+    private val fieldNames = ConcurrentHashMap<Long, List<String>>()
+
+    /** Empty if AnkiDroid does not give the names; the card is then read without its extra text. */
+    private fun fieldNamesOf(noteTypeId: Long): List<String> = fieldNames[noteTypeId] ?: try {
+        context.contentResolver.query(
+            AnkiContract.noteTypeUri(noteTypeId),
+            arrayOf(AnkiContract.NoteType.FIELD_NAMES),
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0)?.split(FIELD_SEPARATOR) else null
+        }?.also { fieldNames[noteTypeId] = it } ?: emptyList()
+    } catch (t: Throwable) {
+        AnkiDriveApp.saveError(context, "FieldNames", t)
+        emptyList()
+    }
+
+    private fun loadQuestionAndAnswer(noteId: Long, cardOrd: Int): CardHtml? {
         // First inspect raw note fields: for Basic (non-Cloze) notes, flds[0] is Question and flds[1] is Answer,
-        // which cleanly excludes Extra and SourceNote fields from TTS.
+        // which cleanly excludes SourceNote and other fields from TTS. Extra is read only on request.
         // Only valid for the first card template: ord > 0 (e.g. the reverse card of "Basic (and reversed)")
         // asks field 1 and answers with field 0, so those use the rendered card instead.
         if (cardOrd == 0) try {
             context.contentResolver.query(
                 AnkiContract.noteUri(noteId),
-                arrayOf(AnkiContract.Note.FLDS),
+                arrayOf(AnkiContract.Note.FLDS, AnkiContract.Note.MID),
                 null,
                 null,
                 null
@@ -296,9 +362,16 @@ class AnkiRepository(private val context: Context) {
                     val fldsIdx = cursor.getColumnIndex(AnkiContract.Note.FLDS)
                     if (fldsIdx >= 0) {
                         val fldsRaw = cursor.getString(fldsIdx) ?: ""
-                        val parts = fldsRaw.split('\u001f')
+                        val parts = fldsRaw.split(FIELD_SEPARATOR)
                         if (parts.size >= 2 && !CLOZE_REGEX.containsMatchIn(fldsRaw) && parts[0].isNotBlank()) {
-                            return parts[0] to parts[1]
+                            val midIdx = cursor.getColumnIndex(AnkiContract.Note.MID)
+                            val names = if (midIdx >= 0 && parts.size > 2) fieldNamesOf(cursor.getLong(midIdx)) else emptyList()
+                            val extraIdx = names.indexOfFirst { it.equals(EXTRA_FIELD, ignoreCase = true) }
+                            return CardHtml(
+                                question = parts[0],
+                                answer = parts[1],
+                                extra = parts.getOrNull(extraIdx).takeIf { extraIdx >= 2 }?.let(MedicalTextCleaner::withoutPictures)
+                            )
                         }
                     }
                 }
@@ -326,7 +399,7 @@ class AnkiRepository(private val context: Context) {
                     AnkiContract.Card.ANSWER_SIMPLE,
                     AnkiContract.Card.ANSWER
                 ) ?: ""
-                q to a
+                CardHtml(q, a)
             }
         } catch (t: Throwable) {
             AnkiDriveApp.saveError(context, "LoadQA", t)
@@ -427,6 +500,8 @@ class AnkiRepository(private val context: Context) {
 
     private companion object {
         val CLOZE_REGEX = Regex("""\{\{c\d+::""")
+        const val FIELD_SEPARATOR = '\u001f'
+        const val EXTRA_FIELD = "Extra"
         const val MAX_AUTO_BURY_PER_FETCH = 200
         const val DEFAULT_DECK_ID = 1L
     }

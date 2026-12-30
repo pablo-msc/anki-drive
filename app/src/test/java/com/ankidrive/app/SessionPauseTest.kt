@@ -14,6 +14,7 @@ import android.os.Looper
 import android.speech.tts.TextToSpeech
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
+import android.support.v4.media.session.PlaybackStateCompat
 import com.ankidrive.app.anki.AnkiContract
 import com.ankidrive.app.log.EventLog
 import com.ankidrive.app.log.LogLevel
@@ -46,7 +47,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Runs the real service against a simulated AnkiDroid: pauses during a load, repeated presses, the count, and no presses. */
+/** Runs the real service against a simulated AnkiDroid: pauses during a load, repeated presses, the count, no presses, and Extra. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = AnkiDriveApp::class, shadows = [SessionPauseTest.SpeakingTts::class])
 class SessionPauseTest {
@@ -75,7 +76,7 @@ class SessionPauseTest {
                         addRow(columns.map { name ->
                             when (name) {
                                 "deck_id" -> DECK
-                                "deck_name" -> "Deck"
+                                "deck_name" -> "Med::Primary::10 Acid-Base"
                                 "deck_count" -> "[1,${queue.size},$newCards]"
                                 else -> null
                             }
@@ -89,8 +90,11 @@ class SessionPauseTest {
                     }
                 }
                 "notes" -> uri.pathSegments[1].let { id ->
-                    MatrixCursor(arrayOf("flds")).apply { addRow(arrayOf<Any>(CARDS.getValue(id.toLong()) + "\u001f\u001f")) }
+                    MatrixCursor(arrayOf("flds", "mid")).apply {
+                        addRow(arrayOf<Any>(CARDS.getValue(id.toLong()) + "\u001f$extra\u001fSource: not read", NOTE_TYPE))
+                    }
                 }
+                "models" -> fieldNames?.let { MatrixCursor(arrayOf("field_names")).apply { addRow(arrayOf<Any>(it)) } }
                 else -> null
             }
 
@@ -117,6 +121,14 @@ class SessionPauseTest {
 
             @Volatile
             var newCards = 20
+
+            /** The Extra field of each card. */
+            @Volatile
+            var extra = ""
+
+            /** Null: AnkiDroid gives no answer. */
+            @Volatile
+            var fieldNames: String? = FIELD_NAMES
         }
     }
 
@@ -133,6 +145,8 @@ class SessionPauseTest {
         FakeAnkiDroid.gate = null
         FakeAnkiDroid.countGate = null
         FakeAnkiDroid.newCards = 20
+        FakeAnkiDroid.extra = ""
+        FakeAnkiDroid.fieldNames = FIELD_NAMES
         SpeakingTts.speaking = false
         SessionStateStore.update { DriveSessionState() }
 
@@ -431,6 +445,114 @@ class SessionPauseTest {
         assertTrue(log, log.contains("input 'next' IGNORED: 500ms after the last press, minimum 1500ms"))
     }
 
+    @Test
+    fun extraIsReadOnlyOnRequest() {
+        loadSecondCardWith("The notes attribute it to the <b>parasternal</b> intercostals.")
+        assertEquals("Replay", firstIcon())
+        press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+        assertEquals("the question must not give the answer away", CardSide.QUESTION, state.side)
+        assertEquals(SECOND_QUESTION, tts().lastSpokenText)
+
+        press { onSkipToNext() }
+        assertEquals("40 nanomoles per litre", tts().lastSpokenText)
+        assertEquals("Extra", firstIcon())
+
+        press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+        assertEquals(EXTRA_SPEECH, tts().lastSpokenText)
+        assertTrue(carLine(), carLine().startsWith("EXTRA"))
+        assertEquals("Answer", firstIcon())
+
+        // Play repeats the text that was read last, also after a pause and after a navigation prompt.
+        tts().clearLastSpokenText()
+        press { onPlay() }
+        assertEquals(EXTRA_SPEECH, tts().lastSpokenText)
+        pause()
+        tts().clearLastSpokenText()
+        press { onPlay() }
+        assertEquals(EXTRA_SPEECH, tts().lastSpokenText)
+        tts().clearLastSpokenText()
+        val focus = privateField<AudioManager.OnAudioFocusChangeListener>(service, "focusChangeListener")
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        assertEquals(EXTRA_SPEECH, tts().lastSpokenText)
+
+        press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+        assertEquals("40 nanomoles per litre", tts().lastSpokenText)
+    }
+
+    @Test
+    fun aCardCanBeGradedFromItsExtra() {
+        loadSecondCardWith("Text")
+        press { onSkipToNext() }
+        press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+        press { onSkipToNext() }
+        waitUntil("third card") { state.currentCard?.noteId == 3L }
+        assertEquals(listOf("grade 1", "grade 2"), FakeAnkiDroid.changes.toList())
+        press { onSkipToNext() }
+        assertEquals("the next card starts with its answer", "Answer", state.shownPart?.label)
+    }
+
+    @Test
+    fun noExtraButtonIfThereIsNothingToRead() {
+        // A card of the primary deck that has only a picture with its caption.
+        loadSecondCardWith(
+            "<img src=\"anzca_c04_kp_30_5_msfp.png\" style=\"max-width:100%;background:#fff;\"><br>" +
+                "<span style=\"font-size:0.8em;\">Kam &amp; Power, Fig 30.5: Effect of mean systemic filling pressure.</span>"
+        )
+        assertEquals("a picture in Extra does not bury the card", listOf("grade 1"), FakeAnkiDroid.changes.toList())
+        assertNoExtra()
+    }
+
+    @Test
+    fun anEquationInExtraThatCannotBeReadDoesNotBuryTheCard() {
+        loadSecondCardWith("""\(\begin{matrix}a & b\end{matrix}\)""")
+        assertEquals(listOf("grade 1"), FakeAnkiDroid.changes.toList())
+        assertNoExtra()
+    }
+
+    @Test
+    fun aThirdFieldWithADifferentNameIsNotExtra() {
+        FakeAnkiDroid.fieldNames = "Front\u001fBack\u001fNotes\u001fSource"
+        loadSecondCardWith("Text")
+        assertNoExtra()
+    }
+
+    @Test
+    fun noFieldNamesOnlyMeansNoExtra() {
+        FakeAnkiDroid.fieldNames = null
+        loadSecondCardWith("Text")
+        assertNoExtra()
+    }
+
+    @Test
+    fun theCarShowsTheShortDeckName() {
+        assertEquals("10 Acid-Base", state.deckName)
+        assertTrue(carLine(), carLine().startsWith("QUESTION \u2022 10 Acid-Base \u2022"))
+    }
+
+    private fun assertNoExtra() {
+        press { onSkipToNext() }
+        assertEquals("Replay", firstIcon())
+        press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+        assertEquals("Answer", state.shownPart?.label)
+    }
+
+    /** Grades the first card (which has no Extra); the second card then has [extra]. */
+    private fun loadSecondCardWith(extra: String) {
+        FakeAnkiDroid.extra = extra
+        // The names of the first card's note type are already known: forget them.
+        privateField<MutableMap<Long, List<String>>>(privateField(service, "repository"), "fieldNames").clear()
+        press { onSkipToNext() }
+        press { onSkipToNext() }
+        waitUntil("second card") { state.currentCard?.noteId == 2L }
+    }
+
+    /** The first of the app's own icons in the car. */
+    private fun firstIcon(): String {
+        val session = privateField<Any>(privateField(service, "mediaSession"), "mImpl")
+        return ReflectionHelpers.getField<PlaybackStateCompat>(session, "mPlaybackState").customActions.first().name.toString()
+    }
+
     /** Grades the first card "Good"; the second card is then read, but AnkiDroid still counts. */
     private fun holdCountOfSecondCard(): CountDownLatch {
         press { onSkipToNext() }
@@ -495,9 +617,12 @@ class SessionPauseTest {
 
     private companion object {
         const val DECK = 7L
+        const val NOTE_TYPE = 9L
+        const val FIELD_NAMES = "Question\u001fAnswer\u001fExtra\u001fSourceNote"
+        const val EXTRA_SPEECH = "The notes attribute it to the parasternal intercostals."
         const val IDLE_MS = AnkiDriveService.IDLE_PAUSE_MS
 
-        /** Real cards of the ANZCA primary deck: Question and Answer, then Extra and SourceNote (empty). */
+        /** Real cards of the ANZCA primary deck: Question and Answer. The tests add Extra and SourceNote. */
         val CARDS = mapOf(
             1L to "What is the normal range of arterial pH?\u001f7.35\u20137.45",
             2L to "What is the plasma hydrogen ion concentration at pH 7.4?\u001f40 nmol/L",

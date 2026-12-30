@@ -1,5 +1,6 @@
 package com.ankidrive.app.session
 
+import com.ankidrive.app.anki.CardPart
 import com.ankidrive.app.anki.ReviewCard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,6 +19,8 @@ data class DriveSessionState(
     val deckName: String = "",
     val currentCard: ReviewCard? = null,
     val side: CardSide = CardSide.QUESTION,
+    /** Which of the card's answer parts is shown; 0 is the answer. Only used on the answer side. */
+    val answerPart: Int = 0,
     val reviewedCount: Int = 0,
     val skippedCount: Int = 0,
     /** Cards still due today in the deck, with the current card; null while not known. */
@@ -31,6 +34,19 @@ data class DriveSessionState(
     /** The user pressed Close: nothing but an explicit deck start may begin a session. */
     val isClosed: Boolean = false
 ) {
+    /** The text that is on the screen, and that Play and Replay read. */
+    val shownPart: CardPart?
+        get() = currentCard?.let { if (side == CardSide.QUESTION) it.question else it.answerParts[answerPart] }
+
+    private val nextPartIndex: Int
+        get() = if (currentCard == null || side == CardSide.QUESTION) 0 else (answerPart + 1) % currentCard.answerParts.size
+
+    /** What the "next part" button reads; after the last part, the answer again. Null if there is only an answer. */
+    val nextPart: CardPart?
+        get() = currentCard?.takeIf { side == CardSide.ANSWER && it.moreParts.isNotEmpty() }?.answerParts?.get(nextPartIndex)
+
+    fun withNextPart(): DriveSessionState = copy(answerPart = nextPartIndex)
+
     /** The counts on the phone screen. Skipped is on its own line so that long counts fit. */
     val phoneStats: String
         get() = "Reviewed: $reviewedCount | Remaining: ${remainingCount ?: "\u2013"}\nSkipped: $skippedCount"

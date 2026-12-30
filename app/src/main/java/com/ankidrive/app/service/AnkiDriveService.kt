@@ -305,7 +305,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                         for (deck in decks) {
                             val desc = MediaDescriptionCompat.Builder()
                                 .setMediaId("$DECK_PREFIX${deck.id}")
-                                .setTitle(deck.name)
+                                .setTitle(deck.shortName)
                                 .setSubtitle(deck.subtitleLabel())
                                 .build()
                             items.add(
@@ -475,7 +475,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                             SessionStateStore.update { it.copy(lastError = "Deck $deckId not found in AnkiDroid.") }
                             return@launch
                         }
-                        startDeckSession(deck.id, deck.name, deck.totalDue)
+                        startDeckSession(deck.id, deck.shortName, deck.totalDue)
                     } finally {
                         pendingDeckStart = false
                         settleForegroundAfterStart()
@@ -552,6 +552,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             if (!acceptTransport("custom $action", minGapMs)) return
             when (action) {
                 ACTION_REPLAY -> handleReplay()
+                ACTION_NEXT_PART -> handleNextPart()
                 ACTION_SKIP -> handleSkipSession()
                 ACTION_BURY -> handleBury()
                 // Used by the phone UI (only reachable by allowlisted MediaBrowser clients).
@@ -575,7 +576,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         if (!st.isActive || st.currentCard == null) {
             val lastId = if (st.deckId != -1L) st.deckId else prefs.lastDeckId
             if (lastId != -1L) {
-                val name = st.deckName.ifBlank { prefs.lastDeckName.ifBlank { "Anki Deck" } }
+                val name = st.deckName.ifBlank { prefs.lastDeckName.substringAfterLast("::").ifBlank { "Anki Deck" } }
                 startDeckSession(lastId, name, st.remainingCount)
             } else {
                 tts.speak("Pick a deck in Android Auto or on your phone to start.", prefs.ttsSpeed)
@@ -753,8 +754,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         ensureStarted()
         keepAlive.start()
         publishStateAndNotify()
-        val spoken = if (st.side == CardSide.QUESTION) card.questionSpeech else card.answerSpeech
-        speakCard(spoken)
+        st.shownPart?.let { speakCard(it.speech) }
     }
 
     private fun pauseSession(message: String = PAUSED_MESSAGE) {
@@ -800,30 +800,46 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             return
         }
         if (st.side == CardSide.ANSWER) {
-            speakCard(card.answerSpeech)
+            handleReplay()
             return
         }
 
         SessionStateStore.update {
             it.copy(
                 side = CardSide.ANSWER,
-                statusMessage = "Answer — Next: Good | Prev: Again | Play: Replay"
+                answerPart = 0,
+                statusMessage = answerStatus("Answer")
             )
         }
         publishStateAndNotify()
         speakCard(card.answerSpeech)
     }
 
-    private fun handleReplay() {
+    private fun answerStatus(part: String) = "$part — Next: Good | Prev: Again | Play: Replay"
+
+    /** Reads the next text of the answer side (Extra), or the answer again after the last one. */
+    private fun handleNextPart() {
         if (isCardOpInFlight()) return
         val st = SessionStateStore.state.value
-        val card = st.currentCard ?: return
         if (st.isPaused) {
             resumeSession()
             return
         }
-        val spoken = if (st.side == CardSide.QUESTION) card.questionSpeech else card.answerSpeech
-        speakCard(spoken)
+        val part = st.nextPart ?: return
+        SessionStateStore.update { it.withNextPart().copy(statusMessage = answerStatus(part.label)) }
+        publishStateAndNotify()
+        speakCard(part.speech)
+    }
+
+    private fun handleReplay() {
+        if (isCardOpInFlight()) return
+        val st = SessionStateStore.state.value
+        val part = st.shownPart ?: return
+        if (st.isPaused) {
+            resumeSession()
+            return
+        }
+        speakCard(part.speech)
     }
 
     private fun handleGrade(ease: Int) {
@@ -1121,12 +1137,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         val st = SessionStateStore.state.value
         publishPlaybackState(isPlaying = st.isActive && !st.isPaused)
         updateMetadataFromState()
-        val card = st.currentCard
-        if (card != null) {
-            val sideLabel = if (st.side == CardSide.QUESTION) "Question" else "Answer"
-            val body = if (st.side == CardSide.QUESTION) card.questionDisplay else card.answerDisplay
-            promoteForeground("${st.deckName} • $sideLabel", body.take(200))
-        }
+        st.shownPart?.let { promoteForeground("${st.deckName} • ${it.label}", it.text.text.take(200)) }
     }
 
     private fun publishPlaybackState(isPlaying: Boolean) {
@@ -1148,16 +1159,20 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 PlaybackStateCompat.ACTION_STOP or
                 PlaybackStateCompat.ACTION_PLAY_FROM_MEDIA_ID
 
+            // Play already reads the same text again, so on the answer side the first icon can be
+            // the way to more text. It is one icon that changes, so the other icons never move.
+            val nextPart = SessionStateStore.state.value.nextPart
+            val firstAction = if (nextPart == null) {
+                PlaybackStateCompat.CustomAction.Builder(ACTION_REPLAY, "Replay", R.drawable.ic_replay)
+            } else {
+                val icon = if (nextPart.label == "Answer") R.drawable.ic_replay else R.drawable.ic_extra
+                PlaybackStateCompat.CustomAction.Builder(ACTION_NEXT_PART, nextPart.label, icon)
+            }
+
             val playbackState = PlaybackStateCompat.Builder()
                 .setActions(actions)
                 .setState(stateCode, PlaybackStateCompat.PLAYBACK_POSITION_UNKNOWN, 1.0f)
-                .addCustomAction(
-                    PlaybackStateCompat.CustomAction.Builder(
-                        ACTION_REPLAY,
-                        "Replay",
-                        R.drawable.ic_replay
-                    ).build()
-                )
+                .addCustomAction(firstAction.build())
                 .addCustomAction(
                     PlaybackStateCompat.CustomAction.Builder(
                         ACTION_SKIP,
@@ -1211,22 +1226,17 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     private fun updateMetadataFromState() {
         try {
             val st = SessionStateStore.state.value
-            val card = st.currentCard
-            if (card == null) {
+            val part = st.shownPart
+            if (part == null) {
                 publishIdleMetadata()
                 return
             }
 
-            val text = (if (st.side == CardSide.QUESTION) card.questionDisplay else card.answerDisplay)
-                .take(600)
+            val text = part.text.text.take(600)
             // The card gets the title and subtitle; the control hints (fixed, learned quickly)
             // are left off so the text has more room. The small line says which side is shown.
             val lines = CarTextSplitter.split(text)
-            val sideLabel = when {
-                st.isPaused -> "PAUSED"
-                st.side == CardSide.QUESTION -> "QUESTION"
-                else -> "ANSWER"
-            }
+            val sideLabel = if (st.isPaused) "PAUSED" else part.label.uppercase()
             val album = "$sideLabel • ${st.deckName} • ${st.carStats}"
 
             val metadata = MediaMetadataCompat.Builder()
@@ -1235,8 +1245,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, album)
                 .putLong(MediaMetadataCompat.METADATA_KEY_DURATION, -1L)
                 .apply {
-                    val art = if (st.side == CardSide.QUESTION) card.questionArt else card.answerArt
-                    if (art != null) putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, art)
+                    if (part.art != null) putString(MediaMetadataCompat.METADATA_KEY_ALBUM_ART_URI, part.art)
                 }
                 .build()
 
@@ -1362,10 +1371,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 hasAudioFocus = true
                 if (replayOnFocusGain && st.isActive && !st.isPaused && !isCardOpInFlight()) {
                     // A nav prompt / delayed focus interrupted the card: read the current side again.
-                    st.currentCard?.let { card ->
-                        val spoken = if (st.side == CardSide.QUESTION) card.questionSpeech else card.answerSpeech
-                        speakCard(spoken)
-                    }
+                    st.shownPart?.let { speakCard(it.speech) }
                 }
                 replayOnFocusGain = false
             }
@@ -1458,6 +1464,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         private const val IDLE_CHECK_MS = 5_000L
 
         const val ACTION_REPLAY = "com.ankidrive.app.ACTION_REPLAY"
+        /** Reads the next text of the answer side; see [handleNextPart]. */
+        const val ACTION_NEXT_PART = "com.ankidrive.app.ACTION_NEXT_PART"
         const val ACTION_SKIP = "com.ankidrive.app.ACTION_SKIP"
         const val ACTION_BURY = "com.ankidrive.app.ACTION_BURY"
         const val ACTION_STOP_SESSION = "com.ankidrive.app.ACTION_STOP_SESSION"

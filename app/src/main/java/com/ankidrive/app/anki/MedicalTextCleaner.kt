@@ -13,6 +13,10 @@ data class DisplayText(val text: String, val equations: List<Placed> = emptyList
 object MedicalTextCleaner {
 
     private val IMG_REGEX = Regex("""<img\b""", RegexOption.IGNORE_CASE)
+    private val PICTURE_REGEX = Regex(
+        """<img\b[^>]*>(?:(?:\s|<br\s*/?>)*<span\b[^>]*font-size[^>]*>.*?</span>)?""",
+        setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
+    )
 
     /**
      * A dash between two numbers is a range in card text ("7.35–7.45", "10 - 20 mg"), so it is
@@ -92,6 +96,9 @@ object MedicalTextCleaner {
     )
 
     fun hasImage(rawHtml: String): Boolean = IMG_REGEX.containsMatchIn(rawHtml)
+
+    /** Removes each picture and the caption in small letters below it: neither is of use without the picture. */
+    fun withoutPictures(rawHtml: String): String = PICTURE_REGEX.replace(rawHtml, "")
 
     fun hasMath(rawHtml: String): Boolean = MathMarkup.hasMath(rawHtml)
 
