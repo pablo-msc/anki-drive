@@ -51,7 +51,11 @@ data class CardPart(
     val text: DisplayText,
     val speech: String,
     /** Address of a picture of the equations, for the car screen. */
-    val art: String? = null
+    val art: String? = null,
+    /** The button that reads this text, if it is not the same as [label]. */
+    val buttonLabel: String = label,
+    /** Read without a press after the part before it: a later section of the same text. */
+    val followsOn: Boolean = false
 )
 
 data class ReviewCard(
@@ -254,13 +258,32 @@ class AnkiRepository(private val context: Context) {
                 val qSpeech = MedicalTextCleaner.cleanForSpeech(rawQ, fixes, lexicon, mode).ifBlank { "Blank question." }
                 val aSpeech = MedicalTextCleaner.cleanForSpeech(rawA, fixes, lexicon, mode).ifBlank { "Blank answer." }
                 // An Extra that can't be read only has no button: it is no reason to bury the card.
-                val extra = qa.extra?.takeUnless {
-                    MedicalTextCleaner.hasMath(it) && (skipEquations || !MedicalTextCleaner.canReadMath(it))
-                }?.let { raw ->
-                    val text = MedicalTextCleaner.displayText(raw)
-                    val speech = MedicalTextCleaner.cleanForSpeech(raw, fixes, lexicon, mode)
-                    if (speech.none { it.isLetterOrDigit() }) null
-                    else CardPart(EXTRA_FIELD, text, speech, EquationArtProvider.save(context, text.equations.map { it.equation }))
+                val mathIsReadable = { html: String ->
+                    !MedicalTextCleaner.hasMath(html) || (!skipEquations && MedicalTextCleaner.canReadMath(html))
+                }
+                val sections = qa.extra?.let(ExtraSections::split).orEmpty()
+                val extra = if (sections.isNotEmpty()) {
+                    sections.mapIndexed { i, section ->
+                        val html = MedicalTextCleaner.withPicturesNamed(section.html)
+                        val text = MedicalTextCleaner.displayText(html)
+                        // One equation must not take the other sections away.
+                        val spoken = if (mathIsReadable(html)) html else "${section.title}. $UNREADABLE_SECTION"
+                        CardPart(
+                            label = "$EXTRA_FIELD ${i + 1}/${sections.size}",
+                            text = text,
+                            speech = MedicalTextCleaner.cleanForSpeech(spoken, fixes, lexicon, mode).ifBlank { section.title },
+                            art = EquationArtProvider.save(context, text.equations.map { it.equation }),
+                            buttonLabel = if (i == 0) EXTRA_FIELD else "Next section",
+                            followsOn = i > 0
+                        )
+                    }
+                } else {
+                    listOfNotNull(qa.extra?.let(MedicalTextCleaner::withoutPictures)?.takeIf(mathIsReadable)?.let { raw ->
+                        val text = MedicalTextCleaner.displayText(raw)
+                        val speech = MedicalTextCleaner.cleanForSpeech(raw, fixes, lexicon, mode)
+                        if (speech.none { it.isLetterOrDigit() }) null
+                        else CardPart(EXTRA_FIELD, text, speech, EquationArtProvider.save(context, text.equations.map { it.equation }))
+                    })
                 }
 
                 return FetchResult.Card(
@@ -279,7 +302,7 @@ class AnkiRepository(private val context: Context) {
                         answerText = aText,
                         questionArt = EquationArtProvider.save(context, qText.equations.map { it.equation }),
                         answerArt = EquationArtProvider.save(context, aText.equations.map { it.equation }),
-                        moreParts = listOfNotNull(extra)
+                        moreParts = extra
                     ),
                     newlySkippedCount = newlyBuried
                 )
@@ -370,7 +393,7 @@ class AnkiRepository(private val context: Context) {
                             return CardHtml(
                                 question = parts[0],
                                 answer = parts[1],
-                                extra = parts.getOrNull(extraIdx).takeIf { extraIdx >= 2 }?.let(MedicalTextCleaner::withoutPictures)
+                                extra = parts.getOrNull(extraIdx).takeIf { extraIdx >= 2 }
                             )
                         }
                     }
@@ -502,6 +525,7 @@ class AnkiRepository(private val context: Context) {
         val CLOZE_REGEX = Regex("""\{\{c\d+::""")
         const val FIELD_SEPARATOR = '\u001f'
         const val EXTRA_FIELD = "Extra"
+        const val UNREADABLE_SECTION = "This section has an equation. See it on your phone."
         const val MAX_AUTO_BURY_PER_FETCH = 200
         const val DEFAULT_DECK_ID = 1L
     }

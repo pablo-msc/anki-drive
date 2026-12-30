@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
@@ -58,7 +59,24 @@ class SessionPauseTest {
         @Implementation
         fun isSpeaking(): Boolean = speaking
 
+        /** The shadow reports the start and the end of a text through this. */
+        override fun getUtteranceProgressListener(): UtteranceProgressListener? {
+            val listener = super.getUtteranceProgressListener() ?: return null
+            return object : UtteranceProgressListener() {
+                override fun onStart(id: String?) = listener.onStart(id)
+                @Deprecated("Deprecated in Java")
+                override fun onError(id: String?) = Unit
+                override fun onDone(id: String?) {
+                    if (holdBack) held += listener to id!! else listener.onDone(id)
+                }
+            }
+        }
+
         companion object {
+            @Volatile
+            var holdBack = false
+            val held = CopyOnWriteArrayList<Pair<UtteranceProgressListener, String>>()
+
             @Volatile
             var speaking = false
         }
@@ -101,6 +119,7 @@ class SessionPauseTest {
         override fun update(uri: Uri, values: ContentValues?, selection: String?, args: Array<String>?): Int {
             val note = values!!.getAsLong(AnkiContract.ReviewInfo.NOTE_ID)
             changes += (if (values.containsKey(AnkiContract.ReviewInfo.BURY)) "bury" else "grade") + " $note"
+            values.getAsInteger(AnkiContract.ReviewInfo.EASE)?.let { grades += "grade $note ease $it" }
             queue.remove(note)
             return 1
         }
@@ -112,6 +131,7 @@ class SessionPauseTest {
         companion object {
             val queue = CopyOnWriteArrayList<Long>()
             val changes = CopyOnWriteArrayList<String>()
+            val grades = CopyOnWriteArrayList<String>()
 
             @Volatile
             var gate: CountDownLatch? = null
@@ -142,6 +162,8 @@ class SessionPauseTest {
         FakeAnkiDroid.queue.clear()
         FakeAnkiDroid.queue.addAll(listOf(1L, 2L, 3L))
         FakeAnkiDroid.changes.clear()
+        FakeAnkiDroid.grades.clear()
+        SpeakingTts.held.clear()
         FakeAnkiDroid.gate = null
         FakeAnkiDroid.countGate = null
         FakeAnkiDroid.newCards = 20
@@ -493,6 +515,68 @@ class SessionPauseTest {
     }
 
     @Test
+    fun aLongExtraIsReadSectionBySection() {
+        loadSecondCardWith(LONG_EXTRA)
+        press { onSkipToNext() }
+        assertEquals("Extra", firstIcon())
+        engineIsSlow {
+            press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+            assertEquals("Extra 1/3", state.shownPart?.label)
+            assertTrue(tts().lastSpokenText.toString().startsWith("Bicarbonate."))
+            assertEquals("Next section", firstIcon())
+
+            finishSpeech()
+            assertEquals("the next section needs no press", "Extra 2/3", state.shownPart?.label)
+            assertEquals("Carbamino. See the diagram on your phone.", tts().lastSpokenText)
+
+            // A pause does not end the section, and Play starts the same one again.
+            pause()
+            finishSpeech()
+            assertEquals("Extra 2/3", state.shownPart?.label)
+            tts().clearLastSpokenText()
+            press { onPlay() }
+            assertEquals("Carbamino. See the diagram on your phone.", tts().lastSpokenText)
+
+            press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+            assertEquals("a press goes to the next section", "Extra 3/3", state.shownPart?.label)
+            assertEquals("Answer", firstIcon())
+            finishSpeech()
+            assertEquals("nothing follows the last section", "Extra 3/3", state.shownPart?.label)
+
+            press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+            assertEquals("40 nanomoles per litre", tts().lastSpokenText)
+            finishSpeech()
+            assertEquals("Extra starts only with a press", "Answer", state.shownPart?.label)
+        }
+        assertEquals("a picture in Extra does not bury the card", listOf("grade 1"), FakeAnkiDroid.changes.toList())
+    }
+
+    @Test
+    fun backAndSkipStillGradeDuringALongExtra() {
+        loadSecondCardWith(LONG_EXTRA)
+        press { onSkipToNext() }
+        engineIsSlow {
+            press { onCustomAction(AnkiDriveService.ACTION_NEXT_PART, null) }
+            finishSpeech()
+            assertEquals("Extra 2/3", state.shownPart?.label)
+            press { onSkipToPrevious() }
+            waitUntil("third card") { state.currentCard?.noteId == 3L }
+            finishSpeech()
+            assertEquals(CardSide.QUESTION, state.side)
+        }
+        assertEquals(listOf("grade 1 ease 3", "grade 2 ease 1"), FakeAnkiDroid.grades.toList())
+    }
+
+    @Test
+    fun anUnreadableEquationTakesOnlyItsOwnSectionAway() {
+        loadSecondCardWith(LONG_EXTRA.replace("Henry's law", """\\(\begin{matrix}a & b\end{matrix}\\)"""))
+        press { onSkipToNext() }
+        val speech = state.currentCard!!.moreParts.map { it.speech }
+        assertEquals(3, speech.size)
+        assertEquals("Dissolved. This section has an equation. See it on your phone.", speech[2])
+    }
+
+    @Test
     fun noExtraButtonIfThereIsNothingToRead() {
         // A card of the primary deck that has only a picture with its caption.
         loadSecondCardWith(
@@ -528,6 +612,24 @@ class SessionPauseTest {
     fun theCarShowsTheShortDeckName() {
         assertEquals("10 Acid-Base", state.deckName)
         assertTrue(carLine(), carLine().startsWith("QUESTION \u2022 10 Acid-Base \u2022"))
+    }
+
+    /** Robolectric's engine says at once that a text is finished; here only [finishSpeech] says it. */
+    private fun engineIsSlow(block: () -> Unit) {
+        SpeakingTts.holdBack = true
+        try {
+            block()
+        } finally {
+            SpeakingTts.holdBack = false
+        }
+    }
+
+    /** Also sends the end of texts that were stopped or replaced, as a slow engine can do. */
+    private fun finishSpeech() {
+        val ended = SpeakingTts.held.toList()
+        SpeakingTts.held.clear()
+        ended.forEach { (listener, id) -> listener.onDone(id) }
+        shadowOf(Looper.getMainLooper()).idle()
     }
 
     private fun assertNoExtra() {
@@ -620,6 +722,9 @@ class SessionPauseTest {
         const val NOTE_TYPE = 9L
         const val FIELD_NAMES = "Question\u001fAnswer\u001fExtra\u001fSourceNote"
         const val EXTRA_SPEECH = "The notes attribute it to the parasternal intercostals."
+        val LONG_EXTRA = "<ul><li><b>Bicarbonate</b><ul><li>" + "Carbonic anhydrase is in the red cell. ".repeat(20) + "</li></ul></li>" +
+            "<li><b>Carbamino</b><br><img src=\"west_6-6.png\"><br><span class=\"cap\" style=\"font-size:13px\">Curves</span></li>" +
+            "<li><b>Dissolved</b><ul><li>Henry's law</li></ul></li></ul>"
         const val IDLE_MS = AnkiDriveService.IDLE_PAUSE_MS
 
         /** Real cards of the ANZCA primary deck: Question and Answer. The tests add Extra and SourceNote. */

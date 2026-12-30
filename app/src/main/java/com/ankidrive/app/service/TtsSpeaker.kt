@@ -34,7 +34,13 @@ class TtsSpeaker(context: Context) {
     private var isShutdown = false
 
     @Volatile
-    private var pendingSpeech: Pair<String, Float>? = null
+    private var pendingSpeech: Speech? = null
+
+    /** A text, and what to do when it was read to its end (not if it was stopped or replaced). */
+    private data class Speech(val text: String, val rate: Float, val onFinished: (() -> Unit)?)
+
+    /** The last piece of the text that is read now, with its [Speech.onFinished]. Main thread only. */
+    private var lastPiece: Pair<String, () -> Unit>? = null
 
     private var initAttempts = 0
 
@@ -86,9 +92,9 @@ class TtsSpeaker(context: Context) {
             setupEngine(engine)
             isReady = true
             initAttempts = 0
-            pendingSpeech?.let { (text, rate) ->
+            pendingSpeech?.let { (text, rate, onFinished) ->
                 pendingSpeech = null
-                speak(text, rate)
+                speak(text, rate, onFinished)
             }
         } else {
             AnkiDriveApp.saveError(appContext, "TtsInit", IllegalStateException("TextToSpeech init failed: status=$status"))
@@ -121,6 +127,12 @@ class TtsSpeaker(context: Context) {
 
                 override fun onDone(utteranceId: String?) {
                     if (utteranceId?.startsWith("anki_speech") == true) EventLog.debug(appContext, LOG_TAG, "speak done $utteranceId")
+                    // Called on a thread of the engine. A press can stop or replace the text before the main thread is free.
+                    mainHandler.post {
+                        val finished = lastPiece?.takeIf { it.first == utteranceId } ?: return@post
+                        lastPiece = null
+                        finished.second()
+                    }
                 }
 
                 override fun onStop(utteranceId: String?, interrupted: Boolean) {
@@ -174,20 +186,16 @@ class TtsSpeaker(context: Context) {
         }
     }
 
-    fun speak(text: String, rate: Float) {
+    /** Reads [text] in place of what is read now; [onFinished] is called only if it is read to its end. */
+    fun speak(text: String, rate: Float, onFinished: (() -> Unit)? = null) {
         if (isShutdown) return
-        val maxLen = try {
-            TextToSpeech.getMaxSpeechInputLength().coerceAtMost(3500)
-        } catch (_: Throwable) {
-            3500
-        }
-        // A phonetic mark cut in half by the length limit would be broken SSML: drop it.
-        val clean = PhoneticMarkup.dropUnfinished(text.trim().take(maxLen))
+        lastPiece = null
+        val clean = text.trim()
         if (clean.isEmpty()) return
 
         val engine = tts
         if (!isReady || engine == null) {
-            pendingSpeech = clean to rate
+            pendingSpeech = Speech(clean, rate, onFinished)
             if (engine == null && initAttempts >= MAX_INIT_ATTEMPTS) {
                 // Previous attempts exhausted: a new speak request is a good moment to try again.
                 initAttempts = 0
@@ -201,16 +209,17 @@ class TtsSpeaker(context: Context) {
             engine.playSilentUtterance(250L, TextToSpeech.QUEUE_FLUSH, "anki_leadin")
 
             // Voice, pitch and rate are captured per speak() call, so each piece can sound different.
-            val segments = if (distinctBracketVoice) {
+            val segments = (if (distinctBracketVoice) {
                 SpeechSegmenter.split(clean).ifEmpty { listOf(SpeechSegmenter.Segment(clean, false)) }
             } else {
                 listOf(SpeechSegmenter.Segment(clean, false))
-            }
+            }).flatMap { seg -> SpeechSegmenter.chunks(seg.text).map { seg.copy(text = it) } }
             val normalVoice = findVoice(engine, normalVoiceName) ?: engineDefaultVoice
             // No bracket voice chosen: use the normal voice at a lower pitch instead.
             val bracketVoice = findVoice(engine, bracketVoiceName)
             val stamp = System.currentTimeMillis()
             var result = TextToSpeech.SUCCESS
+            if (onFinished != null) lastPiece = "anki_speech_${stamp}_${segments.lastIndex}" to onFinished
             segments.forEachIndexed { idx, seg ->
                 if (seg.bracketed) {
                     // Same voice as normal text unless a separate bracket voice was chosen;
@@ -233,13 +242,15 @@ class TtsSpeaker(context: Context) {
 
             if (result == TextToSpeech.ERROR) {
                 // Engine connection is likely dead; rebuild it and speak once it's back.
-                pendingSpeech = clean to rate
+                lastPiece = null
+                pendingSpeech = Speech(clean, rate, onFinished)
                 initAttempts = 0
                 scheduleReinit()
             }
         } catch (t: Throwable) {
             AnkiDriveApp.saveError(appContext, "TtsSpeak", t)
-            pendingSpeech = clean to rate
+            lastPiece = null
+            pendingSpeech = Speech(clean, rate, onFinished)
             initAttempts = 0
             scheduleReinit()
         }
@@ -255,6 +266,7 @@ class TtsSpeaker(context: Context) {
 
     fun stop() {
         pendingSpeech = null
+        lastPiece = null
         if (isReady) {
             try {
                 tts?.stop()

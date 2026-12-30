@@ -32,6 +32,7 @@ import com.ankidrive.app.R
 import com.ankidrive.app.anki.AnkiContract
 import com.ankidrive.app.anki.AnkiRepository
 import com.ankidrive.app.anki.AnswerResult
+import com.ankidrive.app.anki.CardPart
 import com.ankidrive.app.anki.FetchResult
 import com.ankidrive.app.anki.BundledLexicon
 import com.ankidrive.app.anki.MedicalTextCleaner
@@ -825,10 +826,20 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             resumeSession()
             return
         }
-        val part = st.nextPart ?: return
+        readNextPart(st.nextPart ?: return)
+    }
+
+    private fun readNextPart(part: CardPart) {
         SessionStateStore.update { it.withNextPart().copy(statusMessage = answerStatus(part.label)) }
         publishStateAndNotify()
         speakCard(part.speech)
+    }
+
+    /** The text on the screen was read to its end: a long Extra goes on with its next section. */
+    private fun onCardTextFinished() {
+        val st = SessionStateStore.state.value
+        if (!st.isActive || st.isPaused || isCardOpInFlight()) return
+        st.nextPart?.takeIf { it.followsOn }?.let(::readNextPart)
     }
 
     private fun handleReplay() {
@@ -943,7 +954,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         }
         replayOnFocusGain = false
         applyVoicePrefs()
-        tts.speak(text, prefs.ttsSpeed)
+        tts.speak(text, prefs.ttsSpeed, ::onCardTextFinished)
     }
 
     /** Copies the voice settings (changed on the phone screen) into the speaker. */
@@ -1166,7 +1177,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 PlaybackStateCompat.CustomAction.Builder(ACTION_REPLAY, "Replay", R.drawable.ic_replay)
             } else {
                 val icon = if (nextPart.label == "Answer") R.drawable.ic_replay else R.drawable.ic_extra
-                PlaybackStateCompat.CustomAction.Builder(ACTION_NEXT_PART, nextPart.label, icon)
+                PlaybackStateCompat.CustomAction.Builder(ACTION_NEXT_PART, nextPart.buttonLabel, icon)
             }
 
             val playbackState = PlaybackStateCompat.Builder()
