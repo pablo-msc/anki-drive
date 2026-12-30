@@ -37,6 +37,7 @@ import com.ankidrive.app.anki.BundledLexicon
 import com.ankidrive.app.anki.MedicalTextCleaner
 import com.ankidrive.app.anki.PhoneticMarkup
 import com.ankidrive.app.anki.PronunciationDictionary
+import com.ankidrive.app.anki.ReviewCard
 import com.ankidrive.app.log.EventLog
 import com.ankidrive.app.session.AppPrefs
 import com.ankidrive.app.session.CardSide
@@ -52,6 +53,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Collections
@@ -91,6 +93,12 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
     /** Pause was pressed, or audio focus was lost, during [cardOpJob]: its card must load paused. */
     private var pauseRequestedDuringCardOp = false
+
+    /** Reads the number of remaining cards while the question is already spoken; see [updateRemaining]. */
+    private var countJob: Job? = null
+
+    /** Pauses the session after [IDLE_PAUSE_MS] with no press; see [restartIdleTimer]. */
+    private var idleJob: Job? = null
 
     /** Time of the last accepted press; see [acceptTransport]. */
     private var lastTransportAtMs: Long = 0L
@@ -350,6 +358,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
      * Settings. The time counts from the last accepted press: ignored presses don't extend it.
      */
     private fun acceptTransport(what: String, minGapMs: Int = prefs.repeatPressMs): Boolean {
+        restartIdleTimer()
         val now = SystemClock.elapsedRealtime()
         val st = SessionStateStore.state.value
         val gap = now - lastTransportAtMs
@@ -367,14 +376,44 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
     /** Pause and Close always work at once, but a card control pressed just after them is ignored. */
     private fun acceptAlways(what: String) {
+        restartIdleTimer()
         trace("input '$what'")
         lastTransportAtMs = SystemClock.elapsedRealtime()
+    }
+
+    /**
+     * Every press starts the time again, also an ignored one: somebody is there. If nobody presses
+     * anything for [IDLE_PAUSE_MS], the session pauses, so that a forgotten session does not keep
+     * the audio and the phone awake for hours. Any later Play or Next reads the same card again.
+     */
+    private fun restartIdleTimer() {
+        idleJob?.cancel()
+        idleJob = serviceScope.launch {
+            delay(IDLE_PAUSE_MS)
+            // A call or another app has the audio: the user can't answer, so count again after it.
+            while (!hasAudioFocus) {
+                while (!hasAudioFocus) delay(IDLE_CHECK_MS)
+                delay(IDLE_PAUSE_MS)
+            }
+            // Never cut off a card that is read. The limit is for an engine that never reports the end.
+            var waited = 0L
+            while (tts.isSpeaking && waited < IDLE_PAUSE_MS) {
+                delay(IDLE_CHECK_MS)
+                waited += IDLE_CHECK_MS
+            }
+            val st = SessionStateStore.state.value
+            if (st.isActive && !st.isPaused) {
+                info("no press for ${IDLE_PAUSE_MS / 60_000} minutes")
+                pauseSession(IDLE_PAUSED_MESSAGE)
+            }
+        }
     }
 
     private fun isCardOpInFlight(): Boolean = cardOpJob?.isActive == true
 
     private fun launchCardOp(block: suspend CoroutineScope.() -> Unit) {
         pauseRequestedDuringCardOp = false
+        countJob?.cancel() // It is about the previous card.
         cardOpJob = serviceScope.launch(block = block)
     }
 
@@ -621,6 +660,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         info("closeSession")
         cardOpJob?.cancel()
         cardOpJob = null
+        countJob?.cancel()
+        idleJob?.cancel()
         pendingDeckStart = false
         tts.stop()
         keepAlive.stop()
@@ -716,7 +757,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         speakCard(spoken)
     }
 
-    private fun pauseSession() {
+    private fun pauseSession(message: String = PAUSED_MESSAGE) {
         info("pauseSession")
         if (isCardOpInFlight()) pauseRequestedDuringCardOp = true
         tts.stop()
@@ -727,7 +768,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             if (!it.isActive) it
             else it.copy(
                 isPaused = true,
-                statusMessage = PAUSED_MESSAGE
+                statusMessage = message
             )
         }
 
@@ -947,10 +988,6 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             when (res) {
                 is FetchResult.Card -> {
                     val card = res.card
-                    // Count again for each card: learning cards come back, and skipped or buried
-                    // cards leave the queue. No count must never stop the card.
-                    val counted = ankiCall("countRemaining", COUNT_TIMEOUT_MS) { repository.countRemaining(deckId) }
-                        ?.takeIf { it >= 0 }
                     // Skip/bury may have been pressed while paused, in which case focus and the
                     // keep-alive were released; re-acquire before we start talking. But a pause
                     // during the load, or a refusal (e.g. a call), leaves the new card paused.
@@ -963,7 +1000,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                             isActive = true,
                             isPaused = stayPaused,
                             currentCard = card,
-                            remainingCount = it.remainingWithCard(counted),
+                            remainingCount = it.remainingAfterCards(res.newlySkippedCount),
                             side = CardSide.QUESTION,
                             skippedCount = skippedKeys.size,
                             lastError = null,
@@ -980,6 +1017,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                         publishStateAndNotify()
                         speakCard(card.questionSpeech)
                     }
+                    updateRemaining(card)
                 }
 
                 is FetchResult.DeckComplete -> {
@@ -1019,6 +1057,22 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         } catch (t: Throwable) {
             AnkiDriveApp.saveError(this@AnkiDriveService, "LoadNextCard", t)
             failToPaused("Crash prevented while loading card: ${t.javaClass.simpleName}: ${t.message}")
+        }
+    }
+
+    /**
+     * Counts again for each card: learning cards come back, and skipped or buried cards leave the
+     * queue. AnkiDroid needs time for this, so the question does not wait for it: until the answer
+     * comes, the screen shows the calculated count. No count is not an error.
+     */
+    private fun updateRemaining(card: ReviewCard) {
+        countJob = serviceScope.launch {
+            val counted = ankiCall("countRemaining", COUNT_TIMEOUT_MS) { repository.countRemaining(card.deckId) }
+                ?.takeIf { it >= 0 } ?: return@launch
+            val before = SessionStateStore.state.value
+            if (before.currentCard !== card) return@launch
+            SessionStateStore.update { it.copy(remainingCount = it.remainingWithCard(counted)) }
+            if (SessionStateStore.state.value.remainingCount != before.remainingCount) updateMetadataFromState()
         }
     }
 
@@ -1400,6 +1454,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         private const val ANKI_CALL_TIMEOUT_MS = 20_000L
         private const val COUNT_TIMEOUT_MS = 3_000L
         private const val SLOW_CALL_LOG_MS = 2_000L
+        const val IDLE_PAUSE_MS = 10 * 60_000L
+        private const val IDLE_CHECK_MS = 5_000L
 
         const val ACTION_REPLAY = "com.ankidrive.app.ACTION_REPLAY"
         const val ACTION_SKIP = "com.ankidrive.app.ACTION_SKIP"
@@ -1407,6 +1463,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         const val ACTION_STOP_SESSION = "com.ankidrive.app.ACTION_STOP_SESSION"
         const val ACTION_CLOSE = "com.ankidrive.app.ACTION_CLOSE"
         private const val PAUSED_MESSAGE = "Paused — tap Play or Next to resume."
+        private const val IDLE_PAUSED_MESSAGE =
+            "Paused after 10 minutes with no button press — tap Play or Next to resume."
         private const val CLOSED_MESSAGE =
             "Anki Drive closed. Pick a deck (here or in Android Auto) to start again."
 

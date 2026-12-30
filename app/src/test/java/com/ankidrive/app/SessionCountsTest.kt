@@ -34,6 +34,14 @@ class SessionCountsTest {
     }
 
     @Test
+    fun cardsSetAsideLeaveTheCount() {
+        assertEquals(43, state.remainingAfterCards(2))
+        assertEquals(45, state.remainingAfterCards(0))
+        assertNull(state.copy(remainingCount = 1).remainingAfterCards(1))
+        assertNull(DriveSessionState().remainingAfterCards(1))
+    }
+
+    @Test
     fun cardOnScreenIsAlwaysCounted() {
         assertEquals(1, state.remainingWithCard(0))
         assertNull(state.copy(remainingCount = 0).remainingWithCard(null))

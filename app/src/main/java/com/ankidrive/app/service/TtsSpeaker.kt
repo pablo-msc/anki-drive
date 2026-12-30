@@ -245,6 +245,14 @@ class TtsSpeaker(context: Context) {
         }
     }
 
+    /** True while the engine reads something, or has text in its queue. */
+    val isSpeaking: Boolean
+        get() = try {
+            isReady && tts?.isSpeaking == true
+        } catch (_: Throwable) {
+            false
+        }
+
     fun stop() {
         pendingSpeech = null
         if (isReady) {

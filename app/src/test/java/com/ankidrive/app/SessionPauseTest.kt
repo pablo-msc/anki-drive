@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Looper
 import android.speech.tts.TextToSpeech
+import android.support.v4.media.MediaMetadataCompat
 import android.support.v4.media.session.MediaSessionCompat
 import com.ankidrive.app.anki.AnkiContract
 import com.ankidrive.app.log.EventLog
@@ -35,32 +36,47 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ServiceController
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
 import org.robolectric.shadows.ShadowSystemClock
 import org.robolectric.shadows.ShadowTextToSpeech
+import org.robolectric.util.ReflectionHelpers
 import java.time.Duration
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Runs the real service against a simulated AnkiDroid: pauses during a load, and repeated presses. */
+/** Runs the real service against a simulated AnkiDroid: pauses during a load, repeated presses, the count, and no presses. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = AnkiDriveApp::class)
+@Config(sdk = [34], application = AnkiDriveApp::class, shadows = [SessionPauseTest.SpeakingTts::class])
 class SessionPauseTest {
 
-    /** Holds [CARDS]. [gate] holds back the answer to "which card is next?". */
+    /** An engine that can be busy, which Robolectric's own shadow does not simulate. */
+    @Implements(TextToSpeech::class)
+    class SpeakingTts : ShadowTextToSpeech() {
+        @Implementation
+        fun isSpeaking(): Boolean = speaking
+
+        companion object {
+            @Volatile
+            var speaking = false
+        }
+    }
+
+    /** Holds [CARDS]. [countGate] holds back the count, and [gate] holds back the answer to "which card is next?". */
     class FakeAnkiDroid : ContentProvider() {
         override fun onCreate() = true
 
         override fun query(uri: Uri, projection: Array<String>?, selection: String?, args: Array<String>?, order: String?): Cursor? =
             when (uri.pathSegments[0]) {
                 // As in AnkiDroid: only the columns asked for, and no value for an unknown name.
-                "decks" -> (projection ?: arrayOf("deck_name", "deck_id", "deck_count")).let { columns ->
+                "decks" -> (projection.also { if (it != null) countGate?.await(5, TimeUnit.SECONDS) } ?: arrayOf("deck_name", "deck_id", "deck_count")).let { columns ->
                     MatrixCursor(columns).apply {
                         addRow(columns.map { name ->
                             when (name) {
                                 "deck_id" -> DECK
                                 "deck_name" -> "Deck"
-                                "deck_count" -> "[1,${queue.size},20]"
+                                "deck_count" -> "[1,${queue.size},$newCards]"
                                 else -> null
                             }
                         })
@@ -95,6 +111,12 @@ class SessionPauseTest {
 
             @Volatile
             var gate: CountDownLatch? = null
+
+            @Volatile
+            var countGate: CountDownLatch? = null
+
+            @Volatile
+            var newCards = 20
         }
     }
 
@@ -109,6 +131,9 @@ class SessionPauseTest {
         FakeAnkiDroid.queue.addAll(listOf(1L, 2L, 3L))
         FakeAnkiDroid.changes.clear()
         FakeAnkiDroid.gate = null
+        FakeAnkiDroid.countGate = null
+        FakeAnkiDroid.newCards = 20
+        SpeakingTts.speaking = false
         SessionStateStore.update { DriveSessionState() }
 
         val app = RuntimeEnvironment.getApplication()
@@ -130,6 +155,7 @@ class SessionPauseTest {
     @After
     fun endSession() {
         FakeAnkiDroid.gate?.countDown()
+        FakeAnkiDroid.countGate?.countDown()
         controller.destroy()
     }
 
@@ -148,6 +174,113 @@ class SessionPauseTest {
         loadNextCard()
         assertEquals(1 + 2 + 20, state.remainingCount)
         assertEquals("Reviewed: 1 | Remaining: 23\nSkipped: 0", state.phoneStats)
+    }
+
+    @Test
+    fun theQuestionDoesNotWaitForTheCount() {
+        val gate = holdCountOfSecondCard()
+        assertEquals(SECOND_QUESTION, tts().lastSpokenText)
+        assertEquals("calculated", 1 + 2 + 20, state.remainingCount)
+        // The controls work too while AnkiDroid counts.
+        press { onSkipToNext() }
+        assertEquals(CardSide.ANSWER, state.side)
+        gate.countDown()
+        waitUntil("count") { state.remainingCount == 1 + 2 + 15 }
+        assertEquals(CardSide.ANSWER, state.side)
+        assertTrue(carLine(), carLine().endsWith("1 done \u2022 18 left"))
+    }
+
+    @Test
+    fun aLateCountDoesNotReplaceTheCountOfALaterCard() {
+        val gate = holdCountOfSecondCard()
+        press { onSkipToNext() }
+        FakeAnkiDroid.countGate = null
+        FakeAnkiDroid.newCards = 10
+        press { onSkipToNext() }
+        waitUntil("count of third card") { state.currentCard?.noteId == 3L && state.remainingCount == 1 + 1 + 10 }
+        FakeAnkiDroid.newCards = 5
+        gate.countDown()
+        Thread.sleep(100)
+        shadowOf(Looper.getMainLooper()).idle()
+        assertEquals(1 + 1 + 10, state.remainingCount)
+    }
+
+    @Test
+    fun aSkippedCardLeavesTheCountAtOnce() {
+        val gate = CountDownLatch(1)
+        FakeAnkiDroid.countGate = gate
+        press { onCustomAction(AnkiDriveService.ACTION_SKIP, null) }
+        waitUntil("next card") { state.currentCard?.noteId == 2L }
+        assertEquals(1 + 2 + 20, state.remainingCount)
+    }
+
+    @Test
+    fun pausesAfterTenMinutesWithNoPress() {
+        press { onSkipToNext() } // The answer is shown: the next Next would grade.
+        idleFor(IDLE_MS - 1000)
+        assertFalse(state.isPaused)
+        idleFor(1000)
+        assertTrue(state.isPaused)
+        assertTrue(state.statusMessage, state.statusMessage.startsWith("Paused after 10 minutes"))
+
+        tts().clearLastSpokenText()
+        press { onSkipToNext() }
+        assertFalse(state.isPaused)
+        assertEquals(1L, state.currentCard?.noteId)
+        assertEquals(CardSide.ANSWER, state.side)
+        assertTrue(tts().lastSpokenText, tts().lastSpokenText.startsWith("7.35 to 7.45"))
+        assertEquals(emptyList<String>(), FakeAnkiDroid.changes.toList())
+
+        idleFor(IDLE_MS)
+        assertTrue("the time starts again after the press", state.isPaused)
+    }
+
+    @Test
+    fun everyPressStartsTheTimeAgain() {
+        idleFor(IDLE_MS - 5000)
+        press { onSkipToPrevious() }
+        idleFor(IDLE_MS - 5000)
+        assertFalse(state.isPaused)
+        press { onSkipToNext() }
+        idleFor(100)
+        controls.onSkipToNext() // ignored as a double press, but somebody is there
+        idleFor(IDLE_MS - 50)
+        assertFalse(state.isPaused)
+        idleFor(50)
+        assertTrue(state.isPaused)
+    }
+
+    @Test
+    fun theAutomaticPauseDoesNotCutOffSpeech() {
+        SpeakingTts.speaking = true
+        idleFor(IDLE_MS + 20_000)
+        assertFalse(state.isPaused)
+        SpeakingTts.speaking = false
+        idleFor(5000)
+        assertTrue(state.isPaused)
+    }
+
+    @Test
+    fun aLongCallIsNotCountedAsNoPress() {
+        val focus = privateField<AudioManager.OnAudioFocusChangeListener>(service, "focusChangeListener")
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)
+        idleFor(2 * IDLE_MS)
+        assertFalse(state.isPaused)
+        tts().clearLastSpokenText()
+        focus.onAudioFocusChange(AudioManager.AUDIOFOCUS_GAIN)
+        idleFor(IDLE_MS - 5000)
+        assertFalse(state.isPaused)
+        assertEquals("What is the normal range of arterial pH?", tts().lastSpokenText)
+        idleFor(10_000)
+        assertTrue(state.isPaused)
+    }
+
+    @Test
+    fun aClosedSessionStaysClosed() {
+        press { onCustomAction(AnkiDriveService.ACTION_CLOSE, null) }
+        val closed = state
+        idleFor(2 * IDLE_MS)
+        assertEquals(closed, state)
     }
 
     @Test
@@ -298,6 +431,26 @@ class SessionPauseTest {
         assertTrue(log, log.contains("input 'next' IGNORED: 500ms after the last press, minimum 1500ms"))
     }
 
+    /** Grades the first card "Good"; the second card is then read, but AnkiDroid still counts. */
+    private fun holdCountOfSecondCard(): CountDownLatch {
+        press { onSkipToNext() }
+        val gate = CountDownLatch(1)
+        FakeAnkiDroid.countGate = gate
+        FakeAnkiDroid.newCards = 15
+        tts().clearLastSpokenText()
+        press { onSkipToNext() }
+        waitUntil("next card") { state.currentCard?.noteId == 2L }
+        return gate
+    }
+
+    private fun idleFor(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms))
+
+    /** The small line that the car got. Robolectric does not send it on to a controller. */
+    private fun carLine(): String {
+        val session = privateField<Any>(privateField(service, "mediaSession"), "mImpl")
+        return ReflectionHelpers.getField<MediaMetadataCompat>(session, "mMetadata").getString(MediaMetadataCompat.METADATA_KEY_ALBUM)
+    }
+
     private fun gradeAndHoldNextCard() {
         press { onSkipToNext() }
         FakeAnkiDroid.gate = CountDownLatch(1)
@@ -342,6 +495,7 @@ class SessionPauseTest {
 
     private companion object {
         const val DECK = 7L
+        const val IDLE_MS = AnkiDriveService.IDLE_PAUSE_MS
 
         /** Real cards of the ANZCA primary deck: Question and Answer, then Extra and SourceNote (empty). */
         val CARDS = mapOf(

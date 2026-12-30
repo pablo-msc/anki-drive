@@ -39,8 +39,11 @@ data class DriveSessionState(
     val carStats: String
         get() = "$reviewedCount done" + (remainingCount?.let { " \u2022 $it left" } ?: "")
 
-    /** One card left the queue. AnkiDroid's own count replaces this when the next card loads. */
+    /** One card left the queue. AnkiDroid's own count replaces this after the next card loads. */
     fun remainingAfterCard(): Int? = remainingCount?.let { (it - 1).coerceAtLeast(0) }
+
+    /** The count to show with a new card, before AnkiDroid's own count comes: [setAside] cards were buried. */
+    fun remainingAfterCards(setAside: Int): Int? = remainingCount?.minus(setAside)?.takeIf { it > 0 }
 
     /**
      * The count to show with a card on screen: [counted] from AnkiDroid, or the last known count if
