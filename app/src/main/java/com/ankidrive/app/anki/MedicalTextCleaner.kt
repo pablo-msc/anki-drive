@@ -35,7 +35,7 @@ object MedicalTextCleaner {
     private val WHITESPACE_REGEX = Regex("""\s+""")
     private val SPACE_BEFORE_PUNCT_REGEX = Regex("""\s+([.,;:])""")
     private val PUNCT_NEEDS_SPACE_REGEX = Regex("""([.,;:])(?=[^\s\d])""")
-    private val REPEATED_PUNCT_REGEX = Regex("""([.,])\s*[.,]+""")
+    private val REPEATED_PUNCT_REGEX = Regex("""([.,])(?:\s*[.,])+""")
     private val PAUSE_AFTER_PUNCT_REGEX = Regex("""([:;,?!])\s*\.(?=\s|$)""")
     private val LEADING_PUNCT_REGEX = Regex("""^[\s.,]+(?=\s)""")
     private val DISPLAY_SPACES_REGEX = Regex("""[ \t]+""")
@@ -48,6 +48,11 @@ object MedicalTextCleaner {
     private val TTS_TAG_REGEX = Regex("""\{\{tts[^}]*\}\}""", RegexOption.IGNORE_CASE)
 
     private val BLOCK_BREAK_REGEX = Regex("""<br\s*/?>|</div>|</p>|</li>|</tr>|<hr\b[^>]*>""", RegexOption.IGNORE_CASE)
+    /** A list below a heading: without a pause, the heading runs into the first item. */
+    private val LIST_START_REGEX = Regex("""<[uo]l\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val CELL_BREAK_REGEX = Regex("""</t[dh]>\s*(?=<t[dh]\b)""", RegexOption.IGNORE_CASE)
+    /** "µ agonist", "µ-opioid", "µ1" are the letter mu. "µg" and "5 µ" are micro. */
+    private val MU_REGEX = Regex("""(?<!\p{L})(?<!\d)(?<!\d\s)[µμ](?!\p{L})""")
     private val SUB_SUP_TAG_REGEX = Regex("""</?(?:sub|sup)\b[^>]*>""", RegexOption.IGNORE_CASE)
     private val ANY_TAG_REGEX = Regex("""<[^>]+>""")
     private val NUMERIC_ENTITY_DEC = Regex("""&#(\d+);""")
@@ -100,6 +105,9 @@ object MedicalTextCleaner {
     /** Removes each picture and the caption in small letters below it: neither is of use without the picture. */
     fun withoutPictures(rawHtml: String): String = PICTURE_REGEX.replace(rawHtml, "")
 
+    /** Says that there was a picture, where [withoutPictures] says nothing. */
+    fun withPicturesNamed(rawHtml: String): String = PICTURE_REGEX.replace(rawHtml, "<br>See the diagram on your phone.<br>")
+
     fun hasMath(rawHtml: String): Boolean = MathMarkup.hasMath(rawHtml)
 
     /** False if the card has an equation that cannot be read aloud with confidence. */
@@ -122,6 +130,8 @@ object MedicalTextCleaner {
             val spoken = eq.speech(hasUserFix) ?: "equation"
             if (eq.isDisplay) "<br>$spoken<br>" else " $spoken "
         }
+        text = LIST_START_REGEX.replace(text, "<br>")
+        text = CELL_BREAK_REGEX.replace(text, ", ")
         text = BLOCK_BREAK_REGEX.replace(text, ". ")
         text = PowerNotation.convertTags(text) { decodeEntities(it, forSpeech = false) }
         text = SUB_SUP_TAG_REGEX.replace(text, "")
@@ -147,6 +157,7 @@ object MedicalTextCleaner {
         // Units, ions, gas tensions, abbreviations. Before SPEECH_SYMBOLS so "µg" is still one unit.
         text = MedicalSpeechExpander.expand(text)
 
+        text = MU_REGEX.replace(text) { if (text.getOrNull(it.range.last + 1)?.isDigit() == true) "mu " else "mu" }
         for ((sym, spoken) in SPEECH_SYMBOLS) {
             if (text.contains(sym)) {
                 text = text.replace(sym, spoken)
@@ -164,8 +175,8 @@ object MedicalTextCleaner {
         text = REPEATED_PUNCT_REGEX.replace(text, "$1 ")
         // Held words go back last: punctuation rules must not touch the dots inside IPA.
         text = held.restore(text).replace(EquationSpeech.GUARD, "")
-        // An equation on its own line gives a pause that can be next to other punctuation.
-        if (hasMath(rawHtml)) text = LEADING_PUNCT_REGEX.replace(PAUSE_AFTER_PUNCT_REGEX.replace(text, "$1"), "")
+        // An equation on its own line, or a list, gives a pause that can be next to other punctuation.
+        if (hasMath(rawHtml) || LIST_START_REGEX.containsMatchIn(rawHtml)) text = LEADING_PUNCT_REGEX.replace(PAUSE_AFTER_PUNCT_REGEX.replace(text, "$1"), "")
         text = WHITESPACE_REGEX.replace(text, " ").trim()
         return text
     }
@@ -201,6 +212,7 @@ object MedicalTextCleaner {
 
     private fun cleanDisplayHtml(html: String): String {
         var text = html
+        text = CELL_BREAK_REGEX.replace(text, " | ")
         text = BLOCK_BREAK_REGEX.replace(text, "\n")
         text = PowerNotation.convertTags(text) { decodeEntities(it, forSpeech = false) }
         text = SUB_SUP_TAG_REGEX.replace(text, "")

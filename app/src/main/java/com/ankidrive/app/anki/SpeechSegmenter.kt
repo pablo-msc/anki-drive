@@ -13,6 +13,7 @@ object SpeechSegmenter {
 
     data class Segment(val text: String, val bracketed: Boolean)
 
+    private val SENTENCE_END = Regex("""[.;?!]\s""")
     private val OPENERS = mapOf('(' to ')', '[' to ']')
 
     fun split(input: String): List<Segment> {
@@ -39,6 +40,26 @@ object SpeechSegmenter {
         // A punctuation-only piece (e.g. the "." after a closing bracket) spoken on its own can
         // be read out literally ("full stop"), so drop pieces with nothing pronounceable.
         return out.filter { seg -> seg.text.any { it.isLetterOrDigit() } }
+    }
+
+    /**
+     * [text] in pieces that a speech engine accepts (its limit is about 4,000 characters, and
+     * pronunciation marks become longer), cut after a sentence if possible, else between words.
+     */
+    fun chunks(text: String, maxLength: Int = 1500): List<String> {
+        val out = mutableListOf<String>()
+        var rest = text.trim()
+        while (rest.length > maxLength) {
+            val head = rest.take(maxLength)
+            val sentence = SENTENCE_END.findAll(head).lastOrNull()?.range?.first?.plus(1)
+            val cut = sentence?.takeIf { it > maxLength / 3 }
+                ?: head.lastIndexOf(' ').takeIf { it > 0 }
+                ?: maxLength
+            out += rest.take(cut).trim()
+            rest = rest.drop(cut).trim()
+        }
+        if (rest.isNotEmpty()) out += rest
+        return out
     }
 
     /** Index of the bracket closing the one at [openIdx], honouring nesting; -1 if unbalanced. */

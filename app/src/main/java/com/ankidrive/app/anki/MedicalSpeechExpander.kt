@@ -105,7 +105,7 @@ object MedicalSpeechExpander {
         Regex("""(?<![\p{L}])vs\.?(?![\p{L}])""") to "versus",
         Regex("""(?<![\p{L}])w/o(?![\p{L}])""") to "without",
         Regex("""(?<![\p{L}])w/(?=\s)""") to "with",
-        Regex("""~\s?(?=\d)""") to "approximately ",
+        Regex("""~\s?(?=[-−+]?\d)""") to "approximately ",
         // Dosing frequency (lower or upper case).
         Regex("""(?<![\p{L}])(?:bd|BD|bid|BID)(?![\p{L}])""") to "twice daily",
         Regex("""(?<![\p{L}])(?:tds|TDS|tid|TID)(?![\p{L}])""") to "three times daily",

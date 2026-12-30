@@ -337,7 +337,7 @@ class MainActivity : AppCompatActivity() {
                 val nextPart = state.nextPart
                 binding.btnShowAnswer.visibility = if (nextPart != null) View.VISIBLE else View.GONE
                 binding.btnShowAnswer.isEnabled = true
-                binding.btnShowAnswer.text = nextPart?.let { getString(R.string.read_part, it.label) }
+                binding.btnShowAnswer.text = nextPart?.let { getString(R.string.read_part, it.buttonLabel) }
                 binding.layoutGradeButtons.visibility = View.VISIBLE
 
                 binding.btnHard.visibility = if (card.buttonCount >= 3) View.VISIBLE else View.GONE
