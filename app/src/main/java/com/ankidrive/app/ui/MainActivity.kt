@@ -181,7 +181,9 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.btnShowAnswer.setOnClickListener {
-            sendCustomAction(AnkiDriveService.ACTION_FLIP)
+            // On the answer side the same button reads the Extra text; see renderState.
+            val onAnswer = SessionStateStore.state.value.side == CardSide.ANSWER
+            sendCustomAction(if (onAnswer) AnkiDriveService.ACTION_NEXT_PART else AnkiDriveService.ACTION_FLIP)
         }
 
         binding.btnAgain.setOnClickListener { sendGrade(AnkiContract.EASE_AGAIN) }
@@ -307,6 +309,7 @@ class MainActivity : AppCompatActivity() {
                 binding.dividerAnswer.visibility = View.GONE
                 binding.tvAnswerText.visibility = View.GONE
                 binding.btnShowAnswer.visibility = View.VISIBLE
+                binding.btnShowAnswer.setText(R.string.show_answer)
                 binding.btnShowAnswer.isEnabled = false
                 binding.layoutGradeButtons.visibility = View.GONE
                 setUtilityButtonsEnabled(false)
@@ -323,14 +326,18 @@ class MainActivity : AppCompatActivity() {
                 binding.tvAnswerText.visibility = View.VISIBLE
                 binding.tvAnswerText.text = "Tap 'Show Answer' or press Next / Play on steering wheel."
                 binding.btnShowAnswer.visibility = View.VISIBLE
+                binding.btnShowAnswer.setText(R.string.show_answer)
                 binding.btnShowAnswer.isEnabled = true
                 binding.layoutGradeButtons.visibility = View.GONE
             } else {
-                binding.tvCardSideBadge.text = if (state.isPaused) "PAUSED (A)" else "ANSWER"
+                binding.tvCardSideBadge.text = if (state.isPaused) "PAUSED (A)" else state.shownPart?.label?.uppercase()
                 binding.dividerAnswer.visibility = View.VISIBLE
                 binding.tvAnswerText.visibility = View.VISIBLE
-                showCardText(binding.tvAnswerText, card.answerText)
-                binding.btnShowAnswer.visibility = View.GONE
+                showCardText(binding.tvAnswerText, state.shownPart?.text ?: card.answerText)
+                val nextPart = state.nextPart
+                binding.btnShowAnswer.visibility = if (nextPart != null) View.VISIBLE else View.GONE
+                binding.btnShowAnswer.isEnabled = true
+                binding.btnShowAnswer.text = nextPart?.let { getString(R.string.read_part, it.label) }
                 binding.layoutGradeButtons.visibility = View.VISIBLE
 
                 binding.btnHard.visibility = if (card.buttonCount >= 3) View.VISIBLE else View.GONE
@@ -426,6 +433,10 @@ class MainActivity : AppCompatActivity() {
             }
             KeyEvent.KEYCODE_R -> {
                 sendCustomAction(AnkiDriveService.ACTION_REPLAY)
+                return true
+            }
+            KeyEvent.KEYCODE_E -> {
+                sendCustomAction(AnkiDriveService.ACTION_NEXT_PART)
                 return true
             }
             KeyEvent.KEYCODE_S -> {

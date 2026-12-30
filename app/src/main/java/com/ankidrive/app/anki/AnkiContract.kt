@@ -11,6 +11,7 @@ object AnkiContract {
     val DECK_SELECTED_URI: Uri = Uri.parse("content://$AUTHORITY/selected_deck")
     val REVIEW_INFO_URI: Uri = Uri.parse("content://$AUTHORITY/schedule")
     val NOTES_URI: Uri = Uri.parse("content://$AUTHORITY/notes")
+    private val NOTE_TYPES_URI: Uri = Uri.parse("content://$AUTHORITY/models")
 
     object Deck {
         const val DECK_ID = "deck_id"
@@ -34,6 +35,11 @@ object AnkiContract {
         const val MID = "mid"
     }
 
+    object NoteType {
+        /** All field names in one string, with the same separator as the fields of a note. */
+        const val FIELD_NAMES = "field_names"
+    }
+
     object Card {
         const val QUESTION_SIMPLE = "question_simple"
         const val ANSWER_PURE = "answer_pure"
@@ -48,6 +54,8 @@ object AnkiContract {
     const val EASE_EASY = 4
 
     fun noteUri(noteId: Long): Uri = Uri.withAppendedPath(NOTES_URI, noteId.toString())
+
+    fun noteTypeUri(noteTypeId: Long): Uri = Uri.withAppendedPath(NOTE_TYPES_URI, noteTypeId.toString())
 
     fun cardUri(noteId: Long, cardOrd: Int): Uri =
         NOTES_URI.buildUpon()
