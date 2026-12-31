@@ -214,7 +214,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         val dialog = MaterialAlertDialogBuilder(this)
             .setTitle(R.string.bracket_pitch_label)
-            .setMessage("Enter a value from $min to $max (1.00 = same as normal speech).")
+            .setMessage("Digite um valor de $min a $max (1.00 = igual à fala normal).")
             .setView(container)
             .setPositiveButton(android.R.string.ok, null)
             .setNegativeButton(android.R.string.cancel, null)
@@ -229,7 +229,7 @@ class SettingsActivity : AppCompatActivity() {
                 if (typed == null || typed < AppPrefs.MIN_BRACKET_PITCH - 0.0001f ||
                     typed > AppPrefs.MAX_BRACKET_PITCH + 0.0001f
                 ) {
-                    input.error = "Enter a number from $min to $max"
+                    input.error = "Digite um número de $min a $max"
                     return@setOnClickListener
                 }
                 val pitch = roundPitch(typed)
@@ -244,7 +244,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun previewVoices() {
         val c = controller
         if (c == null) {
-            Toast.makeText(this, "Connecting to Anki Drive service… try again in a moment.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Conectando ao Anki Drive… tente de novo em instantes.", Toast.LENGTH_SHORT).show()
             return
         }
         try {
@@ -257,7 +257,7 @@ class SettingsActivity : AppCompatActivity() {
     private fun setupVoicePickers() {
         binding.spinnerNormalVoice.isEnabled = false
         binding.spinnerBracketVoice.isEnabled = false
-        setVoiceSpinnerItems(listOf("Loading voices…"), listOf("Loading voices…"))
+        setVoiceSpinnerItems(listOf("Carregando vozes…"), listOf("Carregando vozes…"))
         applyBracketPickerEnabled(prefs.bracketVoice)
 
         try {
@@ -268,7 +268,7 @@ class SettingsActivity : AppCompatActivity() {
                     if (status == TextToSpeech.SUCCESS) {
                         populateVoicePickers(created)
                     } else {
-                        setVoiceSpinnerItems(listOf(DEFAULT_VOICE_LABEL), listOf("Same as normal voice"))
+                        setVoiceSpinnerItems(listOf(DEFAULT_VOICE_LABEL), listOf("Igual à voz normal"))
                     }
                 }
             }
@@ -285,7 +285,7 @@ class SettingsActivity : AppCompatActivity() {
             AnkiDriveApp.saveError(this, "VoiceList", t)
             emptySet()
         }
-        // Card text is English; show installed English voices, offline ones first.
+        // Os cards são em português; mostra as vozes instaladas em português, offline ones first.
         val usable = voices
             .filter { it.locale.language == "pt" }
             .filterNot { it.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) == true }
@@ -300,7 +300,7 @@ class SettingsActivity : AppCompatActivity() {
         val labels = usable.map {
             VoiceNaming.label(it.locale.displayName, it.name, it.isNetworkConnectionRequired)
         }
-        setVoiceSpinnerItems(listOf(DEFAULT_VOICE_LABEL) + labels, listOf("Same as normal voice") + labels)
+        setVoiceSpinnerItems(listOf(DEFAULT_VOICE_LABEL) + labels, listOf("Igual à voz normal") + labels)
 
         binding.spinnerNormalVoice.setSelection(indexForVoice(prefs.normalVoiceName), false)
         binding.spinnerBracketVoice.setSelection(indexForVoice(prefs.bracketVoiceName), false)
@@ -357,7 +357,7 @@ class SettingsActivity : AppCompatActivity() {
         val lexicon = BundledLexicon.get(this)
         binding.tvLexiconLabel.text = getString(R.string.lexicon_label, lexicon.size)
         val modes = LEXICON_MODES
-        val labels = listOf("Off", "Phonetic (exact, if your voice supports it)", "Respelled (approximate)")
+        val labels = listOf("Desligado", "Fonético (exato, se a voz aceitar)", "Reescrito (aproximado)")
         binding.spinnerLexiconMode.adapter =
             ArrayAdapter(this, android.R.layout.simple_spinner_item, labels).apply {
                 setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
@@ -373,7 +373,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.btnPhoneticCheck.setOnClickListener {
             val c = controller
             if (c == null) {
-                Toast.makeText(this, "Connecting to Anki Drive service… try again in a moment.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Conectando ao Anki Drive… tente de novo em instantes.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             try {
@@ -403,7 +403,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.tvPronunciationWarning.visibility = if (bad.isEmpty()) View.GONE else View.VISIBLE
         if (bad.isNotEmpty()) {
             binding.tvPronunciationWarning.text =
-                "Ignored (needs word = how to say it): " + bad.take(3).joinToString(", ") { "\"${it.take(30)}\"" }
+                "Ignorado (use palavra = como falar): " + bad.take(3).joinToString(", ") { "\"${it.take(30)}\"" }
         }
     }
 
@@ -412,7 +412,7 @@ class SettingsActivity : AppCompatActivity() {
         if (text.isBlank()) return
         val c = controller
         if (c == null) {
-            Toast.makeText(this, "Connecting to Anki Drive service… try again in a moment.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Conectando ao Anki Drive… tente de novo em instantes.", Toast.LENGTH_SHORT).show()
             return
         }
         try {
@@ -450,10 +450,10 @@ class SettingsActivity : AppCompatActivity() {
         val choices = AppPrefs.REPEAT_PRESS_CHOICES_MS
         val labels = choices.map { ms ->
             val seconds = if (ms % 1000 == 0) "${ms / 1000}" else String.format(Locale.US, "%.1f", ms / 1000f)
-            val unit = if (ms == 1000) "second" else "seconds"
+            val unit = if (ms == 1000) "segundo" else "segundos"
             "$seconds $unit" + when (ms) {
-                AppPrefs.DEFAULT_REPEAT_PRESS_MS -> " (default)"
-                AppPrefs.MIN_REPEAT_PRESS_MS -> " (minimum)"
+                AppPrefs.DEFAULT_REPEAT_PRESS_MS -> " (padrão)"
+                AppPrefs.MIN_REPEAT_PRESS_MS -> " (mínimo)"
                 else -> ""
             }
         }
@@ -508,7 +508,7 @@ class SettingsActivity : AppCompatActivity() {
             open()
         } catch (e: ActivityNotFoundException) {
             AnkiDriveApp.saveError(this, "SettingsFilePicker", e)
-            showMessage("No file app", "This phone has no app that can choose a file.")
+            showMessage("Sem app de arquivos", "Este celular não tem um app para escolher arquivos.")
         }
     }
 
@@ -527,13 +527,13 @@ class SettingsActivity : AppCompatActivity() {
         }) { checked ->
             when {
                 checked == null -> showMessage(
-                    "Settings not saved",
-                    "The file could not be written. Do not use this file. Try again, or choose a different folder."
+                    "Configurações não salvas",
+                    "Não foi possível gravar o arquivo. Não use esse arquivo. Tente de novo ou escolha outra pasta."
                 )
-                checked -> showMessage("Settings saved", "The app read the file again and it is correct.")
+                checked -> showMessage("Configurações salvas", "O arquivo foi conferido e está correto.")
                 else -> showMessage(
-                    "Settings saved, but not checked",
-                    "The app could not read the file again. Before you uninstall the app, use Import settings to make sure that the file is correct."
+                    "Configurações salvas, mas não conferidas",
+                    "Não foi possível reler o arquivo. Antes de desinstalar o app, use Importar para conferir se ele está correto."
                 )
             }
         }
@@ -549,15 +549,15 @@ class SettingsActivity : AppCompatActivity() {
             if (bytes == null) ReadResult.NotSettings else SettingsFile.read(bytes, prefs.settings())
         }) { result ->
             when (result) {
-                null -> showNotImported("The file could not be read.")
+                null -> showNotImported("Não foi possível ler o arquivo.")
                 is ReadResult.Ok -> confirmImport(result)
                 is ReadResult.Damaged -> showNotImported(
-                    if (result.setting == null) "The file is damaged or not complete."
-                    else "The file is damaged, or it is from a different version of the app. The value of \"${result.setting}\" is not correct."
+                    if (result.setting == null) "O arquivo está danificado ou incompleto."
+                    else "O arquivo está danificado ou é de outra versão do app. O valor de \"${result.setting}\" está errado."
                 )
-                ReadResult.NotSettings -> showNotImported("This is not an Anki Drive settings file.")
+                ReadResult.NotSettings -> showNotImported("Este não é um arquivo de configurações do Anki Drive.")
                 is ReadResult.NewerFormat -> showNotImported(
-                    "The file is from a newer version of the app (${result.appVersion}). Update the app, then import the file again."
+                    "O arquivo é de uma versão mais nova do app (${result.appVersion}). Atualize o app e importe de novo."
                 )
             }
         }
@@ -590,12 +590,12 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun confirmImport(file: ReadResult.Ok) {
         MaterialAlertDialogBuilder(this)
-            .setTitle("Import these settings?")
+            .setTitle("Importar estas configurações?")
             .setMessage(
-                "Saved on ${file.savedOn} by version ${file.appVersion}. " +
-                    "They replace all present settings, and your present pronunciation list."
+                "Salvas em ${file.savedOn} pela versão ${file.appVersion}. " +
+                    "Elas substituem todas as configurações e a lista de pronúncias atuais."
             )
-            .setPositiveButton("Import") { _, _ -> applyImport(file) }
+            .setPositiveButton("Importar") { _, _ -> applyImport(file) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
     }
@@ -611,20 +611,20 @@ class SettingsActivity : AppCompatActivity() {
                     normalVoiceName = settings.normalVoiceName.takeUnless { it in absent }.orEmpty(),
                     bracketVoiceName = settings.bracketVoiceName.takeUnless { it in absent }.orEmpty()
                 )
-                notes += "Not on this phone: voice ${absent.joinToString(", ")}. The app uses the default voice. " +
-                    "To use the voice, install it in the phone's text-to-speech settings, then import the file again."
+                notes += "Voz que não está neste celular: ${absent.joinToString(", ")}. O app usa a voz padrão. " +
+                    "Para usá-la, instale-a nas configurações de conversão de texto em voz e importe de novo."
             }
         } else if (chosen.isNotEmpty()) {
-            notes += "The app could not get the list of voices from the phone. Make sure that the voices are correct."
+            notes += "Não foi possível obter a lista de vozes do celular. Confira se as vozes estão certas."
         }
-        if (file.missing.isNotEmpty()) notes += "Not in the file, so not changed: ${file.missing.joinToString(", ")}."
+        if (file.missing.isNotEmpty()) notes += "Fora do arquivo, sem alteração: ${file.missing.joinToString(", ")}."
         if (file.unknown.isNotEmpty()) {
-            notes += "Not imported, because this version of the app does not have them: ${file.unknown.joinToString(", ")}."
+            notes += "Não importado, porque esta versão do app não tem: ${file.unknown.joinToString(", ")}."
         }
 
         prefs.replaceSettings(settings)
         showSettings()
-        showMessage("Settings imported", notes.joinToString("\n\n").ifEmpty { "All settings are imported." })
+        showMessage("Configurações importadas", notes.joinToString("\n\n").ifEmpty { "Tudo foi importado." })
     }
 
     /**
@@ -655,7 +655,7 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun showNotImported(reason: String) =
-        showMessage("Settings not imported", "$reason Your present settings did not change.")
+        showMessage("Configurações não importadas", "$reason Nada foi alterado.")
 
     private fun showMessage(title: String, text: String) {
         MaterialAlertDialogBuilder(this)
@@ -671,11 +671,11 @@ class SettingsActivity : AppCompatActivity() {
         val levels = LogLevel.entries
         val labels = levels.map {
             when (it) {
-                LogLevel.OFF -> "Off"
-                LogLevel.ERRORS -> "Errors (default)"
-                LogLevel.WARNINGS -> "Warnings"
-                LogLevel.INFO -> "Info"
-                LogLevel.DEBUG -> "Debug"
+                LogLevel.OFF -> "Desligado"
+                LogLevel.ERRORS -> "Erros (padrão)"
+                LogLevel.WARNINGS -> "Avisos"
+                LogLevel.INFO -> "Informações"
+                LogLevel.DEBUG -> "Depuração"
             }
         }
         binding.spinnerLogLevel.adapter =
@@ -701,13 +701,13 @@ class SettingsActivity : AppCompatActivity() {
             if (log.isBlank()) return@setOnClickListener
             val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
             cm.setPrimaryClip(ClipData.newPlainText("AnkiDrive Error", log))
-            Toast.makeText(this, "Error log copied to clipboard", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Registro copiado", Toast.LENGTH_SHORT).show()
         }
         binding.btnClearError.setOnClickListener {
             AnkiDriveApp.clearLastCrash(this)
             EventLog.clear(this)
             renderErrorLog()
-            Toast.makeText(this, "Error log cleared", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Registro apagado", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -715,7 +715,7 @@ class SettingsActivity : AppCompatActivity() {
         val events = EventLog.read(this)
         val shown = events.take(MAX_SHOWN_EVENTS)
         val more = events.size - shown.size
-        val log = logText(shown) + if (more > 0) "\n… $more older events: use Copy log." else ""
+        val log = logText(shown) + if (more > 0) "\n… mais $more eventos antigos: use Copiar registro." else ""
         val hasLog = log.isNotBlank()
         binding.tvErrorLog.text = if (hasLog) log else getString(R.string.error_log_empty)
         binding.btnCopyError.isEnabled = hasLog
@@ -725,7 +725,7 @@ class SettingsActivity : AppCompatActivity() {
     /** The errors, then [events], each newest first. */
     private fun logText(events: List<String>): String {
         val errors = AnkiDriveApp.getLastCrash(this)?.takeIf { it.isNotBlank() }
-        val eventText = events.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "EVENTS (newest first)\n")
+        val eventText = events.takeIf { it.isNotEmpty() }?.joinToString("\n", prefix = "EVENTOS (mais novos primeiro)\n")
         return listOfNotNull(errors, eventText).joinToString("\n\n==========\n\n")
     }
 
@@ -739,4 +739,4 @@ class SettingsActivity : AppCompatActivity() {
     }
 }
 
-private const val DEFAULT_VOICE_LABEL = "Default (Australian, if installed)"
+private const val DEFAULT_VOICE_LABEL = "Padrão (português do Brasil)"

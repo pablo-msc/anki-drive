@@ -18,19 +18,9 @@ object MedicalTextCleaner {
         setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)
     )
 
-    /**
-     * A dash between two numbers is a range in card text ("7.35–7.45", "10 - 20 mg"), so it is
-     * spoken as "to". Covers hyphen-minus, Unicode hyphens, figure dash, en dash, em dash and the
-     * minus sign, with optional spaces. The second number is a lookahead so chains like
-     * "1-2-3" become "1 to 2 to 3".
-     */
-    private val NUMBER_RANGE_REGEX = Regex("""(\d)\s*[-‐‑‒–—−]\s*(?=\d)""")
-
-    private val CHARGE_BEFORE_NUMBER_REGEX = Regex("""⁻(?=\s+\d)""")
     /** Private-use characters that SpeechPlaceholders and PhoneticMarkup do not use. */
     private const val FIRST_EQUATION = '\uE020'
     private const val MAX_EQUATIONS = 0xC0
-    private const val HELD_CHARGE = "\uF8FF"
 
     private val WHITESPACE_REGEX = Regex("""\s+""")
     private val SPACE_BEFORE_PUNCT_REGEX = Regex("""\s+([.,;:])""")
@@ -51,8 +41,6 @@ object MedicalTextCleaner {
     /** A list below a heading: without a pause, the heading runs into the first item. */
     private val LIST_START_REGEX = Regex("""<[uo]l\b[^>]*>""", RegexOption.IGNORE_CASE)
     private val CELL_BREAK_REGEX = Regex("""</t[dh]>\s*(?=<t[dh]\b)""", RegexOption.IGNORE_CASE)
-    /** "µ agonist", "µ-opioid", "µ1" are the letter mu. "µg" and "5 µ" are micro. */
-    private val MU_REGEX = Regex("""(?<!\p{L})(?<!\d)(?<!\d\s)[µμ](?!\p{L})""")
     private val SUB_SUP_TAG_REGEX = Regex("""</?(?:sub|sup)\b[^>]*>""", RegexOption.IGNORE_CASE)
     private val ANY_TAG_REGEX = Regex("""<[^>]+>""")
     private val NUMERIC_ENTITY_DEC = Regex("""&#(\d+);""")
@@ -69,44 +57,13 @@ object MedicalTextCleaner {
         '⁺' to "+", '⁻' to "-"
     )
 
-    private val SPEECH_SYMBOLS = listOf(
-        "°C" to " degrees Celsius ",
-        "°F" to " degrees Fahrenheit ",
-        "°" to " degrees ",
-        "↑" to " increased ",
-        "↓" to " decreased ",
-        "→" to " leads to ",
-        "←" to " from ",
-        "↔" to " equilibrium with ",
-        "⇌" to " equilibrium with ",
-        "≥" to " greater than or equal to ",
-        "≤" to " less than or equal to ",
-        "≈" to " approximately ",
-        "±" to " plus or minus ",
-        "≠" to " not equal to ",
-        "µ" to " micro",
-        "μ" to " micro",
-        "α" to " alpha ",
-        "β" to " beta ",
-        "γ" to " gamma ",
-        "δ" to " delta ",
-        "Δ" to " delta ",
-        "κ" to " kappa ",
-        "Ω" to " ohms ",
-        "×" to " times ",
-        "÷" to " divided by ",
-        "—" to ", ",
-        "–" to ", ",
-        "•" to ". "
-    )
-
     fun hasImage(rawHtml: String): Boolean = IMG_REGEX.containsMatchIn(rawHtml)
 
     /** Removes each picture and the caption in small letters below it: neither is of use without the picture. */
     fun withoutPictures(rawHtml: String): String = PICTURE_REGEX.replace(rawHtml, "")
 
     /** Says that there was a picture, where [withoutPictures] says nothing. */
-    fun withPicturesNamed(rawHtml: String): String = PICTURE_REGEX.replace(rawHtml, "<br>See the diagram on your phone.<br>")
+    fun withPicturesNamed(rawHtml: String): String = PICTURE_REGEX.replace(rawHtml, "<br>Veja a imagem no celular.<br>")
 
     fun hasMath(rawHtml: String): Boolean = MathMarkup.hasMath(rawHtml)
 
@@ -127,7 +84,7 @@ object MedicalTextCleaner {
         var text = stripNonContent(rawHtml)
         // Equations become words first; the rules below then apply to terms such as PaCO2 in them.
         text = MathMarkup.replace(text, ::decodeForMath) { eq ->
-            val spoken = eq.speech(hasUserFix) ?: "equation"
+            val spoken = eq.speech(hasUserFix) ?: "equação"
             if (eq.isDisplay) "<br>$spoken<br>" else " $spoken "
         }
         text = LIST_START_REGEX.replace(text, "<br>")
@@ -138,34 +95,14 @@ object MedicalTextCleaner {
         text = ANY_TAG_REGEX.replace(text, " ")
         text = decodeEntities(text, forSpeech = true)
         text = PowerNotation.convertCarets(replaceUnicodeSub(text))
-        // Powers must become words while the superscripts are still there: without them, 10⁹ is
-        // the number 109 and 10⁻⁵ looks like the range "10 to 5".
-        text = PowerNotation.speak(text, hasUserFix)
-        // The superscripts that are left are charges and similar ("Ca²⁺" → "Ca2+").
-        // A charge before a number ("HCO₃⁻ 24") stays until the ranges are done, or it reads as "3 to 24".
-        text = CHARGE_BEFORE_NUMBER_REGEX.replace(text, HELD_CHARGE)
-        text = replaceUnicodeSup(text)
         // The user's own fixes come first so they override every built-in rule, and are held
         // back as placeholders so later rules can't change them.
         val held = SpeechPlaceholders()
         text = pronunciations.apply(text, held)
         // Then the bundled medical lexicon (words the user already fixed are placeholders now).
         text = lexicon.apply(text, lexiconMode, held)
-        // Must run before SPEECH_SYMBOLS, which turns dashes into pauses.
-        text = NUMBER_RANGE_REGEX.replace(text, "$1 to ")
-        text = text.replace(HELD_CHARGE, "-")
-        // Units, ions, gas tensions, abbreviations. Before SPEECH_SYMBOLS so "µg" is still one unit.
-        text = MedicalSpeechExpander.expand(text)
-
-        text = MU_REGEX.replace(text) { if (text.getOrNull(it.range.last + 1)?.isDigit() == true) "mu " else "mu" }
-        for ((sym, spoken) in SPEECH_SYMBOLS) {
-            if (text.contains(sym)) {
-                text = text.replace(sym, spoken)
-            }
-        }
-
-        // Capitalised words ("does NOT", "PHASE 0") would otherwise be spelled out letter by letter.
-        text = CapsWordSpeech.normalize(text)
+        text = PortugueseSpeech.expand(text)
+        text = replaceUnicodeSup(text)
 
         text = WHITESPACE_REGEX.replace(text, " ")
         // Remove space before punctuation, then ensure a space after it, but never split
@@ -176,7 +113,7 @@ object MedicalTextCleaner {
         // Held words go back last: punctuation rules must not touch the dots inside IPA.
         text = held.restore(text).replace(EquationSpeech.GUARD, "")
         // An equation on its own line, or a list, gives a pause that can be next to other punctuation.
-        if (hasMath(rawHtml) || LIST_START_REGEX.containsMatchIn(rawHtml)) text = LEADING_PUNCT_REGEX.replace(PAUSE_AFTER_PUNCT_REGEX.replace(text, "$1"), "")
+        text = LEADING_PUNCT_REGEX.replace(PAUSE_AFTER_PUNCT_REGEX.replace(text, "$1"), "")
         text = WHITESPACE_REGEX.replace(text, " ").trim()
         return text
     }
@@ -244,9 +181,9 @@ object MedicalTextCleaner {
         var text = input
             .replace("&nbsp;", " ", ignoreCase = true)
             .replace("\u00A0", " ")
-            .replace("&amp;", if (forSpeech) " and " else "&", ignoreCase = true)
-            .replace("&lt;", if (forSpeech) " less than " else "<", ignoreCase = true)
-            .replace("&gt;", if (forSpeech) " greater than " else ">", ignoreCase = true)
+            .replace("&amp;", if (forSpeech) " e " else "&", ignoreCase = true)
+            .replace("&lt;", if (forSpeech) " menor que " else "<", ignoreCase = true)
+            .replace("&gt;", if (forSpeech) " maior que " else ">", ignoreCase = true)
             .replace("&quot;", "\"", ignoreCase = true)
             .replace("&#39;", "'")
             .replace("&apos;", "'", ignoreCase = true)

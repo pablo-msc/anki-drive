@@ -176,7 +176,7 @@ class MainActivity : AppCompatActivity() {
                 withTransport { it.playFromMediaId("${AnkiDriveService.DECK_PREFIX}${deck.id}", null) }
             } catch (t: Throwable) {
                 AnkiDriveApp.saveError(this, "StartButton", t)
-                binding.tvStatusBanner.text = "Start failed: ${t.javaClass.simpleName}: ${t.message}"
+                binding.tvStatusBanner.text = "Falha ao iniciar: ${t.javaClass.simpleName}: ${t.message}"
             }
         }
 
@@ -221,22 +221,22 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshStatusAndDecks() {
         if (!repository.isAnkiDroidInstalled()) {
-            binding.tvStatusBanner.text = "AnkiDroid is not installed on this device."
+            binding.tvStatusBanner.text = "O AnkiDroid não está instalado neste celular."
             binding.btnGrantPermission.visibility = View.GONE
             return
         }
         if (!repository.hasPermission()) {
             binding.tvStatusBanner.text =
-                "Permission needed: tap below to grant AnkiDroid database access, and ensure 'Enable AnkiDroid API' is ON in AnkiDroid > Settings > Advanced."
+                "Falta a permissão: toque abaixo para liberar o acesso e confira se a API está ativa em AnkiDroid > Configurações > Avançado."
             binding.btnGrantPermission.visibility = View.VISIBLE
             return
         }
 
         binding.btnGrantPermission.visibility = View.GONE
         binding.tvStatusBanner.text = if (AnkiDriveApp.getLastCrash(this).isNullOrBlank()) {
-            "Connected to AnkiDroid API. Ready for Android Auto or phone review."
+            "Conectado ao AnkiDroid. Pronto para o Android Auto ou para revisar no celular."
         } else {
-            "Connected to AnkiDroid API. An error was logged — see Settings › Error log."
+            "Conectado ao AnkiDroid. Houve um erro: veja Configurações › Registro de erros."
         }
 
         deckLoadJob?.cancel()
@@ -266,7 +266,7 @@ class MainActivity : AppCompatActivity() {
                 }
                 binding.btnStartSession.isEnabled = list.isNotEmpty()
             }.onFailure { err ->
-                binding.tvStatusBanner.text = err.message ?: "Could not load decks from AnkiDroid."
+                binding.tvStatusBanner.text = err.message ?: "Não foi possível carregar os baralhos."
                 binding.btnStartSession.isEnabled = false
             }
         }
@@ -301,9 +301,9 @@ class MainActivity : AppCompatActivity() {
             val card = state.currentCard
             if (card == null) {
                 binding.tvCardSideBadge.text = when {
-                    state.isClosed -> "CLOSED"
-                    state.isActive -> "LOADING"
-                    else -> "IDLE"
+                    state.isClosed -> "FECHADO"
+                    state.isActive -> "CARREGANDO"
+                    else -> "PARADO"
                 }
                 binding.tvQuestionText.text = state.statusMessage
                 binding.dividerAnswer.visibility = View.GONE
@@ -317,20 +317,20 @@ class MainActivity : AppCompatActivity() {
             }
 
             setUtilityButtonsEnabled(true)
-            binding.btnPauseStop.text = if (state.isPaused) "Resume" else "Pause"
+            binding.btnPauseStop.text = if (state.isPaused) "Continuar" else "Pausar"
 
             showCardText(binding.tvQuestionText, card.questionText)
             if (state.side == CardSide.QUESTION) {
-                binding.tvCardSideBadge.text = if (state.isPaused) "PAUSED (Q)" else "QUESTION"
+                binding.tvCardSideBadge.text = if (state.isPaused) "PAUSADO (P)" else "PERGUNTA"
                 binding.dividerAnswer.visibility = View.VISIBLE
                 binding.tvAnswerText.visibility = View.VISIBLE
-                binding.tvAnswerText.text = "Tap 'Show Answer' or press Next / Play on steering wheel."
+                binding.tvAnswerText.text = "Toque em 'Mostrar resposta' ou aperte Próxima ou Play no volante."
                 binding.btnShowAnswer.visibility = View.VISIBLE
                 binding.btnShowAnswer.setText(R.string.show_answer)
                 binding.btnShowAnswer.isEnabled = true
                 binding.layoutGradeButtons.visibility = View.GONE
             } else {
-                binding.tvCardSideBadge.text = if (state.isPaused) "PAUSED (A)" else state.shownPart?.label?.uppercase()
+                binding.tvCardSideBadge.text = if (state.isPaused) "PAUSADO (R)" else state.shownPart?.label?.uppercase()
                 binding.dividerAnswer.visibility = View.VISIBLE
                 binding.tvAnswerText.visibility = View.VISIBLE
                 showCardText(binding.tvAnswerText, state.shownPart?.text ?: card.answerText)
@@ -345,7 +345,7 @@ class MainActivity : AppCompatActivity() {
             }
         } catch (t: Throwable) {
             AnkiDriveApp.saveError(this, "RenderState", t)
-            binding.tvStatusBanner.text = "UI error: ${t.javaClass.simpleName}: ${t.message}"
+            binding.tvStatusBanner.text = "Erro na tela: ${t.javaClass.simpleName}: ${t.message}"
         }
     }
 
@@ -389,7 +389,7 @@ class MainActivity : AppCompatActivity() {
         val c = controller
         if (c == null) {
             connectToService()
-            Toast.makeText(this, "Connecting to Anki Drive service… try again in a moment.", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Conectando ao Anki Drive… tente de novo em instantes.", Toast.LENGTH_SHORT).show()
             return
         }
         try {

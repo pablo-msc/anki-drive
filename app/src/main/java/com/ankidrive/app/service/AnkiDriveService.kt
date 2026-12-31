@@ -29,6 +29,7 @@ import androidx.media.app.NotificationCompat.MediaStyle
 import androidx.media.session.MediaButtonReceiver
 import com.ankidrive.app.AnkiDriveApp
 import com.ankidrive.app.R
+import com.ankidrive.app.anki.ANSWER_LABEL
 import com.ankidrive.app.anki.AnkiContract
 import com.ankidrive.app.anki.AnkiRepository
 import com.ankidrive.app.anki.AnswerResult
@@ -292,14 +293,14 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             val items = mutableListOf<MediaBrowserCompat.MediaItem>()
             try {
                 val decksResult = ankiCall("getDecks(browse)") { repository.getDecks() }
-                    ?: kotlin.Result.failure(IllegalStateException("AnkiDroid is not responding. Open AnkiDroid on your phone, then try again."))
+                    ?: kotlin.Result.failure(IllegalStateException("O AnkiDroid não responde. Abra o AnkiDroid no celular e tente de novo."))
                 decksResult.onSuccess { decks ->
                     if (decks.isEmpty()) {
                         items.add(
                             buildStatusItem(
                                 id = "status:empty",
-                                title = "No AnkiDroid decks found",
-                                subtitle = "Open AnkiDroid and check your collection."
+                                title = "Nenhum baralho encontrado",
+                                subtitle = "Abra o AnkiDroid e confira sua coleção."
                             )
                         )
                     } else {
@@ -321,8 +322,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                     items.add(
                         buildStatusItem(
                             id = "status:error",
-                            title = "Enable AnkiDroid Permission",
-                            subtitle = err.message ?: "Open Anki Drive on phone to grant API permission."
+                            title = "Permita o acesso ao AnkiDroid",
+                            subtitle = err.message ?: "Abra o Anki Drive no celular para dar a permissão."
                         )
                     )
                 }
@@ -331,7 +332,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 items.add(
                     buildStatusItem(
                         id = "status:error",
-                        title = "Error loading decks",
+                        title = "Erro ao carregar os baralhos",
                         subtitle = "${t.javaClass.simpleName}: ${t.message}"
                     )
                 )
@@ -461,19 +462,19 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 // exemption) rather than after the deck lookup completes.
                 pendingDeckStart = true
                 ensureStarted()
-                promoteForeground("Anki Drive", "Loading deck...")
+                promoteForeground("Anki Drive", "Carregando o baralho...")
                 serviceScope.launch {
                     try {
                         // Look the deck up rather than trusting a caller-supplied name/count.
                         val decks = ankiCall("getDecks(start)") { repository.getDecks() }
                         if (decks == null) {
-                            tts.speak("AnkiDroid is not responding. Open AnkiDroid on your phone, then try again.", prefs.ttsSpeed)
+                            tts.speak("O AnkiDroid não responde. Abra o AnkiDroid no celular e tente de novo.", prefs.ttsSpeed)
                             return@launch
                         }
                         val deck = decks.getOrNull()?.firstOrNull { it.id == deckId }
                         if (deck == null) {
-                            tts.speak("That deck could not be found in AnkiDroid.", prefs.ttsSpeed)
-                            SessionStateStore.update { it.copy(lastError = "Deck $deckId not found in AnkiDroid.") }
+                            tts.speak("Esse baralho não foi encontrado no AnkiDroid.", prefs.ttsSpeed)
+                            SessionStateStore.update { it.copy(lastError = "Baralho $deckId não encontrado no AnkiDroid.") }
                             return@launch
                         }
                         startDeckSession(deck.id, deck.shortName, deck.totalDue)
@@ -577,10 +578,10 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         if (!st.isActive || st.currentCard == null) {
             val lastId = if (st.deckId != -1L) st.deckId else prefs.lastDeckId
             if (lastId != -1L) {
-                val name = st.deckName.ifBlank { prefs.lastDeckName.substringAfterLast("::").ifBlank { "Anki Deck" } }
+                val name = st.deckName.ifBlank { prefs.lastDeckName.substringAfterLast("::").ifBlank { "Baralho" } }
                 startDeckSession(lastId, name, st.remainingCount)
             } else {
-                tts.speak("Pick a deck in Android Auto or on your phone to start.", prefs.ttsSpeed)
+                tts.speak("Escolha um baralho no Android Auto ou no celular para começar.", prefs.ttsSpeed)
             }
             return
         }
@@ -615,8 +616,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
 
     private fun startDeckSession(deckId: Long, deckName: String, remainingCount: Int?) {
         if (!requestAudioFocus()) {
-            SessionStateStore.update { it.copy(lastError = "Could not gain audio focus (is a call in progress?).") }
-            tts.speak("Could not start. Another app is using audio.", prefs.ttsSpeed)
+            SessionStateStore.update { it.copy(lastError = "Não consegui usar o áudio (há uma ligação em andamento?).") }
+            tts.speak("Não foi possível iniciar. Outro aplicativo está usando o áudio.", prefs.ttsSpeed)
             return
         }
 
@@ -642,13 +643,13 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 lastError = null,
                 currentCard = null,
                 side = CardSide.QUESTION,
-                statusMessage = "Loading next card..."
+                statusMessage = "Carregando o próximo card..."
             )
         }
 
         ensureStarted()
         keepAlive.start()
-        promoteForeground("Starting $deckName...", "Loading card")
+        promoteForeground("Iniciando $deckName...", "Carregando o card")
         cardOpJob?.cancel()
         launchCardOp { loadNextCardInternal(deckId) }
     }
@@ -729,7 +730,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         if (isCardOpInFlight()) {
             // The card on screen is already done: take back the pause, and the next card is read.
             pauseRequestedDuringCardOp = false
-            SessionStateStore.update { it.copy(isPaused = false, statusMessage = "Loading next card...") }
+            SessionStateStore.update { it.copy(isPaused = false, statusMessage = "Carregando o próximo card...") }
             publishStateAndNotify()
             return
         }
@@ -741,7 +742,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             return
         }
         if (!requestAudioFocus()) {
-            tts.speak("Could not resume. Another app is using audio.", prefs.ttsSpeed)
+            tts.speak("Não foi possível continuar. Outro aplicativo está usando o áudio.", prefs.ttsSpeed)
             return
         }
 
@@ -749,7 +750,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             it.copy(
                 isPaused = false,
                 lastError = null,
-                statusMessage = "Resumed ${st.deckName}"
+                statusMessage = "Continuando ${st.deckName}"
             )
         }
         ensureStarted()
@@ -782,7 +783,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         updateMetadataFromState()
         val st = SessionStateStore.state.value
         if (st.isActive) {
-            promoteForeground("Paused: ${st.deckName}", "Tap Play to resume")
+            promoteForeground("Pausado: ${st.deckName}", "Toque em Play para continuar")
             stopForegroundSafely(remove = false)
         }
     }
@@ -809,14 +810,14 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             it.copy(
                 side = CardSide.ANSWER,
                 answerPart = 0,
-                statusMessage = answerStatus("Answer")
+                statusMessage = answerStatus(ANSWER_LABEL)
             )
         }
         publishStateAndNotify()
         speakCard(card.answerSpeech)
     }
 
-    private fun answerStatus(part: String) = "$part — Next: Good | Prev: Difícil | Play: Replay"
+    private fun answerStatus(part: String) = "$part — Próxima: Bom | Anterior: Difícil | Play: Repetir"
 
     /** Reads the next text of the answer side (Extra), or the answer again after the last one. */
     private fun handleNextPart() {
@@ -874,15 +875,15 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             if (result == null) {
                 // Not known if the grade was saved. If the card comes back, fetchNextCard buries it.
                 skippedKeys.add(card.noteId to card.cardOrd)
-                failToPaused("AnkiDroid stopped responding while saving the grade. Tap Play to continue.")
+                failToPaused("O AnkiDroid parou de responder ao salvar a nota. Toque em Play para continuar.")
                 return@launchCardOp
             }
             info("answer result=$result")
             if (result == AnswerResult.FAILED) {
                 SessionStateStore.update {
-                    it.copy(lastError = "Failed to save grade to AnkiDroid, and could not bury the card.")
+                    it.copy(lastError = "A nota não foi salva no AnkiDroid, e o card não pôde ser adiado.")
                 }
-                speakCardOpMessage("Could not save grade to AnkiDroid.")
+                speakCardOpMessage("Não foi possível salvar a nota no AnkiDroid.")
                 return@launchCardOp
             }
 
@@ -910,7 +911,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         SessionStateStore.update {
             it.copy(
                 skippedCount = skippedKeys.size,
-                statusMessage = "Skipped — set aside until tomorrow (Unbury in AnkiDroid to see it today)."
+                statusMessage = "Pulado: fica para amanhã (para ver hoje, desenterre no AnkiDroid)."
             )
         }
         launchCardOp { loadNextCardInternal(card.deckId) }
@@ -928,18 +929,18 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 repository.buryCard(card.noteId, card.cardOrd)
             }
             if (ok == null) {
-                failToPaused("AnkiDroid stopped responding while burying the card. Tap Play to continue.")
+                failToPaused("O AnkiDroid parou de responder ao adiar o card. Toque em Play para continuar.")
                 return@launchCardOp
             }
             if (!ok) {
-                SessionStateStore.update { it.copy(lastError = "Failed to bury card in AnkiDroid.") }
-                speakCardOpMessage("Could not bury card.")
+                SessionStateStore.update { it.copy(lastError = "Não foi possível adiar o card no AnkiDroid.") }
+                speakCardOpMessage("Não foi possível adiar o card.")
                 return@launchCardOp
             }
             SessionStateStore.update {
                 it.copy(
                     remainingCount = it.remainingAfterCard(),
-                    statusMessage = "Card buried until tomorrow."
+                    statusMessage = "Card adiado para amanhã."
                 )
             }
             loadNextCardInternal(card.deckId)
@@ -992,7 +993,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
     private fun phoneticCheck() {
         applyVoicePrefs()
         tts.speak(
-            "Phonetic check. The next word should sound like banana. " +
+            "Teste fonético. A próxima palavra deve soar como banana. " +
                 PhoneticMarkup.mark("apple", "bəˈnɑːnə") + ".",
             prefs.ttsSpeed
         )
@@ -1004,7 +1005,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         try {
             val res = ankiCall("fetchNextCard") {
                 repository.fetchNextCard(deckId, skippedKeys, skipImages, skipEquations)
-            } ?: FetchResult.Error("AnkiDroid stopped responding while loading the next card. Tap Play to retry.")
+            } ?: FetchResult.Error("O AnkiDroid parou de responder ao carregar o próximo card. Toque em Play para tentar de novo.")
             info(
                 "fetchNextCard -> " + when (res) {
                     is FetchResult.Card -> "Card note=${res.card.noteId} ord=${res.card.cardOrd} buried=${res.newlySkippedCount}"
@@ -1033,8 +1034,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                             lastError = null,
                             statusMessage = when {
                                 pausedByUser -> PAUSED_MESSAGE
-                                stayPaused -> "Paused — another app is using audio. Tap Play or Next to resume."
-                                else -> "Question — Next/Play: Show Answer | Prev: Replay"
+                                stayPaused -> "Pausado: outro app está usando o áudio. Toque em Play ou Próxima para continuar."
+                                else -> "Pergunta — Próxima ou Play: Resposta | Anterior: Repetir"
                             }
                         )
                     }
@@ -1051,10 +1052,10 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                     keepAlive.stop()
                     val skippedTotal = skippedKeys.size
                     val msg = if (skippedTotal > 0) {
-                        "Session complete! $skippedTotal skipped, image or equation cards were set aside until tomorrow. " +
-                            "Use Unbury in AnkiDroid to review them today."
+                        "Sessão concluída! $skippedTotal cards pulados, com imagem ou equação ficaram para amanhã. " +
+                            "Para revisar hoje, desenterre-os no AnkiDroid."
                     } else {
-                        "Deck complete! No more due cards."
+                        "Baralho concluído! Não há mais cards para hoje."
                     }
                     SessionStateStore.update {
                         it.copy(
@@ -1083,7 +1084,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             throw ce
         } catch (t: Throwable) {
             AnkiDriveApp.saveError(this@AnkiDriveService, "LoadNextCard", t)
-            failToPaused("Crash prevented while loading card: ${t.javaClass.simpleName}: ${t.message}")
+            failToPaused("Erro ao carregar o card: ${t.javaClass.simpleName}: ${t.message}")
         }
     }
 
@@ -1174,9 +1175,9 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             // the way to more text. It is one icon that changes, so the other icons never move.
             val nextPart = SessionStateStore.state.value.nextPart
             val firstAction = if (nextPart == null) {
-                PlaybackStateCompat.CustomAction.Builder(ACTION_REPLAY, "Replay", R.drawable.ic_replay)
+                PlaybackStateCompat.CustomAction.Builder(ACTION_REPLAY, "Repetir", R.drawable.ic_replay)
             } else {
-                val icon = if (nextPart.label == "Answer") R.drawable.ic_replay else R.drawable.ic_extra
+                val icon = if (nextPart.label == ANSWER_LABEL) R.drawable.ic_replay else R.drawable.ic_extra
                 PlaybackStateCompat.CustomAction.Builder(ACTION_NEXT_PART, nextPart.buttonLabel, icon)
             }
 
@@ -1187,28 +1188,28 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
                 .addCustomAction(
                     PlaybackStateCompat.CustomAction.Builder(
                         ACTION_SKIP,
-                        "Skip",
+                        "Pular",
                         R.drawable.ic_skip
                     ).build()
                 )
                 .addCustomAction(
                     PlaybackStateCompat.CustomAction.Builder(
                         ACTION_BURY,
-                        "Bury",
+                        "Adiar",
                         R.drawable.ic_bury
                     ).build()
                 )
                 .addCustomAction(
                     PlaybackStateCompat.CustomAction.Builder(
                         ACTION_STOP_SESSION,
-                        "Pause",
+                        "Pausar",
                         R.drawable.ic_stop
                     ).build()
                 )
                 .addCustomAction(
                     PlaybackStateCompat.CustomAction.Builder(
                         ACTION_CLOSE,
-                        "Close Anki Drive",
+                        "Fechar Anki Drive",
                         R.drawable.ic_close
                     ).build()
                 )
@@ -1247,7 +1248,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             // The card gets the title and subtitle; the control hints (fixed, learned quickly)
             // are left off so the text has more room. The small line says which side is shown.
             val lines = CarTextSplitter.split(text)
-            val sideLabel = if (st.isPaused) "PAUSED" else part.label.uppercase()
+            val sideLabel = if (st.isPaused) "PAUSADO" else part.label.uppercase()
             val album = "$sideLabel • ${st.deckName} • ${st.carStats}"
 
             val metadata = MediaMetadataCompat.Builder()
@@ -1274,7 +1275,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             val metadata = MediaMetadataCompat.Builder()
                 .putString(MediaMetadataCompat.METADATA_KEY_TITLE, lines.title)
                 .putString(MediaMetadataCompat.METADATA_KEY_ARTIST, lines.subtitle.ifBlank { "Anki Drive" })
-                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Anki Drive • Select a deck to begin")
+                .putString(MediaMetadataCompat.METADATA_KEY_ALBUM, "Anki Drive • Escolha um baralho")
                 .build()
             mediaSession.setMetadata(metadata)
         } catch (t: Throwable) {
@@ -1298,7 +1299,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         } catch (t: Throwable) {
             AnkiDriveApp.saveError(this, "PromoteForeground", t)
             SessionStateStore.update {
-                it.copy(lastError = "Notification/foreground error (${t.javaClass.simpleName}): ${t.message}")
+                it.copy(lastError = "Erro de notificação (${t.javaClass.simpleName}): ${t.message}")
             }
         }
     }
@@ -1322,8 +1323,8 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             if (onQuestion) PlaybackStateCompat.ACTION_STOP else PlaybackStateCompat.ACTION_SKIP_TO_NEXT
         )
 
-        val midLabel = if (st.side == CardSide.QUESTION) "Answer" else "Difícil"
-        val rightLabel = if (st.side == CardSide.QUESTION) "Pause" else "Good"
+        val midLabel = if (st.side == CardSide.QUESTION) ANSWER_LABEL else "Difícil"
+        val rightLabel = if (st.side == CardSide.QUESTION) "Pausar" else "Bom"
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_anki_drive)
@@ -1332,7 +1333,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             .setContentIntent(openAppIntent)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOnlyAlertOnce(true)
-            .addAction(R.drawable.ic_replay, "Replay", replayPi)
+            .addAction(R.drawable.ic_replay, "Repetir", replayPi)
             .addAction(R.drawable.ic_skip, midLabel, midPi)
             .addAction(R.drawable.ic_stop, rightLabel, rightPi)
             .setStyle(
@@ -1481,11 +1482,11 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         const val ACTION_BURY = "com.ankidrive.app.ACTION_BURY"
         const val ACTION_STOP_SESSION = "com.ankidrive.app.ACTION_STOP_SESSION"
         const val ACTION_CLOSE = "com.ankidrive.app.ACTION_CLOSE"
-        private const val PAUSED_MESSAGE = "Paused — tap Play or Next to resume."
+        private const val PAUSED_MESSAGE = "Pausado: toque em Play ou Próxima para continuar."
         private const val IDLE_PAUSED_MESSAGE =
-            "Paused after 10 minutes with no button press — tap Play or Next to resume."
+            "Pausado após 10 minutos sem uso. Toque em Play ou Próxima para continuar."
         private const val CLOSED_MESSAGE =
-            "Anki Drive closed. Pick a deck (here or in Android Auto) to start again."
+            "Anki Drive fechado. Escolha um baralho (aqui ou no Android Auto) para recomeçar."
 
         /** Phone-UI-only custom actions (not advertised in the PlaybackState). */
         const val ACTION_FLIP = "com.ankidrive.app.ACTION_FLIP"
@@ -1497,7 +1498,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         const val ACTION_PHONETIC_CHECK = "com.ankidrive.app.ACTION_PHONETIC_CHECK"
         private const val MAX_TEST_CHARS = 1000
         private const val VOICE_PREVIEW_TEXT =
-            "This is the normal voice. (And this is the bracket voice.) Back to normal."
+            "Esta é a voz normal. (E esta é a voz dos parênteses.) De volta à normal."
 
         private const val LOG_TAG = "AnkiDriveService"
 

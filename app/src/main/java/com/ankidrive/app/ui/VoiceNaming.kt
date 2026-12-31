@@ -17,7 +17,7 @@ object VoiceNaming {
             val id = rest.substringBefore('-')
             if (id.isNotBlank()) return id
         }
-        if (lower.endsWith("-language")) return "standard"
+        if (lower.endsWith("-language")) return "padrão"
         return name
     }
 

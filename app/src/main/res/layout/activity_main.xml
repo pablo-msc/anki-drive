@@ -32,7 +32,7 @@
                 android:id="@+id/tvStatusBanner"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Checking AnkiDroid API permission..."
+                android:text="Verificando o acesso ao AnkiDroid..."
                 android:textSize="13sp" />
 
             <com.google.android.material.button.MaterialButton
@@ -118,7 +118,7 @@
                     android:background="@drawable/bg_badge"
                     android:paddingHorizontal="10dp"
                     android:paddingVertical="3dp"
-                    android:text="IDLE"
+                    android:text="PARADO"
                     android:textColor="#FFFFFF"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -130,7 +130,7 @@
                     android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:gravity="end"
-                    android:text="Reviewed: 0 | Remaining: –\nSkipped: 0"
+                    android:text="Revisados: 0 | Restantes: –\nPulados: 0"
                     android:textSize="12sp" />
             </LinearLayout>
 
@@ -139,7 +139,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
-                android:text="Select a deck and tap Start (or launch in Android Auto)."
+                android:text="Escolha um baralho e toque em Iniciar (ou abra no Android Auto)."
                 android:textSize="12sp"
                 android:alpha="0.75" />
 
@@ -159,7 +159,7 @@
                         android:id="@+id/tvQuestionText"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text="No active card."
+                        android:text="Nenhum card aberto."
                         android:textSize="18sp"
                         android:textStyle="bold" />
 

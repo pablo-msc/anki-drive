@@ -11,6 +11,9 @@ import com.ankidrive.app.session.AppPrefs
 import org.json.JSONArray
 import java.util.concurrent.ConcurrentHashMap
 
+/** Nome da resposta na tela; o serviço o compara para escolher o ícone. */
+internal const val ANSWER_LABEL = "Resposta"
+
 data class DeckInfo(
     val id: Long,
     val name: String,
@@ -23,11 +26,11 @@ data class DeckInfo(
     val totalDue: Int get() = learnCount + reviewCount + newCount
 
     fun displayLabel(): String {
-        return if (totalDue > 0) "$name ($totalDue due)" else name
+        return if (totalDue > 0) "$name ($totalDue para hoje)" else name
     }
 
     fun subtitleLabel(): String {
-        return "$totalDue due ($learnCount learn, $reviewCount rev, $newCount new)"
+        return "$totalDue para hoje ($learnCount aprendendo, $reviewCount a revisar, $newCount novos)"
     }
 }
 
@@ -77,10 +80,10 @@ data class ReviewCard(
     /** Texts after the answer that are read only on request, in this order. */
     val moreParts: List<CardPart> = emptyList()
 ) {
-    val question: CardPart get() = CardPart("Question", questionText, questionSpeech, questionArt)
+    val question: CardPart get() = CardPart("Pergunta", questionText, questionSpeech, questionArt)
 
     /** The answer, then [moreParts]. */
-    val answerParts: List<CardPart> get() = listOf(CardPart("Answer", answerText, answerSpeech, answerArt)) + moreParts
+    val answerParts: List<CardPart> get() = listOf(CardPart(ANSWER_LABEL, answerText, answerSpeech, answerArt)) + moreParts
 }
 
 sealed class FetchResult {
@@ -109,10 +112,10 @@ class AnkiRepository(private val context: Context) {
 
     fun getDecks(): Result<List<DeckInfo>> {
         if (!isAnkiDroidInstalled()) {
-            return Result.failure(IllegalStateException("AnkiDroid is not installed."))
+            return Result.failure(IllegalStateException("O AnkiDroid não está instalado."))
         }
         if (!hasPermission()) {
-            return Result.failure(SecurityException("AnkiDroid database permission not granted."))
+            return Result.failure(SecurityException("Falta a permissão de acesso ao AnkiDroid."))
         }
 
         return try {
@@ -135,7 +138,7 @@ class AnkiRepository(private val context: Context) {
                     decks.add(DeckInfo(id, name, counts?.get(0) ?: 0, counts?.get(1) ?: 0, counts?.get(2) ?: 0))
                 }
             } ?: return Result.failure(
-                IllegalStateException("Could not query AnkiDroid. Enable 'AnkiDroid API' in AnkiDroid > Settings > Advanced.")
+                IllegalStateException("Não consegui ler o AnkiDroid. Ative a API em AnkiDroid > Configurações > Avançado.")
             )
 
             val shortNames = shortDeckNames(decks.map { it.name })
@@ -151,7 +154,7 @@ class AnkiRepository(private val context: Context) {
             AnkiDriveApp.saveError(context, "GetDecks", t)
             Result.failure(
                 IllegalStateException(
-                    "AnkiDroid API query failed (${t.javaClass.simpleName}: ${t.message}). Ensure 'Enable AnkiDroid API' is ON in AnkiDroid > Settings > Advanced.",
+                    "Falha ao ler o AnkiDroid (${t.javaClass.simpleName}: ${t.message}). Confira se a API está ativa em AnkiDroid > Configurações > Avançado.",
                     t
                 )
             )
@@ -212,14 +215,14 @@ class AnkiRepository(private val context: Context) {
         skipEquations: Boolean
     ): FetchResult {
         if (!hasPermission()) {
-            return FetchResult.Error("Missing AnkiDroid database permission.")
+            return FetchResult.Error("Falta a permissão de acesso ao AnkiDroid.")
         }
 
         var newlyBuried = 0
         try {
             repeat(MAX_AUTO_BURY_PER_FETCH) {
                 val top = queryTopCard(deckId)
-                    ?: return FetchResult.Error("No response from AnkiDroid API. Is 'Enable AnkiDroid API' turned on?")
+                    ?: return FetchResult.Error("O AnkiDroid não respondeu. A API está ativa?")
                 if (top.isEmpty) {
                     return FetchResult.DeckComplete(newlySkippedCount = newlyBuried)
                 }
@@ -237,8 +240,8 @@ class AnkiRepository(private val context: Context) {
                 if (mustSkip) {
                     if (!buryCard(noteId, cardOrd)) {
                         return FetchResult.Error(
-                            "A card with images or formulas is next and could not be set aside. " +
-                                "Review it in AnkiDroid, or change the skip settings."
+                            "O próximo card tem imagem ou fórmula e não pôde ser adiado. " +
+                                "Revise-o no AnkiDroid ou mude as configurações de pular cards."
                         )
                     }
                     synchronized(skippedKeys) { skippedKeys.add(key) }
@@ -248,15 +251,15 @@ class AnkiRepository(private val context: Context) {
 
                 val rawQ = qa!!.question
                 val rawA = qa.answer
-                val qText = MedicalTextCleaner.displayText(rawQ).takeIf { it.text.isNotBlank() } ?: DisplayText("(Empty question)")
-                val aText = MedicalTextCleaner.displayText(rawA).takeIf { it.text.isNotBlank() } ?: DisplayText("(Empty answer)")
+                val qText = MedicalTextCleaner.displayText(rawQ).takeIf { it.text.isNotBlank() } ?: DisplayText("(Pergunta vazia)")
+                val aText = MedicalTextCleaner.displayText(rawA).takeIf { it.text.isNotBlank() } ?: DisplayText("(Resposta vazia)")
                 // Read per card, so pronunciation edits in Settings apply from the next card.
                 val appPrefs = AppPrefs(context)
                 val fixes = PronunciationDictionary.parse(appPrefs.pronunciations)
                 val lexicon = BundledLexicon.get(context)
                 val mode = BundledLexicon.Mode.fromPref(appPrefs.lexiconMode)
-                val qSpeech = MedicalTextCleaner.cleanForSpeech(rawQ, fixes, lexicon, mode).ifBlank { "Blank question." }
-                val aSpeech = MedicalTextCleaner.cleanForSpeech(rawA, fixes, lexicon, mode).ifBlank { "Blank answer." }
+                val qSpeech = MedicalTextCleaner.cleanForSpeech(rawQ, fixes, lexicon, mode).ifBlank { "Pergunta em branco." }
+                val aSpeech = MedicalTextCleaner.cleanForSpeech(rawA, fixes, lexicon, mode).ifBlank { "Resposta em branco." }
                 // An Extra that can't be read only has no button: it is no reason to bury the card.
                 val mathIsReadable = { html: String ->
                     !MedicalTextCleaner.hasMath(html) || (!skipEquations && MedicalTextCleaner.canReadMath(html))
@@ -273,7 +276,7 @@ class AnkiRepository(private val context: Context) {
                             text = text,
                             speech = MedicalTextCleaner.cleanForSpeech(spoken, fixes, lexicon, mode).ifBlank { section.title },
                             art = EquationArtProvider.save(context, text.equations.map { it.equation }),
-                            buttonLabel = if (i == 0) EXTRA_FIELD else "Next section",
+                            buttonLabel = if (i == 0) EXTRA_FIELD else "Próxima parte",
                             followsOn = i > 0
                         )
                     }
@@ -308,11 +311,11 @@ class AnkiRepository(private val context: Context) {
                 )
             }
             return FetchResult.Error(
-                "Set aside $MAX_AUTO_BURY_PER_FETCH image/formula cards in a row. Review the rest of this deck on your phone."
+                "$MAX_AUTO_BURY_PER_FETCH cards seguidos com imagem ou fórmula foram adiados. Revise o resto deste baralho no celular."
             )
         } catch (t: Throwable) {
             AnkiDriveApp.saveError(context, "FetchNextCard", t)
-            return FetchResult.Error("Error loading card (${t.javaClass.simpleName}): ${t.message ?: "unknown error"}")
+            return FetchResult.Error("Erro ao carregar o card (${t.javaClass.simpleName}): ${t.message ?: "erro desconhecido"}")
         }
     }
 
@@ -525,7 +528,7 @@ class AnkiRepository(private val context: Context) {
         val CLOZE_REGEX = Regex("""\{\{c\d+::""")
         const val FIELD_SEPARATOR = '\u001f'
         const val EXTRA_FIELD = "Extra"
-        const val UNREADABLE_SECTION = "This section has an equation. See it on your phone."
+        const val UNREADABLE_SECTION = "Esta parte tem uma equação. Veja no celular."
         const val MAX_AUTO_BURY_PER_FETCH = 200
         const val DEFAULT_DECK_ID = 1L
     }
