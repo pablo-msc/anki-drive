@@ -6,7 +6,7 @@ import java.util.Locale
 /** Picks the accent of the default voice: Australian, else British, else American, else the phone's language. */
 internal object SpeechLocale {
 
-    val AUSTRALIAN: Locale = Locale.forLanguageTag("en-AU")
+    val AUSTRALIAN: Locale = Locale.forLanguageTag("pt-BR")
 
     /** [setLanguage] is [TextToSpeech.setLanguage]; returns the first locale the engine accepted. */
     fun choose(phoneDefault: Locale, setLanguage: (Locale) -> Int): Locale {
