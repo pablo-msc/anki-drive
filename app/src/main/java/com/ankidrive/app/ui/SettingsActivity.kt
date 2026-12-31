@@ -287,7 +287,7 @@ class SettingsActivity : AppCompatActivity() {
         }
         // Card text is English; show installed English voices, offline ones first.
         val usable = voices
-            .filter { it.locale.language == "en" }
+            .filter { it.locale.language == "pt" }
             .filterNot { it.features?.contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED) == true }
             .sortedWith(
                 compareBy<android.speech.tts.Voice>(
