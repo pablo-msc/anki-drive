@@ -11,8 +11,6 @@ import android.support.v4.media.session.MediaControllerCompat
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -208,15 +206,14 @@ class MainActivity : AppCompatActivity() {
             sendCustomAction(AnkiDriveService.ACTION_CLOSE)
         }
 
-        binding.spinnerDecks.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                if (position in decks.indices) {
-                    selectedDeck = decks[position]
-                }
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        binding.btnDeck.setOnClickListener {
+            if (decks.isNotEmpty()) DeckPicker.show(this, decks, selectedDeck?.id, ::selectDeck)
         }
+    }
+
+    private fun selectDeck(deck: DeckInfo) {
+        selectedDeck = deck
+        binding.btnDeck.text = DeckTree.title(deck) + if (deck.totalDue > 0) " (${deck.totalDue})" else ""
     }
 
     private fun refreshStatusAndDecks() {
@@ -243,28 +240,20 @@ class MainActivity : AppCompatActivity() {
         deckLoadJob = lifecycleScope.launch {
             val res = withContext(Dispatchers.IO) { repository.getDecks() }
             res.onSuccess { list ->
-                decks = list
-                val labels = list.map { it.displayLabel() }
-                val adapter = ArrayAdapter(
-                    this@MainActivity,
-                    android.R.layout.simple_spinner_item,
-                    labels
-                ).apply {
-                    setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+                decks = DeckTree.sorted(list)
+                // A escolha ainda não iniciada continua valendo ao voltar para a tela.
+                val wantedId = selectedDeck?.id ?: prefs.lastDeckId
+                val deck = decks.firstOrNull { it.id == wantedId }
+                    ?: decks.firstOrNull { it.totalDue > 0 }
+                    ?: decks.firstOrNull()
+                if (deck != null) {
+                    selectDeck(deck)
+                } else {
+                    selectedDeck = null
+                    binding.btnDeck.setText(R.string.choose_deck)
                 }
-                binding.spinnerDecks.adapter = adapter
-
-                val lastId = prefs.lastDeckId
-                val idx = list.indexOfFirst { it.id == lastId }
-                    .takeIf { it >= 0 }
-                    ?: list.indexOfFirst { it.name.contains("ANZCA", ignoreCase = true) && it.totalDue > 0 }
-                        .takeIf { it >= 0 }
-                    ?: 0
-                if (list.isNotEmpty()) {
-                    binding.spinnerDecks.setSelection(idx)
-                    selectedDeck = list[idx]
-                }
-                binding.btnStartSession.isEnabled = list.isNotEmpty()
+                binding.btnDeck.isEnabled = deck != null
+                binding.btnStartSession.isEnabled = deck != null
             }.onFailure { err ->
                 binding.tvStatusBanner.text = err.message ?: "Não foi possível carregar os baralhos."
                 binding.btnStartSession.isEnabled = false

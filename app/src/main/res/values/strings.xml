@@ -48,4 +48,7 @@
     <string name="error_log_empty">Nada registrado.</string>
     <string name="copy_error_log">Copiar registro</string>
     <string name="clear_error_log">Apagar registro</string>
+    <string name="choose_deck">Escolher baralho</string>
+    <string name="search_deck">Buscar baralho</string>
+    <string name="no_deck_found">Nenhum baralho encontrado.</string>
 </resources>

@@ -47,6 +47,16 @@
     </com.google.android.material.card.MaterialCardView>
 
     <!-- Deck Picker Row -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnDeck"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:enabled="false"
+        android:maxLines="2"
+        android:text="@string/choose_deck" />
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -54,25 +64,20 @@
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
-        <Spinner
-            android:id="@+id/spinnerDecks"
-            android:layout_width="0dp"
-            android:layout_height="44dp"
-            android:layout_weight="1" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnRefreshDecks"
             style="@style/Widget.Material3.Button.OutlinedButton"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
             android:minWidth="0dp"
             android:paddingHorizontal="12dp"
             android:text="@string/refresh" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnStartSession"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
             android:minWidth="0dp"
