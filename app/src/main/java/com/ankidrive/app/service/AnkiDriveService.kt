@@ -525,7 +525,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             if (st.side == CardSide.QUESTION) {
                 handleReplay()
             } else {
-                handleGrade(AnkiContract.EASE_AGAIN)
+                handleGrade(AnkiContract.EASE_HARD)
             }
         }
 
@@ -816,7 +816,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
         speakCard(card.answerSpeech)
     }
 
-    private fun answerStatus(part: String) = "$part — Next: Good | Prev: Again | Play: Replay"
+    private fun answerStatus(part: String) = "$part — Next: Good | Prev: Difícil | Play: Replay"
 
     /** Reads the next text of the answer side (Extra), or the answer again after the last one. */
     private fun handleNextPart() {
@@ -1322,7 +1322,7 @@ class AnkiDriveService : MediaBrowserServiceCompat() {
             if (onQuestion) PlaybackStateCompat.ACTION_STOP else PlaybackStateCompat.ACTION_SKIP_TO_NEXT
         )
 
-        val midLabel = if (st.side == CardSide.QUESTION) "Answer" else "Again"
+        val midLabel = if (st.side == CardSide.QUESTION) "Answer" else "Difícil"
         val rightLabel = if (st.side == CardSide.QUESTION) "Pause" else "Good"
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
